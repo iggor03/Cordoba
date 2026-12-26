@@ -88,6 +88,17 @@ const PLACES = [
     look: 'Go down to the basement, where you walk among the remains of the Roman theatre.',
     tip: 'Open late from Tuesday to Saturday, so it makes a good last stop.' },
 
+  // day: 0 means it is only a suggestion on the Places page until you add it. list: true came from the shared Google Maps list.
+  { id: 'triunfo', day: 0, list: true, name: 'Triunfo de San Rafael', kind: 'Landmark', at: [37.877843, -4.7796], stay: 10, price: 'Free, always open',
+    say: 'A tall 18th-century column topped by the archangel Raphael, the guardian of Córdoba, beside the Puerta del Puente.',
+    look: 'Look up at the gilded archangel, then through the gate towards the bridge.', tip: 'It is right on the way to the Roman Bridge, so it adds almost nothing to day 1.' },
+  { id: 'conde', day: 0, list: true, name: 'Calle Conde y Luque 7', kind: 'Address', at: [37.880318, -4.780861], stay: 10, price: 'Free to pass by',
+    say: 'An address in the old Jewish quarter, about 200 m from the Mezquita.', look: 'The building has blue-painted walls and door frames.',
+    tip: 'If you want your walk to begin here, add it and choose it under Start from.' },
+  { id: 'sefarad', day: 0, name: 'Casa de Sefarad', kind: 'Museum', at: [37.879865, -4.78326], stay: 40, price: '€5',
+    say: 'A small private museum in an old house about the life and music of the Jews of Spain.', look: 'It is on the corner opposite the synagogue.',
+    tip: 'Only its autumn hours were published (Tuesday to Saturday, 10:00 to 18:00). Check before you go.' },
+
   { id: 'santos', day: 0, name: 'Bar Santos', kind: 'Food', at: [37.879439, -4.778886], stay: 15, price: 'A few euros a slice',
     say: 'A tiny bar facing the Mezquita, famous for its enormous, very thick potato omelette.',
     look: 'People eat it standing in the street, leaning against the Mezquita wall.', tip: 'Go outside normal lunch hours to avoid the queue.' },

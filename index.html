@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Córdoba walking map</title>
-<meta name="claude:search" content="A phone-shaped walking map of Córdoba, Spain, with 16 numbered sights over two days. It works out the shortest walking order (a travelling salesman route), draws it on real streets, shows opening hours, prices and arrival times, and follows you along the way. Similar to a small Google Maps tour or audio-guide app.">
+<meta name="claude:search" content="A phone-shaped walking map of Córdoba, Spain, with 16 numbered sights over two days and a Places page for adding more. It works out the shortest walking order (a travelling salesman route), draws it on real streets, shows opening hours, prices and arrival times, and follows you along the way. Similar to a small Google Maps tour or audio-guide app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Córdoba"><meta name="theme-color" content="#1f4e9e">
@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Reem+Kufi:wght@500;600&display=swap">
 <style>
 /* whitewash walls, cobalt flowerpots, the brick red of the Mezquita arches */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141a26);--ink:light-dark(#17202f,#eef1f6);--dim:light-dark(#566175,#a3adbf);--line:light-dark(#dfe3ea,#2c3546);--soft:light-dark(#eef2f9,#1f2839);--blue:light-dark(#1f4e9e,#8fb4f5);--red:light-dark(#b13d24,#f09079);--fill:#1f4e9e}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141a26);--ink:light-dark(#17202f,#eef1f6);--dim:light-dark(#566175,#a3adbf);--line:light-dark(#dfe3ea,#2c3546);--soft:light-dark(#eef2f9,#1f2839);--blue:light-dark(#1f4e9e,#8fb4f5);--red:light-dark(#b13d24,#f09079);--fill:#1f4e9e;--seen:#d95f02}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -33,17 +33,18 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 .pin{position:relative;width:36px;height:46px;filter:none}.pin svg{display:block;width:36px;height:46px;overflow:visible}
 .pin b{position:absolute;inset:6px 0 auto;text-align:center;color:#fff;font:700 15px/1.3 Figtree,sans-serif}
 .pin.on{transform:scale(1.25);transform-origin:50% 100%}
-.food{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #b13d24;box-shadow:0 1px 4px #0005}
+.food{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #1f4e9e;color:#1f4e9e;box-shadow:0 1px 4px #0005;font:700 18px/21px Figtree,sans-serif;text-align:center}.food.seen{background:var(--seen);border-color:#fff;color:#fff}
 .me{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 6px #1a73e83a,0 1px 6px #0006}
 </style>
 <div id="app">
   <div id="map" aria-label="Map of Córdoba"></div>
   <div class="top" role="group" aria-label="Which walk">
-    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t3" data-day="3">Both</button>
+    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button>
   </div>
   <div class="side">
     <button id="loc" aria-label="Show my location" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button id="fit" aria-label="Show the whole route"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button id="plus" aria-label="Add a place on the map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
   <style>
   #sheet{position:absolute;z-index:6;left:0;right:0;bottom:0;height:88%;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -4px 22px #0003;display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
@@ -61,7 +62,12 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   .save{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}.save b{color:var(--blue)}
   .stop{display:grid;grid-template-columns:38px 1fr auto;gap:12px;width:100%;text-align:left;border:0;background:none;padding:12px 0;align-items:start}
   .stop>i{width:38px;height:38px;border-radius:19px 19px 8px 8px;background:var(--fill);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
-  .stop.seen>i{background:var(--dim)}.stop.food>i{background:#b13d24;font-size:13px}
+  .stop.seen>i,.go.seen{background:var(--seen)}
+  .card{padding:14px 0;border-top:1px solid var(--line)}.card .stop{padding:0 0 10px}.stop.off>i{background:var(--soft);color:var(--blue)}
+  .card .row{margin-top:0}.card .alt,.card .go{min-height:46px;font-size:15px}.alt small{display:block;font-weight:500;color:var(--dim)}
+  .find{display:flex;gap:8px}.find input{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}.find .go{flex:none;padding:0 18px}
+  .name{display:grid;gap:4px;margin-top:14px;font-size:14px;color:var(--dim)}.name input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:17px;font-weight:600}
+  #here .row button+button{background:#ffffff2b;color:#fff}
   .stop b{display:block;font-size:17px}.stop small{font-size:14px;color:var(--dim);display:block}.stop time{font-weight:600}
   .bad{color:var(--red)!important;font-weight:600}
   .walk{margin-left:18px;border-left:3px dotted var(--blue);padding:1px 0 1px 32px;font-size:14px;color:var(--dim)}
@@ -90,7 +96,9 @@ const $ = s => document.querySelector(s), by = Object.fromEntries(PLACES.map(p =
 const read = () => { try { return JSON.parse(localStorage.getItem('cordoba-walk')) || {}; } catch { return {}; } };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
-const S = Object.assign({ day: 1, date: iso(tomorrow), time: '10:00', start: { 1: 'mezquita', 2: 'best', 3: 'mezquita' }, loop: false, seen: [], skip: [] }, read());
+const S = Object.assign({ day: 1, date: iso(tomorrow), time: '10:00', start: { 1: 'mezquita', 2: 'best', 3: 'mezquita' }, loop: false, seen: [], skip: [], added: {}, custom: [], far: {} }, read());
+S.custom.forEach(p => { PLACES.push(p); by[p.id] = p; });
+let view = 'route', picking = null;
 if (S.date < iso(new Date())) S.date = iso(tomorrow);
 const save = () => { try { localStorage.setItem('cordoba-walk', JSON.stringify(S)); } catch {} };
 
@@ -98,10 +106,10 @@ const save = () => { try { localStorage.setItem('cordoba-walk', JSON.stringify(S
 const metres = (a, b) => { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.cos((a[0] + b[0]) / 2 * k), y = (b[0] - a[0]) * k; return Math.hypot(x, y) * 6371000; };
 const dist = (a, b) => a === 'me' || b === 'me'
   ? metres(a === 'me' ? me : by[a].at, b === 'me' ? me : by[b].at) * 1.3 // streets are about 30% longer than a straight line
-  : DIST[IDS.indexOf(a)][IDS.indexOf(b)];
-// Held-Karp: the exact answer to the travelling salesman problem, not an estimate.
+  : DIST[IDS.indexOf(a)]?.[IDS.indexOf(b)] ?? S.far[a]?.[b] ?? S.far[b]?.[a] ?? metres(by[a].at, by[b].at) * 1.3;
+// Held-Karp: the exact answer to the travelling salesman problem, not an estimate. Past 16 stops it needs too much memory, so nearly() takes over.
 function shortest(ids, first, loop) {
-  const n = ids.length; if (n < 2) return { order: ids.slice(), total: 0 };
+  const n = ids.length; if (n < 2) return { order: ids.slice(), total: 0, exact: true }; if (n > 16) return nearly(ids, first, loop);
   const D = ids.map(a => ids.map(b => a === b ? 0 : dist(a, b))), full = 1 << n;
   const cost = new Float64Array(full * n).fill(Infinity), from = new Int8Array(full * n).fill(-1);
   const f = first ? ids.indexOf(first) : loop ? 0 : -1;
@@ -113,7 +121,22 @@ function shortest(ids, first, loop) {
   let m = full - 1, e = 0, total = Infinity;
   for (let i = 0; i < n; i++) { const v = cost[m * n + i] + (loop ? D[i][f] : 0); if (v < total) { total = v; e = i; } }
   const order = []; while (e >= 0) { order.unshift(ids[e]); const p = from[m * n + e]; m ^= 1 << e; e = p; }
-  return { order, total };
+  return { order, total, exact: true };
+}
+// Many starts, each improved by reversing stretches and moving single stops until nothing helps.
+function nearly(ids, first, loop) {
+  const len = o => lengthOf(o) + (loop ? dist(o.at(-1), o[0]) : 0); let best = null, total = Infinity;
+  for (const s of ids) {
+    let o = [first || s], rest = ids.filter(x => x !== o[0]); if (first && s !== first) { o.push(s); rest = rest.filter(x => x !== s); }
+    while (rest.length) { const l = o.at(-1), k = rest.reduce((a, b) => dist(l, b) < dist(l, a) ? b : a); o.push(k); rest = rest.filter(x => x !== k); }
+    let now = len(o), better = true; const lo = first ? 1 : 0;
+    while (better) { better = false;
+      for (let i = lo; i < o.length; i++) for (let j = lo; j < o.length; j++) { if (i === j) continue;
+        const moved = o.slice(); moved.splice(j, 0, moved.splice(i, 1)[0]);
+        for (const t of i < j ? [moved, [...o.slice(0, i), ...o.slice(i, j + 1).reverse(), ...o.slice(j + 1)]] : [moved]) { const v = len(t); if (v < now - .5) { o = t; now = v; better = true; } } } }
+    if (now < total) { total = now; best = o; }
+  }
+  return { order: best, total, exact: false };
 }
 const lengthOf = o => o.slice(1).reduce((s, b, i) => s + dist(o[i], b), 0);
 
@@ -149,7 +172,8 @@ function path(a, b) {
 /* ---------- opening hours ---------- */
 const mins = t => { const [h, m] = t.split(':'); return +h * 60 + +m; }, clock = m => `${Math.floor(m / 60) % 24}:${String(Math.round(m) % 60).padStart(2, '0')}`;
 const dateOf = n => { const [y, m, d] = S.date.split('-'); return new Date(+y, m - 1, +d + n); };
-const dayDate = p => dateOf(p.day === 2 ? 1 : 0), DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const dayOf = p => S.skip.includes(p.id) ? 0 : S.added[p.id] || p.day, isSeen = id => S.seen.includes(id);
+const dayDate = p => dateOf((S.added[p.id] || p.day) === 2 ? 1 : 0), DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const HOLIDAYS = ['01-01', '01-06', '02-28', '05-01', '08-15', '10-12', '11-02', '12-07', '12-08', '12-25'];
 function hoursOn(p, d) {
   if (!p.hours) return null; const md = iso(d).slice(5);
@@ -181,24 +205,24 @@ probe.src = 'https://tile.openstreetmap.org/16/31897/25306.png';
 
 const over = L.layerGroup().addTo(map); let me = null, meMark = null, tour = { order: [], total: 0 }, line = [], open = null, walk = null, watch = null;
 const ARCH = c => `<svg viewBox="0 0 36 46"><path d="M18 46 11 35H7V25C2.5 21 1 17 2 12 4 4 11 1 18 1s14 3 16 11c1 5-.5 9-5 13v10h-4Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-const colour = p => S.seen.includes(p.id) ? '#6b7485' : p.day === 2 ? '#b13d24' : '#1f4e9e';
-const stops = () => PLACES.filter(p => p.day && (S.day === 3 || p.day === S.day));
+const colour = p => isSeen(p.id) ? '#d95f02' : '#1f4e9e';
+const onDay = d => PLACES.filter(p => dayOf(p) && (d === 3 || dayOf(p) === d)), stops = () => onDay(S.day);
 
 function plan() {
-  const ids = stops().map(p => p.id).filter(i => !S.skip.includes(i) && !(S.start[S.day] === 'me' && S.seen.includes(i)));
+  const ids = stops().map(p => p.id).filter(i => !(S.start[S.day] === 'me' && me && isSeen(i)));
   let first = S.start[S.day]; if (first === 'me' && !me) first = 'best';
   if (first === 'me') ids.unshift('me'); else if (!ids.includes(first)) first = null;
   tour = shortest(ids, first, S.loop && ids.length > 2);
-  tour.listed = lengthOf(ids);
   if (S.loop && tour.order.length > 2) { tour.order.push(tour.order[0]); tour.closed = true; }
 }
 function draw(fit = true) {
   plan(); over.clearLayers(); line = []; const o = tour.order;
   o.slice(1).forEach((b, i) => line.push(...path(o[i], b)));
-  if (line.length) { L.polyline(line, { color: '#fff', weight: 10, opacity: .95 }).addTo(over); L.polyline(line, { color: S.day === 2 ? '#b13d24' : '#1f4e9e', weight: 5 }).addTo(over); }
+  if (line.length) { L.polyline(line, { color: '#fff', weight: 10, opacity: .95 }).addTo(over); L.polyline(line, { color: '#1f4e9e', weight: 5 }).addTo(over); }
   const real = o.filter((x, i) => x !== 'me' && o.indexOf(x) === i);
-  real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="pin ${open === id ? 'on' : ''}">${ARCH(colour(p))}<b>${S.seen.includes(id) ? '✓' : i + 1}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
-  PLACES.filter(p => !p.day && !p.far).forEach(p => L.marker(p.at, { icon: L.divIcon({ className: '', html: '<div class="food"></div>', iconSize: [26, 26] }), title: p.name }).on('click', () => show(p.id)).addTo(over));
+  real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="pin ${open === id ? 'on' : ''}">${ARCH(colour(p))}<b>${isSeen(id) ? '✓' : i + 1}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
+  // visited places stay on the map even when the route no longer needs to go there
+  PLACES.filter(p => !p.far && !real.includes(p.id) && (!dayOf(p) || isSeen(p.id) && (S.day === 3 || dayOf(p) === S.day))).forEach(p => L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="food ${isSeen(p.id) ? 'seen' : ''}">${isSeen(p.id) ? '✓' : '+'}</div>`, iconSize: [28, 28] }), title: p.name }).on('click', () => show(p.id)).addTo(over));
   if (fit) whole(); render();
 }
 const whole = () => { map.invalidateSize(); if (line.length) map.fitBounds(L.latLngBounds(line), { paddingTopLeft: [30, 130], paddingBottomRight: [72, peek + 24], animate: false }); };
@@ -210,7 +234,8 @@ function place(at, follow) {
 /* ---------- sheet ---------- */
 let peek = 200, at = 'low'; const sheet = $('#sheet');
 const ys = () => { const h = sheet.offsetHeight; return { low: h - peek, mid: h * .42, top: 0 }; };
-function move(to) { at = to; sheet.style.transform = `translateY(${Math.max(0, ys()[to])}px)`; }
+// the sheet hangs below the screen, so the list gets that much extra room at its end
+function move(to) { at = to; const y = Math.max(0, ys()[to]); sheet.style.transform = `translateY(${y}px)`; $('#body').style.paddingBottom = (to === 'low' ? 24 : y + 40) + 'px'; }
 function measure() { peek = $('#grab').offsetHeight + $('#head').offsetHeight + 6; move(at); }
 let drag = null, moved = false;
 const down = e => { if (e.target.closest('#head button,#head a')) return; drag = { y: e.clientY, from: ys()[at] }; moved = false; sheet.style.transition = 'none'; e.currentTarget.setPointerCapture(e.pointerId); };
@@ -224,7 +249,7 @@ const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1)
 const maps = p => `https://www.google.com/maps/dir/?api=1&destination=${p.at[0]},${p.at[1]}&travelmode=walking`;
 const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
-function render() { walk ? walking() : open ? single(by[open]) : list(); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
+function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : list(); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view === 'places' ? b.dataset.day === '0' : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
 
 function list() {
   const o = tour.order, day = dateOf(S.day === 2 ? 1 : 0), n = new Set(o.filter(x => x !== 'me')).size;
@@ -237,44 +262,200 @@ function list() {
     if (id === 'me') { rows += '<div class="stop"><i>•</i><span><b>Where you are now</b></span></div>'; return; }
     if (tour.closed && i === o.length - 1) { rows += `<div class="stop"><i>↩</i><span><b>Back at the start</b></span>${S.day < 3 ? `<time>${clock(t)}</time>` : ''}</div>`; return; }
     const p = by[id], w = warning(p, S.day < 3 ? t : null), h = hoursOn(p, dayDate(p)); k++;
-    rows += `<button class="stop ${S.seen.includes(id) ? 'seen' : ''}" data-id="${id}"><i>${S.seen.includes(id) ? '✓' : k}</i><span><b>${p.name}</b><small>${p.kind}, about ${p.stay} min</small>${w ? `<small class="bad">${w}</small>` : h ? `<small>${h.text}</small>` : ''}</span>${S.day < 3 ? `<time>${clock(t)}</time>` : ''}</button>`;
+    rows += `<button class="stop ${isSeen(id) ? 'seen' : ''}" data-id="${id}"><i>${isSeen(id) ? '✓' : k}</i><span><b>${p.name}</b><small>${isSeen(id) ? 'Visited. ' : ''}${p.kind}, about ${p.stay} min</small>${w ? `<small class="bad">${w}</small>` : h ? `<small>${h.text}</small>` : ''}</span>${S.day < 3 ? `<time>${clock(t)}</time>` : ''}</button>`;
     t += p.stay;
   });
-  const saved = tour.listed - (tour.closed ? tour.total - dist(o.at(-2), o[0]) : tour.total), out = stops().filter(p => S.skip.includes(p.id));
+  const gone = stops().filter(p => isSeen(p.id) && !o.includes(p.id));
   $('#body').innerHTML = `<div class="opts">
       <label for="date">${S.day === 2 ? 'Day 1 date' : 'First day'}<input id="date" type="date" value="${S.date}"></label>
       <label for="time">Set off at<input id="time" type="time" value="${S.time}"></label>
       <label for="start">Start from<select id="start"><option value="best">Wherever is shortest</option><option value="me">My location</option>${stops().map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></label>
       <label for="end">Finish<select id="end"><option value="0">At the last stop</option><option value="1">Back at the start</option></select></label></div>
-    <p class="save"><b>Shortest possible route.</b> Every order of these ${n} stops was compared using real walking distances.${saved > 60 && S.start[S.day] !== 'me' ? ` It saves ${km(saved)} compared with a typical guidebook order.` : ''}</p>
+    <p class="save">${tour.exact ? `<b>Shortest possible route.</b> Every order of these ${n} stops was compared using walking distances.` : `<b>Optimised route.</b> With ${n} stops there are too many orders to compare them all, so this one is very close to the shortest.`}</p>
     <h2>${S.day === 3 ? 'All stops in one route' : longDate(day)}</h2>${rows}
-    ${out.map(p => `<button class="link" data-back="${p.id}">Put ${p.name} back in</button><br>`).join('')}
-    ${S.seen.length ? '<button class="link" id="reset">Clear my ticks</button>' : ''}
-    <h2>Eat nearby, or go further</h2>${PLACES.filter(p => !p.day).map(p => `<button class="stop food" data-id="${p.id}"><i>${p.far ? '8 km' : 'Eat'}</i><span><b>${p.name}</b><small>${p.kind}, ${p.price}</small></span></button>`).join('')}
+    ${gone.length ? `<h2>Already visited</h2>${gone.map(p => `<button class="stop seen" data-id="${p.id}"><i>✓</i><span><b>${p.name}</b><small>Visited. ${p.kind}</small></span></button>`).join('')}` : ''}
+    <button class="link" id="more">Add or remove places</button>
+    ${S.seen.length ? `<br><button class="link" id="reset">Clear everything visited${S.trip ? ' for everyone' : ''}</button>` : ''}
     <h2>Order these</h2><ul class="food-list"><li><b>Salmorejo</b>: thick cold tomato and bread soup with egg and ham</li><li><b>Flamenquín</b>: pork and ham rolled up and fried</li><li><b>Rabo de toro</b>: slow-cooked oxtail stew</li><li><b>Berenjenas con miel</b>: fried aubergine with honey</li><li><b>Montilla-Moriles</b>: the local dry white wine</li></ul>
     <h2>Good to know</h2><ul class="food-list"><li>Most monuments close on Mondays. The Mezquita and the Calahorra Tower stay open.</li><li>Bring ID. EU citizens get into the synagogue and the state museums free.</li><li>From the train station it is about 25 minutes on foot to the Mezquita.</li><li>Emergencies: 112</li></ul>
     <p class="note">Hours and prices are winter ones, checked on 26 December 2026. They can change, so confirm the big ones the day before. Walking times assume 4.5 km/h.</p>`;
   $('#start').value = S.start[S.day] === 'me' && !me ? 'best' : [...$('#start').options].some(x => x.value === S.start[S.day]) ? S.start[S.day] : 'best'; $('#end').value = S.loop ? 1 : 0;
 }
 
+const about = p => p.say ? `<p>${p.say}</p><p><b>Look for.</b> ${p.look}</p><p><b>Tip.</b> ${p.tip}</p>` : '';
+const markButton = id => `<button class="go ${isSeen(id) ? 'seen' : ''}" data-mark="${id}">${isSeen(id) ? '✓ Visited' : 'Mark as visited'}</button>`;
 function single(p) {
-  const d = dayDate(p), i = [...new Set(tour.order.filter(x => x !== 'me'))].indexOf(p.id), w = warning(p, null), seen = S.seen.includes(p.id);
-  $('#head').innerHTML = `<button class="link" id="back" style="padding:0">‹ All stops</button><h1>${p.name}</h1><p>${i >= 0 ? `Stop ${i + 1}. ` : ''}${p.kind}${me && !p.far ? `, ${km(metres(me, p.at))} from you` : ''}</p>
-    <div class="row"><a class="go" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a>${p.day ? `<button class="alt" id="tick">${seen ? 'Not seen yet' : 'Mark as seen'}</button>` : ''}</div>`;
-  const h = hoursOn(p, d);
-  $('#body').innerHTML = `<div id="one"><dl><dt>Price</dt><dd>${p.price}</dd><dt>Time</dt><dd>${p.stay >= 120 ? Math.round(p.stay / 30) / 2 + ' hours' : 'About ' + p.stay + ' min'}</dd>${h ? `<dt>${DAYS[d.getDay()]}</dt><dd class="${w ? 'bad' : ''}">${h.text}</dd>` : ''}</dl>
-    <p>${p.say}</p><p><b>Look for.</b> ${p.look}</p><p><b>Tip.</b> ${p.tip}</p>
+  const d = dayDate(p), i = [...new Set(tour.order.filter(x => x !== 'me'))].indexOf(p.id), w = warning(p, null), h = hoursOn(p, d);
+  $('#head').innerHTML = `<button class="link" id="back" style="padding:0">‹ ${view === 'places' ? 'All places' : 'All stops'}</button><h1>${p.name}</h1><p>${i >= 0 ? `Stop ${i + 1}. ` : ''}${p.kind}${me && !p.far ? `, ${km(metres(me, p.at))} from you` : ''}</p>
+    <div class="row">${markButton(p.id)}<a class="alt" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a></div>`;
+  $('#body').innerHTML = `<div id="one">${isSeen(p.id) ? '<p class="note">Tap ✓ Visited again if you have not been here yet.</p>' : ''}<dl>${p.price ? `<dt>Price</dt><dd>${p.price}</dd>` : ''}<dt>Time</dt><dd>${p.stay >= 120 ? Math.round(p.stay / 30) / 2 + ' hours' : 'About ' + p.stay + ' min'}</dd>${h ? `<dt>${DAYS[d.getDay()]}</dt><dd class="${w ? 'bad' : ''}">${h.text}</dd>` : ''}</dl>
+    ${p.custom ? `<label class="name" for="title">Name<input id="title" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>` : ''}
+    ${about(p)}
+    ${p.far ? '' : `<h2>Your route</h2>${choices(p)}`}
     ${p.hours ? `<ul>${[1, 2, 3, 4, 5, 6, 0].map(n => `<li class="${n === d.getDay() ? 'now' : ''}"><span>${DAYS[n]}</span><span>${p.hours[n] ? p.hours[n].replaceAll('-', ' to ').replace(',', ', ') : 'Closed'}</span></li>`).join('')}</ul>` : ''}
     ${p.site ? `<p><a href="${p.site}" target="_blank" rel="noopener" style="color:var(--blue)">Official site</a></p>` : ''}
-    ${p.day ? `<button class="link" id="drop">${S.skip.includes(p.id) ? 'Put it back in the route' : 'Leave it out and re-optimise'}</button>` : ''}</div>`;
+    ${p.custom ? `<button class="link" data-forget="${p.id}">Delete this place</button>` : ''}</div>`;
+  if (p.custom) $('#title').value = p.name;
 }
-function show(id) { if (walk) return; open = id; draw(false); $('#body').scrollTop = 0; move('mid'); const p = by[id]; if (!p.far) { const z = Math.max(map.getZoom(), 17), c = map.project(p.at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); } }
+
+/* ---------- places page ---------- */
+const costOf = (d, extra) => { const ids = onDay(d).map(p => p.id); if (extra) ids.push(extra); return shortest(ids, ids.includes(S.start[d]) ? S.start[d] : null, S.loop && ids.length > 2).total; };
+function choices(p) {
+  const d = dayOf(p); if (d) return `<div class="row"><button class="alt" data-out="${p.id}">Remove from day ${d}</button>${`<button class="alt" data-in="${p.id}" data-to="${3 - d}">Move to day ${3 - d}</button>`}</div>`;
+  const more = n => Math.max(0, costOf(n, p.id) - costOf(n)), a = more(1), b = more(2), row = (n, v, top) => `<button class="${top ? 'go' : 'alt'}" data-in="${p.id}" data-to="${n}">Add to day ${n}<br>${v < 5 ? 'no extra walking' : '+' + km(v)}</button>`;
+  return `<div class="row">${row(1, a, a <= b)}${row(2, b, b < a)}</div>`;
+}
+function places() {
+  const free = PLACES.filter(p => !dayOf(p)), card = p => `<div class="card"><button class="stop ${isSeen(p.id) ? 'seen' : dayOf(p) ? '' : 'off'}" data-id="${p.id}"><i>${isSeen(p.id) ? '✓' : dayOf(p) ? 'D' + dayOf(p) : p.far ? '8km' : '+'}</i><span><b>${p.name}</b><small>${isSeen(p.id) ? 'Visited. ' : ''}${p.kind}${p.price ? ', ' + p.price : ''}</small></span></button>${p.far ? '<small class="note">Too far to walk, so it stays off the route.</small>' : choices(p)}</div>`;
+  const part = (t, l) => l.length ? `<h2>${t}</h2>${l.map(card).join('')}` : '';
+  $('#head').innerHTML = `<h1>Places</h1><p>Choose what you want to see. The route updates itself.</p>`;
+  $('#body').innerHTML = `<h2>Add your own</h2><form class="find" id="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Place name or Google Maps link" placeholder="Name or Google Maps link"><button class="go">Find</button></form><div id="found"></div>
+    <button class="link" id="pick">Or tap a spot on the map</button>
+    ${together()}
+    ${part('From your Google Maps list', PLACES.filter(p => p.list))}${part('Added by you', PLACES.filter(p => p.custom))}
+    ${part('Not in your route', free.filter(p => !p.list && !p.custom))}
+    ${part('Day 1', onDay(1).filter(p => !p.list && !p.custom))}${part('Day 2', onDay(2).filter(p => !p.list && !p.custom))}
+    <p class="note">The extra distance is how much longer that day's best route becomes. Places you add are saved on this phone, and shared when you walk together.</p>`;
+}
+function pick() { $('#head').innerHTML = `<h1>Tap the map</h1><p>Tap the exact spot. You can name it afterwards.</p><div class="row"><button class="alt" id="nopick">Cancel</button></div>`; $('#body').innerHTML = ''; }
+const inTown = a => L.latLngBounds(map.options.maxBounds).contains(a);
+let hits = [];
+const clean = t => String(t || '').replace(/[<>&"]/g, ' ').trim().slice(0, 60);
+async function measureFar(p) { // real walking distances to every other place
+  if (!live) return; const all = PLACES.filter(x => !x.far && x !== p);
+  try { const r = await (await fetch(`https://routing.openstreetmap.de/routed-foot/table/v1/foot/${[p, ...all].map(x => x.at[1] + ',' + x.at[0]).join(';')}?annotations=distance&sources=0`)).json();
+    S.far[p.id] = Object.fromEntries(all.map((x, i) => [x.id, r.distances[0][i + 1]]).filter(x => x[1] != null)); save(); } catch {}
+}
+async function create(name, spot) {
+  if (!inTown(spot)) return say('Outside the map', 'That place is too far from the old town for a walking route.');
+  const p = { id: 'c' + Date.now(), day: 0, custom: true, name: clean(name) || 'My place', kind: 'Your place', at: [+spot[0].toFixed(6), +spot[1].toFixed(6)], stay: 20 };
+  await measureFar(p);
+  PLACES.push(p); by[p.id] = p; S.custom.push(p); picking = null; save(); put('custom/' + p.id, entry(p)); view = 'places'; show(p.id);
+}
+async function find(text) {
+  const box = $('#found'), m = text.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || text.match(/@(-?[\d.]+),(-?[\d.]+)/) || text.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+  if (m) { const n = text.match(/\/place\/([^/@]+)/); let name = ''; try { name = n ? decodeURIComponent(n[1].replaceAll('+', ' ')) : ''; } catch {} return create(name, [+m[1], +m[2]]); }
+  const code = text.match(/#join-([\w-]+)/); if (code) { $('#q').value = ''; return offer(code[1]); }
+  const note = t => box.innerHTML = `<p class="note">${t}</p>`;
+  if (/^https?:/.test(text)) return note('Short links and list links cannot be opened by the app. Type the name of the place instead.');
+  if (!live) return note('Searching needs the GitHub version and a signal. You can still tap a spot on the map.');
+  note('Searching…');
+  try {
+    hits = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=-4.7965,37.8955,-4.7625,37.8685&q=' + encodeURIComponent(text))).json();
+    box.innerHTML = hits.length ? hits.map((h, i) => `<button class="stop off" data-hit="${i}"><i>+</i><span><b></b><small></small></span></button>`).join('') : '';
+    if (!hits.length) return note('Nothing found in the old town. Try the Spanish name, or tap the spot on the map.');
+    box.querySelectorAll('.stop').forEach((b, i) => { const [a, ...r] = hits[i].display_name.split(', '); b.querySelector('b').textContent = hits[i].name || a; b.querySelector('small').textContent = r.slice(0, 2).join(', '); });
+  } catch { note('Search did not work just now. Tap the spot on the map instead.'); }
+}
+map.on('click', async e => {
+  if (!picking || picking === 'busy') return; picking = 'busy'; const a = [e.latlng.lat, e.latlng.lng]; let name = '';
+  if (live) try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${a[0]}&lon=${a[1]}`)).json(); name = r.name || [r.address?.road, r.address?.house_number].filter(Boolean).join(' '); } catch {}
+  picking = true; if (inTown(a)) await create(name, a); else { picking = null; render(); say('Outside the map', 'Pick a spot closer to the old town.'); }
+});
+
+/* ---------- walking together: one shared trip on several phones ---------- */
+// The trip lives in the group's own free Firebase Realtime Database under a long random code. Only people with the invite link know the code.
+// S.trip = { u: database address, c: code }, S.queue = changes not sent yet (kept when there is no signal).
+S.queue ||= {}; let shared = null, stream = null, status = '', gift = null, dirty = false, sending = false, joined = false;
+const HOST = /^https:\/\/[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)\/?$/;
+const tripUrl = () => `${S.trip.u}/trips/${S.trip.c}.json`;
+const put = (path, value) => { if (!S.trip) return; S.queue[path] = value ?? null; save(); send(); };
+const setAt = (root, path, v) => {
+  const k = path.split('/').filter(Boolean); if (!k.length) return v && typeof v === 'object' ? v : {};
+  const o = root && typeof root === 'object' ? root : {}; let n = o;
+  k.slice(0, -1).forEach(x => n = n[x] = n[x] && typeof n[x] === 'object' ? n[x] : {});
+  if (v == null) delete n[k.at(-1)]; else n[k.at(-1)] = v; return o;
+};
+async function send() {
+  if (!S.trip || sending || !Object.keys(S.queue).length) return; sending = true; const batch = { ...S.queue }, code = S.trip.c;
+  try {
+    const r = await fetch(tripUrl(), { method: 'PATCH', body: JSON.stringify(batch) }); if (!r.ok) throw r.status;
+    if (S.trip?.c === code) for (const k in batch) if (JSON.stringify(S.queue[k]) === JSON.stringify(batch[k])) delete S.queue[k];
+    save(); state('on');
+  } catch (e) { state(typeof e === 'number' ? 'refused' : 'off'); sending = false; return; }
+  sending = false; if (Object.keys(S.queue).length) send();
+}
+const statusText = () => status === 'on' ? 'Connected. Everyone with your invite sees the same trip.' : status === 'refused' ? 'The database refused the connection. Check that its rules are published.' : status === 'off' ? 'No connection right now. Your changes are kept and sent later.' : 'Connecting…';
+function state(x) { status = x; const el = $('#sync'); if (el) el.textContent = statusText(); }
+function connect() {
+  stream?.close(); stream = null; if (!S.trip) return; state('wait');
+  const es = stream = new EventSource(tripUrl());
+  const got = whole => e => {
+    if (es !== stream) return; const m = JSON.parse(e.data); if (!m) return; state('on');
+    if (whole) shared = setAt(shared, m.path, m.data); else for (const [k, v] of Object.entries(m.data || {})) shared = setAt(shared, m.path + '/' + k, v);
+    receive(); send();
+  };
+  es.addEventListener('put', got(true)); es.addEventListener('patch', got(false));
+  es.addEventListener('cancel', () => { if (es === stream) state('refused'); });
+  es.onerror = () => { if (es !== stream) return; state('off'); if (es.readyState === 2) setTimeout(() => { if (es === stream) connect(); }, 8000); };
+}
+function receive() { // the shared trip wins, except for changes of ours that are still waiting to be sent
+  let t = JSON.parse(JSON.stringify(shared || {})); for (const [k, v] of Object.entries(S.queue)) t = setAt(t, k, v);
+  const pic = () => JSON.stringify([S.seen, S.added, S.skip, S.custom, S.date, S.time, S.loop, S.start]), before = new Set(S.seen), mine = pic(), hello = joined; joined = true;
+  const own = Object.entries(t.custom || {}).filter(([i, c]) => /^c\d+$/.test(i) && c && inTown([+c.a, +c.b])), ids = new Set(own.map(c => c[0])), fresh = [];
+  S.custom.filter(p => !ids.has(p.id)).forEach(p => { PLACES.splice(PLACES.indexOf(p), 1); delete by[p.id]; delete S.far[p.id]; if (open === p.id) open = null; if (walk) walk.ids = walk.ids.filter(i => i !== p.id); });
+  S.custom = own.map(([id, c]) => { let p = by[id]; if (!p) { p = by[id] = { id, day: 0, custom: true, kind: 'Your place', at: [+c.a, +c.b], stay: 20 }; PLACES.push(p); fresh.push(p); } p.name = clean(c.n) || 'My place'; return p; });
+  S.seen = Object.keys(t.seen || {}).filter(i => by[i]); S.added = {}; S.skip = [];
+  for (const [i, d] of Object.entries(t.day || {})) if (by[i]) { if (d === 0) S.skip.push(i); else if (d === 1 || d === 2) S.added[i] = d; }
+  const o = t.set || {}; if (/^\d{4}-\d\d-\d\d$/.test(o.date)) S.date = o.date; if (/^\d\d:\d\d$/.test(o.time)) S.time = o.time; if ('loop' in o) S.loop = !!o.loop;
+  for (const d of [1, 2, 3]) if (S.start[d] !== 'me' && (o['start' + d] === 'best' || by[o['start' + d]])) S.start[d] = o['start' + d];
+  if (mine === pic()) return; save();
+  const news = S.seen.filter(i => !before.has(i)), q = $('#here [data-mark]'); if (q && isSeen(q.dataset.mark)) $('#here').hidden = true;
+  refresh(); if (hello && news.length) say(news.length === 1 ? by[news[0]].name : news.length + ' places', 'Marked as visited by someone in your group.');
+  if (fresh.length && live) Promise.all(fresh.map(measureFar)).then(refresh);
+}
+function refresh() { // never pull the page away while someone is typing
+  if (/^(INPUT|SELECT)$/.test(document.activeElement?.tagName)) { dirty = true; return; } dirty = false; const y = $('#body').scrollTop;
+  if (walk) { while (walk.next < walk.ids.length && isSeen(walk.ids[walk.next])) walk.next++; const w = walk; walk = null; draw(false); walk = w; render(); } else draw(false);
+  $('#body').scrollTop = y;
+}
+document.addEventListener('focusout', () => setTimeout(() => dirty && refresh(), 300));
+addEventListener('online', () => { if (S.trip) connect(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.trip) connect(); });
+
+const pack = o => btoa(JSON.stringify(o)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+const invite = () => location.href.split('#')[0] + '#join-' + pack(S.trip);
+const entry = p => ({ n: p.name, a: p.at[0], b: p.at[1] });
+async function host(u) { // first phone: put the current trip in the database
+  u = u.trim().replace(/\/$/, ''); if (!HOST.test(u)) return say('That is not the right address', 'It starts with https:// and ends with firebasedatabase.app or firebaseio.com.');
+  const c = [...crypto.getRandomValues(new Uint8Array(28))].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
+  const t = { made: Date.now(), seen: Object.fromEntries(S.seen.map(i => [i, true])), day: { ...S.added, ...Object.fromEntries(S.skip.map(i => [i, 0])) }, custom: Object.fromEntries(S.custom.map(p => [p.id, entry(p)])), set: { date: S.date, time: S.time, loop: S.loop } };
+  for (const d of [1, 2, 3]) if (S.start[d] !== 'me') t.set['start' + d] = S.start[d];
+  say('Connecting', 'One moment…');
+  try { const r = await fetch(`${u}/trips/${c}.json`, { method: 'PUT', body: JSON.stringify(t) }); if (!r.ok) return say('The database said no', 'Check that the rules were pasted exactly and published.'); }
+  catch { return say('Could not reach the database', live ? 'Check the address and try again.' : 'This only works on the GitHub version, with a signal.'); }
+  S.trip = { u, c }; S.queue = {}; shared = null; joined = false; save(); connect(); render(); say('You are sharing', 'Now tap Invite and send the link to the others.');
+}
+function offer(code) {
+  try { gift = JSON.parse(atob(code.replaceAll('-', '+').replaceAll('_', '/'))); } catch { gift = null; }
+  if (!gift || !HOST.test(gift.u) || !/^[a-z0-9]{20,40}$/.test(gift.c)) { gift = null; return say('This invite did not work', 'Copy the whole link again and paste it here.'); }
+  if (S.trip?.c === gift.c) return say('You are already in this trip', 'Everything is shared.');
+  clearTimeout(hush); const h = $('#here'); h.hidden = false;
+  h.innerHTML = '<h3>Join the shared trip?</h3><p>Visited marks, places and days will be the same on all your phones. This replaces what you set up on this phone.</p><div class="row"><button data-gift="1" style="flex:1">Join</button><button data-no="1" style="flex:1">Not now</button></div>';
+}
+async function accept() {
+  const g = gift; gift = null;
+  try { const r = await fetch(`${g.u}/trips/${g.c}.json`), t = r.ok && await r.json(); if (!t) return say('Trip not found', 'Ask for a new invite link.'); }
+  catch { return say('Could not connect', live ? 'Try again when you have a signal.' : 'This only works on the GitHub version, with a signal.'); }
+  S.trip = { u: g.u, c: g.c }; S.queue = {}; shared = null; joined = false; save(); view = 'places'; open = null; connect(); draw(false); move('mid'); say('You have joined', 'You all see the same trip now.');
+}
+async function share() {
+  const link = invite();
+  try { if (navigator.share) { await navigator.share({ title: 'Our Córdoba trip', url: link }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(link); say('Invite copied', 'Send it only to the people walking with you.'); }
+  catch { $('#link').innerHTML = '<label class="name" for="copy">Copy this link<input id="copy" type="text" readonly></label>'; $('#copy').value = link; $('#copy').select(); }
+}
+function leave() { stream?.close(); stream = null; shared = null; delete S.trip; S.queue = {}; save(); render(); say('You left the trip', 'What you had stays on this phone. The others keep sharing.'); }
+const together = () => S.trip ? `<h2>Walking together</h2><p class="save" id="sync">${statusText()}</p><div class="row"><button class="go" id="share">Invite</button><button class="alt" id="leave">Leave the trip</button></div><div id="link"></div>`
+  : '<h2>Walking together</h2><p>Share one trip, so a place one of you marks is marked for everyone.</p><form class="find" id="join" style="margin-top:10px"><input id="trip" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Invite link or database address" placeholder="Invite link or database address"><button class="go">Go</button></form>';
+
+function show(id) { if (walk || picking) return; open = id; draw(false); $('#body').scrollTop = 0; move('mid'); const p = by[id]; if (!p.far) { const z = Math.max(map.getZoom(), 17), c = map.project(p.at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); } }
 
 /* ---------- walking, real or demo ---------- */
 function begin(demo) {
-  const ids = tour.order.filter((x, i) => x !== 'me' && !S.seen.includes(x) && tour.order.indexOf(x) === i);
-  if (!ids.length) return say('Every stop is ticked', 'Clear your ticks at the bottom of the list to walk it again.');
-  open = null; walk = { demo, ids, next: 0 }; move('low');
+  const ids = tour.order.filter((x, i) => x !== 'me' && !isSeen(x) && tour.order.indexOf(x) === i);
+  if (!ids.length) return say('Every stop is visited', 'Clear them at the bottom of the list to walk it again.');
+  open = null; walk = { demo, ids, next: 0, asked: [] }; move('low');
   if (demo) { const from = by[ids[0]].at; walk.track = [from]; ids.slice(1).forEach((b, i) => walk.track.push(...path(ids[i], b))); walk.i = 0; walk.hold = 0; place(from); map.setView(from, 17.5); walk.timer = setInterval(step, 50); }
   else locate(true);
   render();
@@ -288,28 +469,39 @@ function step() {
 function progress(end) {
   if (!walk) return; const id = walk.ids[walk.next], p = by[id]; if (!p) return finish();
   const d = metres(me, p.at);
-  if (d < (walk.demo ? 24 : 40) || (end && walk.demo)) {
-    if (!walk.demo && !S.seen.includes(id)) { S.seen.push(id); save(); }
-    say(p.name, p.look); walk.next++; walk.hold = 70; if (walk.next >= walk.ids.length) { render(); if (walk.demo) { clearInterval(walk.timer); } return; } render();
+  if (!walk.demo) { // being near a place never marks it: it only asks
+    const close = walk.ids.find(i => !isSeen(i) && !walk.asked.includes(i) && metres(me, by[i].at) < 35);
+    if (close && ($('#here').hidden || !$('#here [data-mark]'))) { walk.asked.push(close); ask(by[close]); }
+    const el = $('#left'); if (el) el.textContent = leftText(p); return;
+  }
+  if (d < 24 || end) {
+    say(p.name, p.look || 'You are here.'); walk.next++; walk.hold = 70; if (walk.next >= walk.ids.length) { render(); if (walk.demo) { clearInterval(walk.timer); } return; } render();
   } else { const el = $('#left'); if (el) el.textContent = leftText(p); }
 }
-const leftText = p => me ? `${km(metres(me, p.at) * 1.2)} to go, ${pace(metres(me, p.at) * 1.2)} min` : 'Finding you…';
+const leftText = p => me ? metres(me, p.at) < 35 ? 'You are here' : `${km(metres(me, p.at) * 1.2)} to go, ${pace(metres(me, p.at) * 1.2)} min` : 'Finding you…';
 function walking() {
   const p = by[walk.ids[walk.next]];
-  $('#head').innerHTML = p ? `<p>${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}</p><h1>${p.name}</h1><p id="left">${leftText(p)}</p><div class="row"><button class="go" id="stop">Stop</button><button class="alt" id="next">Skip this one</button></div>`
-    : `<h1>Walk finished</h1><p>${walk.ids.length} stops done.</p><div class="row"><button class="go" id="stop">Back to the list</button></div>`;
-  $('#body').innerHTML = p ? `<div id="one"><p>${p.say}</p><p><b>Look for.</b> ${p.look}</p><p><b>Tip.</b> ${p.tip}</p></div>` : '';
+  $('#head').innerHTML = p ? `<p>${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}</p><h1>${p.name}</h1><p id="left">${leftText(p)}</p><div class="row">${walk.demo ? '' : markButton(p.id)}<button class="alt" id="next">Skip for now</button><button class="alt" id="stop">Stop</button></div>`
+    : `<h1>Walk finished</h1><p>${walk.demo ? 'That was the demo. Nothing was marked as visited.' : `${walk.ids.filter(isSeen).length} of ${walk.ids.length} stops visited.`}</p><div class="row"><button class="go" id="stop">Back to the list</button></div>`;
+  $('#body').innerHTML = p ? `<div id="one">${about(p)}</div>` : '';
 }
 map.on('moveend', () => $('#app').scrollTop = 0);
 function finish() { if (walk?.timer) clearInterval(walk.timer); if (walk?.demo && meMark) { meMark.remove(); meMark = null; me = null; } walk = null; $('#here').hidden = true; draw(); }
+function ask(p) { clearTimeout(hush); const h = $('#here'); h.innerHTML = `<h3>${p.name}</h3><p>${p.look || 'You are here.'}</p><div class="row"><button data-mark="${p.id}" style="flex:1">Mark as visited</button><button data-no="1" style="flex:1">Just passing</button></div>`; h.hidden = false; }
+function mark(id) {
+  S.seen = isSeen(id) ? S.seen.filter(x => x !== id) : [...S.seen, id]; save(); put('seen/' + id, isSeen(id) || null);
+  if (walk) { while (walk.next < walk.ids.length && isSeen(walk.ids[walk.next])) walk.next++; const w = walk; walk = null; const keep = tour; draw(false); walk = w; tour = keep; render(); } else draw(false);
+}
+$('#here').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#here').hidden = true; if (b.dataset.mark) mark(b.dataset.mark); if (b.dataset.gift) accept(); });
 let hush; function say(title, text) { clearTimeout(hush); const h = $('#here'); h.innerHTML = `<h3>${title}</h3><p>${text}</p>`; h.hidden = false; hush = setTimeout(() => h.hidden = true, 6000); }
 
 function locate(follow) {
+  let first = true, lost = false;
   if (watch !== null) { if (me) map.setView(me, Math.max(17, map.getZoom())); return; }
-  const no = why => { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; if (S.start[S.day] === 'me') S.start[S.day] = 'best'; if (walk && !walk.demo) { walk = null; draw(false); } else render();
-    say(why === 1 ? 'Location is switched off here' : 'No GPS signal yet', why === 1 ? 'The Claude preview cannot use GPS. It works on the GitHub version once you allow location. Try the demo walk for now.' : 'Step into the open and tap the location button again.'); };
+  // a lost signal is normal between tall walls: keep the walk going and wait. Only a refused permission stops it.
+  const no = why => { if (why !== 1) { if (!me && !lost) { lost = true; say('Looking for GPS', 'Step into the open for a moment. The walk carries on by itself.'); } return; } if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; if (S.start[S.day] === 'me') S.start[S.day] = 'best'; if (walk && !walk.demo) { walk = null; draw(false); } else render();
+    say('Location is switched off here', 'It works on the GitHub version once you allow location. The Claude preview cannot use GPS, so try the demo walk there.'); };
   if (!navigator.geolocation) return no(1);
-  let first = true;
   watch = navigator.geolocation.watchPosition(g => {
     const here = [g.coords.latitude, g.coords.longitude], inside = map.options.maxBounds.contains ? map.options.maxBounds.contains(here) : L.latLngBounds(map.options.maxBounds).contains(here);
     if (!inside) { if (first) { first = false; say('You are not in Córdoba yet', 'Your position will appear once you reach the old town.'); if (walk) { walk = null; draw(false); } } return; }
@@ -320,27 +512,39 @@ function locate(follow) {
 }
 
 /* ---------- controls ---------- */
-document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (walk) finish(); open = null; S.day = +b.dataset.day; save(); $('#body').scrollTop = 0; if (at === 'top') move('mid'); draw(); };
-$('#loc').onclick = () => { if (walk?.demo) finish(); locate(true); }; $('#fit').onclick = () => { move('low'); whole(); };
+document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (walk) finish(); open = null; picking = null; $('#body').scrollTop = 0; if (b.dataset.day === '0') { view = 'places'; draw(false); move('mid'); return; } view = 'route'; S.day = +b.dataset.day; save(); if (at === 'top') move('mid'); draw(); };
+$('#loc').onclick = () => { if (walk?.demo) finish(); locate(true); }; $('#plus').onclick = () => { if (walk) return say('You are on a walk', 'Tap Stop first, then add the place.'); picking = true; open = null; $('#here').hidden = true; render(); move('low'); };
+$('#fit').onclick = () => { move('low'); whole(); };
 sheet.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id;
   if (id) show(id);
-  else if (b.dataset.back) { S.skip = S.skip.filter(x => x !== b.dataset.back); save(); draw(); }
+  else if (b.dataset.mark) mark(b.dataset.mark);
+  else if (b.dataset.in) { const i = b.dataset.in, to = +b.dataset.to; S.skip = S.skip.filter(x => x !== i); S.added[i] = to; if (S.day < 3) S.day = to; save(); put('day/' + i, to); draw(false); say(`${by[i].name} is in day ${to}`, `New shortest route: ${km(costOf(to))} with ${onDay(to).length} stops.`); }
+  else if (b.dataset.out) { const i = b.dataset.out; delete S.added[i]; if (by[i].day) S.skip.push(i); save(); put('day/' + i, by[i].day ? 0 : null); draw(false); say(`${by[i].name} is out`, 'The route has been worked out again without it.'); }
+  else if (b.dataset.forget) { const i = b.dataset.forget; S.custom = S.custom.filter(p => p.id !== i); PLACES.splice(PLACES.indexOf(by[i]), 1); delete S.added[i]; delete S.far[i]; S.seen = S.seen.filter(x => x !== i); open = null; save(); ['custom/', 'day/', 'seen/'].forEach(k => put(k + i, null)); draw(false); }
+  else if (b.dataset.hit) { const h = hits[b.dataset.hit]; create(h.name || h.display_name.split(', ')[0], [+h.lat, +h.lon]); }
+  else if (b.id === 'share') share(); else if (b.id === 'leave') leave();
+  else if (b.id === 'pick') { picking = true; open = null; render(); move('low'); }
+  else if (b.id === 'nopick') { picking = null; render(); move('mid'); }
+  else if (b.id === 'more') { view = 'places'; $('#body').scrollTop = 0; draw(false); move('mid'); }
   else if (b.id === 'walk') begin(false); else if (b.id === 'demo') begin(true); else if (b.id === 'stop') finish();
   else if (b.id === 'next') { walk.next++; if (walk.demo) { const p = by[walk.ids[walk.next]]; if (p) { let j = walk.i; while (j < walk.track.length - 1 && metres(walk.track[j], p.at) > 24) j++; walk.i = Math.max(walk.i, j - 3); place(walk.track[walk.i], true); } else clearInterval(walk.timer); } walk.hold = 0; render(); }
   else if (b.id === 'back') { open = null; draw(false); move('mid'); }
-  else if (b.id === 'tick') { S.seen = S.seen.includes(open) ? S.seen.filter(x => x !== open) : [...S.seen, open]; save(); draw(false); }
-  else if (b.id === 'drop') { S.skip = S.skip.includes(open) ? S.skip.filter(x => x !== open) : [...S.skip, open]; open = null; save(); draw(); }
-  else if (b.id === 'reset') { S.seen = []; save(); draw(false); }
+  else if (b.id === 'reset') { S.seen.forEach(i => put('seen/' + i, null)); S.seen = []; save(); draw(false); }
 });
+$('#body').addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); if (e.target.id === 'join') { const t = $('#trip').value.trim(), m = t.match(/#join-([\w-]+)/); if (m) offer(m[1]); else if (t) host(t); return; } const t = $('#q').value.trim(); if (t) find(t); });
 $('#body').addEventListener('change', e => {
-  const { id, value } = e.target;
+  const { id, value } = e.target; if (id === 'q' || id === 'trip') return;
+  if (id === 'title') { const p = by[open], n = clean(value); if (p && n) { p.name = n; save(); put('custom/' + p.id, entry(p)); draw(false); } return; }
   if (id === 'date' && value) S.date = value; else if (id === 'time' && value) S.time = value; else if (id === 'end') S.loop = value === '1';
   else if (id === 'start') { S.start[S.day] = value; if (value === 'me' && !me) { save(); locate(true); return; } }
-  save(); draw(id === 'start' || id === 'end');
+  save(); if (id === 'end') put('set/loop', S.loop); else if (id !== 'start') put('set/' + id, value); else if (value !== 'me') put('set/start' + S.day, value);
+  draw(id === 'start' || id === 'end');
 });
+const incoming = () => { const m = location.hash.match(/^#join-([\w-]+)$/); if (m) { offer(m[1]); history.replaceState(null, '', location.pathname); } };
+addEventListener('hashchange', incoming);
 addEventListener('resize', () => { map.invalidateSize(); measure(); });
-draw(); document.fonts?.ready.then(() => { measure(); whole(); });
+draw(); incoming(); if (S.trip) connect(); document.fonts?.ready.then(() => { measure(); whole(); });
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>

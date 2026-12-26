@@ -24,7 +24,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 #app{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden;overflow:clip;background:var(--bg)}
 #map{position:absolute;inset:0;background:#efece6;z-index:0}
 .top{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:16px;box-shadow:0 2px 14px #0003}
-.top button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
+.top button{flex:1 1 auto;padding:0 6px;font-size:15px;min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
 .top button[aria-pressed=true]{background:var(--fill);color:#fff}
 .side{position:absolute;z-index:5;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);display:grid;gap:8px}
 .side button{width:48px;height:48px;border:0;border-radius:14px;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;color:var(--blue)}
@@ -39,7 +39,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 <div id="app">
   <div id="map" aria-label="Map of Córdoba"></div>
   <div class="top" role="group" aria-label="Which walk">
-    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button>
+    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button>
   </div>
   <div class="side">
     <button id="loc" aria-label="Show my location" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
@@ -67,6 +67,10 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   .card .row{margin-top:0}.card .alt,.card .go{min-height:46px;font-size:15px}.alt small{display:block;font-weight:500;color:var(--dim)}
   .find{display:flex;gap:8px}.find input{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}.find .go{flex:none;padding:0 18px}
   .name{display:grid;gap:4px;margin-top:14px;font-size:14px;color:var(--dim)}.name input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:17px;font-weight:600}
+  .tabs{display:flex;gap:6px;padding:14px 0 4px}.tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px}.tabs button[aria-pressed=true]{background:var(--fill);color:#fff}
+  .log{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.log i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 Figtree,sans-serif;background:var(--fill);color:#fff}.log i.seen{background:var(--seen)}.log i.gone,.log i.un{background:var(--soft);color:var(--dim)}
+  .log small{display:block;font-size:14px;color:var(--dim)}.log .alt{min-height:44px;padding:0 14px;font-size:15px}.alt:disabled{color:var(--dim);cursor:default}
+  .log em{font-style:normal;font-weight:700;color:var(--blue);padding:0 10px}.log .alt{line-height:1.2}
   #here .row button+button{background:#ffffff2b;color:#fff}
   .stop b{display:block;font-size:17px}.stop small{font-size:14px;color:var(--dim);display:block}.stop time{font-weight:600}
   .bad{color:var(--red)!important;font-weight:600}
@@ -104,9 +108,15 @@ const save = () => { try { localStorage.setItem('cordoba-walk', JSON.stringify(S
 
 /* ---------- distance and shortest route ---------- */
 const metres = (a, b) => { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.cos((a[0] + b[0]) / 2 * k), y = (b[0] - a[0]) * k; return Math.hypot(x, y) * 6371000; };
-const dist = (a, b) => a === 'me' || b === 'me'
-  ? metres(a === 'me' ? me : by[a].at, b === 'me' ? me : by[b].at) * 1.3 // streets are about 30% longer than a straight line
-  : DIST[IDS.indexOf(a)]?.[IDS.indexOf(b)] ?? S.far[a]?.[b] ?? S.far[b]?.[a] ?? metres(by[a].at, by[b].at) * 1.3;
+const spot = i => i === 'me' ? me : by[i].at, known = (a, b) => DIST[IDS.indexOf(a)]?.[IDS.indexOf(b)] ?? S.far[a]?.[b] ?? S.far[b]?.[a];
+// Not measured yet (your position, or a place added without signal): streets are about 30% longer than a straight line,
+// and never so short that going through this point would beat the known way between two other stops.
+const guess = (a, b) => { let d = metres(spot(a), spot(b)) * 1.3; for (const k of IDS) for (const [x, y] of [[a, b], [b, a]]) { const v = known(k, y); if (v != null) d = Math.max(d, v - metres(spot(x), by[k].at) * 1.3); } return d; };
+let memo = new Map(), memoAt = null;
+function dist(a, b) {
+  const v = a !== 'me' && b !== 'me' ? known(a, b) : null; if (v != null) return v;
+  if (memoAt !== me) { memo.clear(); memoAt = me; } const k = a < b ? a + b : b + a; let g = memo.get(k); if (g == null) memo.set(k, g = guess(a, b)); return g;
+}
 // Held-Karp: the exact answer to the travelling salesman problem, not an estimate. Past 16 stops it needs too much memory, so nearly() takes over.
 function shortest(ids, first, loop) {
   const n = ids.length; if (n < 2) return { order: ids.slice(), total: 0, exact: true }; if (n > 16) return nearly(ids, first, loop);
@@ -249,7 +259,7 @@ const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1)
 const maps = p => `https://www.google.com/maps/dir/?api=1&destination=${p.at[0]},${p.at[1]}&travelmode=walking`;
 const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
-function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : list(); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view === 'places' ? b.dataset.day === '0' : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
+function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : list(); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view !== 'route' ? b.dataset.day === (view === 'places' ? '0' : 'h') : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
 
 function list() {
   const o = tour.order, day = dateOf(S.day === 2 ? 1 : 0), n = new Set(o.filter(x => x !== 'me')).size;
@@ -330,7 +340,7 @@ async function create(name, spot) {
   if (!inTown(spot)) return say('Outside the map', 'That place is too far from the old town for a walking route.');
   const p = { id: 'c' + Date.now(), day: 0, custom: true, name: clean(name) || 'My place', kind: 'Your place', at: [+spot[0].toFixed(6), +spot[1].toFixed(6)], stay: 20 };
   await measureFar(p);
-  PLACES.push(p); by[p.id] = p; S.custom.push(p); picking = null; save(); put('custom/' + p.id, entry(p)); view = 'places'; show(p.id);
+  PLACES.push(p); by[p.id] = p; S.custom.push(p); picking = null; save(); put('custom/' + p.id, entry(p)); note({ k: 'new', i: p.id, n: p.name }); view = 'places'; show(p.id);
 }
 async function find(text) {
   const box = $('#found'), m = text.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || text.match(/@(-?[\d.]+),(-?[\d.]+)/) || text.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
@@ -391,15 +401,16 @@ function connect() {
 }
 function receive() { // the shared trip wins, except for changes of ours that are still waiting to be sent
   let t = JSON.parse(JSON.stringify(shared || {})); for (const [k, v] of Object.entries(S.queue)) t = setAt(t, k, v);
-  const pic = () => JSON.stringify([S.seen, S.added, S.skip, S.custom, S.date, S.time, S.loop, S.start]), before = new Set(S.seen), mine = pic(), hello = joined; joined = true;
+  const pic = () => JSON.stringify([S.seen, S.added, S.skip, S.custom, S.date, S.time, S.loop, S.start, S.log]), before = new Set(S.seen), mine = pic(), hello = joined; joined = true;
   const own = Object.entries(t.custom || {}).filter(([i, c]) => /^c\d+$/.test(i) && c && inTown([+c.a, +c.b])), ids = new Set(own.map(c => c[0])), fresh = [];
   S.custom.filter(p => !ids.has(p.id)).forEach(p => { PLACES.splice(PLACES.indexOf(p), 1); delete by[p.id]; delete S.far[p.id]; if (open === p.id) open = null; if (walk) walk.ids = walk.ids.filter(i => i !== p.id); });
   S.custom = own.map(([id, c]) => { let p = by[id]; if (!p) { p = by[id] = { id, day: 0, custom: true, kind: 'Your place', at: [+c.a, +c.b], stay: 20 }; PLACES.push(p); fresh.push(p); } p.name = clean(c.n) || 'My place'; return p; });
   S.seen = Object.keys(t.seen || {}).filter(i => by[i]); S.added = {}; S.skip = [];
-  for (const [i, d] of Object.entries(t.day || {})) if (by[i]) { if (d === 0) S.skip.push(i); else if (d === 1 || d === 2) S.added[i] = d; }
+  for (const [i, d] of Object.entries(t.day || {})) if (by[i]) { if (d === 0) S.skip.push(i); else if ((d === 1 || d === 2) && d !== by[i].day) S.added[i] = d; }
+  S.log = {}; for (const [i, e] of Object.entries(t.log || {})) if (LOGID.test(i) && e && e.t > 0 && /^(new|gone|day|seen|back|start)$/.test(e.k)) { const c = S.log[i] = { ...e, t: +e.t, n: clean(e.n) }; if (e.w) c.w = clean(e.w).slice(0, 20); if (e.z) c.z = clean(e.z); if (e.p && !parse(e.p)) delete c.p; if (e.k !== 'back' && e.k !== 'start' && !/^[a-z0-9]+$/.test(e.i)) delete S.log[i]; if (c.f != null) c.f = +c.f || 0; if (c.d != null) c.d = +c.d || 0; }
   const o = t.set || {}; if (/^\d{4}-\d\d-\d\d$/.test(o.date)) S.date = o.date; if (/^\d\d:\d\d$/.test(o.time)) S.time = o.time; if ('loop' in o) S.loop = !!o.loop;
   for (const d of [1, 2, 3]) if (S.start[d] !== 'me' && (o['start' + d] === 'best' || by[o['start' + d]])) S.start[d] = o['start' + d];
-  if (mine === pic()) return; save();
+  if (!hello && !Object.keys(S.log).length) begin0(); if (mine === pic()) return; save();
   const news = S.seen.filter(i => !before.has(i)), q = $('#here [data-mark]'); if (q && isSeen(q.dataset.mark)) $('#here').hidden = true;
   refresh(); if (hello && news.length) say(news.length === 1 ? by[news[0]].name : news.length + ' places', 'Marked as visited by someone in your group.');
   if (fresh.length && live) Promise.all(fresh.map(measureFar)).then(refresh);
@@ -419,7 +430,7 @@ const entry = p => ({ n: p.name, a: p.at[0], b: p.at[1] });
 async function host(u) { // first phone: put the current trip in the database
   u = u.trim().replace(/\/$/, ''); if (!HOST.test(u)) return say('That is not the right address', 'It starts with https:// and ends with firebasedatabase.app or firebaseio.com.');
   const c = [...crypto.getRandomValues(new Uint8Array(28))].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join('');
-  const t = { made: Date.now(), seen: Object.fromEntries(S.seen.map(i => [i, true])), day: { ...S.added, ...Object.fromEntries(S.skip.map(i => [i, 0])) }, custom: Object.fromEntries(S.custom.map(p => [p.id, entry(p)])), set: { date: S.date, time: S.time, loop: S.loop } };
+  const t = { made: Date.now(), seen: Object.fromEntries(S.seen.map(i => [i, true])), day: { ...S.added, ...Object.fromEntries(S.skip.map(i => [i, 0])) }, custom: Object.fromEntries(S.custom.map(p => [p.id, entry(p)])), log: S.log, set: { date: S.date, time: S.time, loop: S.loop } };
   for (const d of [1, 2, 3]) if (S.start[d] !== 'me') t.set['start' + d] = S.start[d];
   say('Connecting', 'One moment…');
   try { const r = await fetch(`${u}/trips/${c}.json`, { method: 'PUT', body: JSON.stringify(t) }); if (!r.ok) return say('The database said no', 'Check that the rules were pasted exactly and published.'); }
@@ -448,6 +459,66 @@ async function share() {
 function leave() { stream?.close(); stream = null; shared = null; delete S.trip; S.queue = {}; save(); render(); say('You left the trip', 'What you had stays on this phone. The others keep sharing.'); }
 const together = () => S.trip ? `<h2>Walking together</h2><p class="save" id="sync">${statusText()}</p><div class="row"><button class="go" id="share">Invite</button><button class="alt" id="leave">Leave the trip</button></div><div id="link"></div>`
   : '<h2>Walking together</h2><p>Share one trip, so a place one of you marks is marked for everyone.</p><form class="find" id="join" style="margin-top:10px"><input id="trip" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Invite link or database address" placeholder="Invite link or database address"><button class="go">Go</button></form>';
+
+/* ---------- history: every change is a point you can go back to ---------- */
+// k: new = own place created, gone = own place deleted, day = moved between days (0 = out of the route), seen = visited or not, back = went back to an earlier point, start = what was there when the history began
+// p: the places and days right after the change. Visited marks are not part of it, so going back never loses them.
+S.log ||= {}; const snap = () => { const d = {}; PLACES.forEach(p => { const n = dayOf(p) || 0; if (n !== p.day) d[p.id] = n; }); return JSON.stringify({ d, c: S.custom.map(c => [c.id, c.name, ...c.at]) }); };
+const parse = p => { try { const o = JSON.parse(p); return { d: o.d || {}, c: Array.isArray(o.c) ? o.c : [] }; } catch { return null; } };
+const same = p => { const o = parse(p); return o && JSON.stringify([Object.entries(o.d).sort(), o.c.map(c => c[0]).sort()]); };
+const ORIGINAL = '{"d":{},"c":[]}', stopsIn = p => { const o = parse(p); return PLACES.filter(x => x.day && o.d[x.id] !== 0).length + Object.entries(o.d).filter(([i, d]) => d && !PLACES.some(x => x.id === i && x.day)).length; };
+const LOGID = /^h[a-z0-9]{6,30}$/;
+function note(e) {
+  const id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); e.t = Date.now(); if (S.who) e.w = S.who; if (e.k !== 'seen') e.p = snap();
+  S.log[id] = e; const all = Object.keys(S.log).sort((a, b) => S.log[b].t - S.log[a].t); all.slice(200).forEach(x => delete S.log[x]); save(); put('log/' + id, e);
+}
+const nameOf = e => by[e.i]?.name || e.n || 'A place';
+function setDay(i, to, quiet) {
+  const p = by[i], from = dayOf(p) || 0; if (from === to) return; S.skip = S.skip.filter(x => x !== i); delete S.added[i];
+  if (to) { if (to !== p.day) S.added[i] = to; } else if (p.day) S.skip.push(i);
+  save(); put('day/' + i, to === p.day ? null : to || (p.day ? 0 : null)); if (!quiet) note({ k: 'day', i, n: p.name, f: from, d: to });
+}
+function dropOwn(i, quiet) {
+  const p = by[i]; if (!p?.custom) return; if (!quiet) note({ k: 'gone', i, n: p.name, a: p.at[0], b: p.at[1], f: dayOf(p) || 0, s: isSeen(i) ? 1 : 0 });
+  S.custom = S.custom.filter(x => x.id !== i); PLACES.splice(PLACES.indexOf(p), 1); delete by[i]; delete S.added[i]; delete S.far[i]; S.seen = S.seen.filter(x => x !== i); if (open === i) open = null;
+  save(); ['custom/', 'day/', 'seen/'].forEach(k => put(k + i, null));
+}
+function bringBack(i, n, a, b, day, seen) {
+  if (by[i] || !/^c\d+$/.test(i) || !inTown([+a, +b])) return; const p = by[i] = { id: i, day: 0, custom: true, name: clean(n) || 'My place', kind: 'Your place', at: [+a, +b], stay: 20 };
+  PLACES.push(p); S.custom.push(p); save(); put('custom/' + i, entry(p)); if (day) setDay(i, day, true); if (seen) { S.seen.push(i); save(); put('seen/' + i, true); }
+  measureFar(p).then(() => { if (live) refresh(); });
+}
+function begin0() { // someone who already changed things before the history existed
+  if (!Object.keys(S.log).length && (S.custom.length || S.skip.length || Object.keys(S.added).length)) { S.log.hstart00 = { k: 'start', t: Date.now(), p: snap() }; save(); put('log/hstart00', S.log.hstart00); }
+}
+const canUndo = e => e.k === 'seen' && by[e.i] && isSeen(e.i) === !!e.d;
+function undo(id) {
+  const e = S.log[id]; if (!e || !canUndo(e)) return;
+  S.seen = e.d ? S.seen.filter(x => x !== e.i) : [...S.seen, e.i]; save(); put('seen/' + e.i, e.d ? null : true); note({ k: 'seen', i: e.i, n: nameOf(e), d: e.d ? 0 : 1 }); draw(false);
+}
+function goBack(id) {
+  const e = S.log[id], o = parse(id === 'original' ? ORIGINAL : e?.p); if (!o) return; const keep = new Set(o.c.map(c => c[0]));
+  S.custom.slice().filter(c => !keep.has(c.id)).forEach(c => dropOwn(c.id, true));
+  for (const c of o.c) { const gone = Object.values(S.log).filter(x => x.k === 'gone' && x.i === c[0]).sort((a, b) => b.t - a.t)[0]; bringBack(c[0], c[1], c[2], c[3], 0, gone?.s); }
+  PLACES.forEach(p => setDay(p.id, [0, 1, 2].includes(o.d[p.id]) ? o.d[p.id] : p.day, true));
+  note({ k: 'back', z: id === 'original' ? 'the original route' : `${words(e)[1].toLowerCase()}${e.i ? ': ' + nameOf(e) : ''}` });
+  open = null; draw(false); say('Back to that point', `${stopsIn(snap())} stops in your route now. Visited marks are unchanged.`);
+}
+const words = e => e.k === 'new' ? ['Added', 'New place on the map'] : e.k === 'gone' ? ['Deleted', 'Deleted from the map'] : e.k === 'back' ? ['Went back', e.z ? 'To ' + e.z : 'To an earlier point'] : e.k === 'start' ? ['History started here', 'Your route at that moment']
+  : e.k === 'seen' ? e.d ? ['Visited', 'Marked as visited'] : ['Not visited', 'Mark removed'] : !e.d ? ['Removed', `Removed from day ${e.f}`] : e.f ? ['Moved', `Moved from day ${e.f} to day ${e.d}`] : ['Added', `Added to day ${e.d}`];
+const when = t => { const d = new Date(t), now = new Date(), hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === now.toDateString() ? hm : `${longDate(d).split(' ').slice(1).join(' ')}, ${hm}`; };
+let only = 'all';
+function history_() {
+  const kind = e => e.k === 'seen' ? 'seen' : e.k === 'gone' || e.k === 'day' && !e.d ? 'gone' : 'new', all = Object.entries(S.log).sort((a, b) => b[1].t - a[1].t), rows = all.filter(([, e]) => only === 'all' || kind(e) === only);
+  const cur = same(snap()); let found = false;
+  $('#head').innerHTML = '<h1>History</h1><p>Newest first. Go back to any point and your places return to how they were then.</p>';
+  $('#body').innerHTML = `<div class="tabs" role="group" aria-label="Show">${[['all', 'All'], ['new', 'Added'], ['seen', 'Visited'], ['gone', 'Removed']].map(([k, t]) => `<button data-only="${k}" aria-pressed="${only === k}">${t}</button>`).join('')}</div>
+    ${rows.map(([id, e]) => { const [tag, text] = words(e), g = kind(e), isNow = e.p && !found && same(e.p) === cur; if (isNow) found = true;
+      return `<div class="log"><i class="${g} ${e.k === 'seen' && !e.d ? 'un' : ''}">${g === 'seen' ? '✓' : g === 'gone' ? '−' : e.k === 'back' ? '↺' : e.k === 'start' ? '•' : '+'}</i><span><b>${e.i ? nameOf(e) : tag}</b><small>${text}</small><small>${e.p ? stopsIn(e.p) + ' stops, ' : ''}${when(e.t)}${e.w ? ', ' + e.w : ''}</small></span>${isNow ? '<em>Now</em>' : canUndo(e) ? `<button class="alt" data-undo="${id}">Undo</button>` : e.p && same(e.p) !== cur ? `<button class="alt" data-goto="${id}">Go back<br>to here</button>` : ''}</div>`; }).join('') || (all.length ? '<p class="note">Nothing of this kind yet.</p>' : '')}
+    ${only === 'all' ? `<div class="log"><i class="gone">•</i><span><b>Original route</b><small>The 16 stops the app came with</small></span>${same(ORIGINAL) === cur ? found ? '' : '<em>Now</em>' : '<button class="alt" data-goto="original">Go back<br>to here</button>'}</div>` : ''}
+    ${S.trip ? '<label class="name" for="who">Your name in the shared history (optional)<input id="who" type="text" maxlength="20" autocomplete="off" enterkeyhint="done"></label>' : ''}`;
+  if (S.trip) $('#who').value = S.who || '';
+}
 
 function show(id) { if (walk || picking) return; open = id; draw(false); $('#body').scrollTop = 0; move('mid'); const p = by[id]; if (!p.far) { const z = Math.max(map.getZoom(), 17), c = map.project(p.at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); } }
 
@@ -489,7 +560,7 @@ map.on('moveend', () => $('#app').scrollTop = 0);
 function finish() { if (walk?.timer) clearInterval(walk.timer); if (walk?.demo && meMark) { meMark.remove(); meMark = null; me = null; } walk = null; $('#here').hidden = true; draw(); }
 function ask(p) { clearTimeout(hush); const h = $('#here'); h.innerHTML = `<h3>${p.name}</h3><p>${p.look || 'You are here.'}</p><div class="row"><button data-mark="${p.id}" style="flex:1">Mark as visited</button><button data-no="1" style="flex:1">Just passing</button></div>`; h.hidden = false; }
 function mark(id) {
-  S.seen = isSeen(id) ? S.seen.filter(x => x !== id) : [...S.seen, id]; save(); put('seen/' + id, isSeen(id) || null);
+  S.seen = isSeen(id) ? S.seen.filter(x => x !== id) : [...S.seen, id]; save(); put('seen/' + id, isSeen(id) || null); note({ k: 'seen', i: id, n: by[id].name, d: isSeen(id) ? 1 : 0 });
   if (walk) { while (walk.next < walk.ids.length && isSeen(walk.ids[walk.next])) walk.next++; const w = walk; walk = null; const keep = tour; draw(false); walk = w; tour = keep; render(); } else draw(false);
 }
 $('#here').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#here').hidden = true; if (b.dataset.mark) mark(b.dataset.mark); if (b.dataset.gift) accept(); });
@@ -512,16 +583,17 @@ function locate(follow) {
 }
 
 /* ---------- controls ---------- */
-document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (walk) finish(); open = null; picking = null; $('#body').scrollTop = 0; if (b.dataset.day === '0') { view = 'places'; draw(false); move('mid'); return; } view = 'route'; S.day = +b.dataset.day; save(); if (at === 'top') move('mid'); draw(); };
+document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (walk) finish(); open = null; picking = null; $('#body').scrollTop = 0; if (b.dataset.day === '0' || b.dataset.day === 'h') { view = b.dataset.day === 'h' ? 'history' : 'places'; draw(false); move('mid'); return; } view = 'route'; S.day = +b.dataset.day; save(); if (at === 'top') move('mid'); draw(); };
 $('#loc').onclick = () => { if (walk?.demo) finish(); locate(true); }; $('#plus').onclick = () => { if (walk) return say('You are on a walk', 'Tap Stop first, then add the place.'); picking = true; open = null; $('#here').hidden = true; render(); move('low'); };
 $('#fit').onclick = () => { move('low'); whole(); };
 sheet.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id;
   if (id) show(id);
   else if (b.dataset.mark) mark(b.dataset.mark);
-  else if (b.dataset.in) { const i = b.dataset.in, to = +b.dataset.to; S.skip = S.skip.filter(x => x !== i); S.added[i] = to; if (S.day < 3) S.day = to; save(); put('day/' + i, to); draw(false); say(`${by[i].name} is in day ${to}`, `New shortest route: ${km(costOf(to))} with ${onDay(to).length} stops.`); }
-  else if (b.dataset.out) { const i = b.dataset.out; delete S.added[i]; if (by[i].day) S.skip.push(i); save(); put('day/' + i, by[i].day ? 0 : null); draw(false); say(`${by[i].name} is out`, 'The route has been worked out again without it.'); }
-  else if (b.dataset.forget) { const i = b.dataset.forget; S.custom = S.custom.filter(p => p.id !== i); PLACES.splice(PLACES.indexOf(by[i]), 1); delete S.added[i]; delete S.far[i]; S.seen = S.seen.filter(x => x !== i); open = null; save(); ['custom/', 'day/', 'seen/'].forEach(k => put(k + i, null)); draw(false); }
+  else if (b.dataset.in) { const i = b.dataset.in, to = +b.dataset.to; setDay(i, to); if (S.day < 3) S.day = to; save(); draw(false); say(`${by[i].name} is in day ${to}`, `New shortest route: ${km(costOf(to))} with ${onDay(to).length} stops.`); }
+  else if (b.dataset.out) { const i = b.dataset.out; setDay(i, 0); draw(false); say(`${by[i].name} is out`, 'The route has been worked out again without it.'); }
+  else if (b.dataset.forget) { const n = by[b.dataset.forget].name; dropOwn(b.dataset.forget); draw(false); say(n + ' is deleted', 'You can bring it back in History.'); }
+  else if (b.dataset.undo) undo(b.dataset.undo); else if (b.dataset.only) { only = b.dataset.only; render(); } else if (b.dataset.goto) goBack(b.dataset.goto);
   else if (b.dataset.hit) { const h = hits[b.dataset.hit]; create(h.name || h.display_name.split(', ')[0], [+h.lat, +h.lon]); }
   else if (b.id === 'share') share(); else if (b.id === 'leave') leave();
   else if (b.id === 'pick') { picking = true; open = null; render(); move('low'); }
@@ -530,11 +602,11 @@ sheet.addEventListener('click', e => {
   else if (b.id === 'walk') begin(false); else if (b.id === 'demo') begin(true); else if (b.id === 'stop') finish();
   else if (b.id === 'next') { walk.next++; if (walk.demo) { const p = by[walk.ids[walk.next]]; if (p) { let j = walk.i; while (j < walk.track.length - 1 && metres(walk.track[j], p.at) > 24) j++; walk.i = Math.max(walk.i, j - 3); place(walk.track[walk.i], true); } else clearInterval(walk.timer); } walk.hold = 0; render(); }
   else if (b.id === 'back') { open = null; draw(false); move('mid'); }
-  else if (b.id === 'reset') { S.seen.forEach(i => put('seen/' + i, null)); S.seen = []; save(); draw(false); }
+  else if (b.id === 'reset') { S.seen.forEach(i => { put('seen/' + i, null); note({ k: 'seen', i, n: by[i]?.name, d: 0 }); }); S.seen = []; save(); draw(false); }
 });
 $('#body').addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); if (e.target.id === 'join') { const t = $('#trip').value.trim(), m = t.match(/#join-([\w-]+)/); if (m) offer(m[1]); else if (t) host(t); return; } const t = $('#q').value.trim(); if (t) find(t); });
 $('#body').addEventListener('change', e => {
-  const { id, value } = e.target; if (id === 'q' || id === 'trip') return;
+  const { id, value } = e.target; if (id === 'q' || id === 'trip') return; if (id === 'who') { S.who = clean(value).slice(0, 20); save(); return; }
   if (id === 'title') { const p = by[open], n = clean(value); if (p && n) { p.name = n; save(); put('custom/' + p.id, entry(p)); draw(false); } return; }
   if (id === 'date' && value) S.date = value; else if (id === 'time' && value) S.time = value; else if (id === 'end') S.loop = value === '1';
   else if (id === 'start') { S.start[S.day] = value; if (value === 'me' && !me) { save(); locate(true); return; } }
@@ -544,7 +616,7 @@ $('#body').addEventListener('change', e => {
 const incoming = () => { const m = location.hash.match(/^#join-([\w-]+)$/); if (m) { offer(m[1]); history.replaceState(null, '', location.pathname); } };
 addEventListener('hashchange', incoming);
 addEventListener('resize', () => { map.invalidateSize(); measure(); });
-draw(); incoming(); if (S.trip) connect(); document.fonts?.ready.then(() => { measure(); whole(); });
+draw(); incoming(); if (S.trip) connect(); else begin0(); document.fonts?.ready.then(() => { measure(); whole(); });
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>

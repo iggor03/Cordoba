@@ -7,11 +7,14 @@
 <meta name="apple-mobile-web-app-title" content="Córdoba"><meta name="theme-color" content="#1f4e9e">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Reem+Kufi:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Reem+Kufi:wght@500;600&family=Rosario:wght@400;500;600;700&display=swap">
 <style>
 /* whitewash walls, cobalt flowerpots, the brick red of the Mezquita arches */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141a26);--ink:light-dark(#17202f,#eef1f6);--dim:light-dark(#566175,#a3adbf);--line:light-dark(#dfe3ea,#2c3546);--soft:light-dark(#eef2f9,#1f2839);--blue:light-dark(#1f4e9e,#8fb4f5);--red:light-dark(#b13d24,#f09079);--fill:#1f4e9e;--seen:#d95f02}
+:root{--on:#fff;--onseen:#fff;--star:#b13d24;--bar:var(--bg);--panel:var(--fill);--onpanel:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-look=light]{color-scheme:light;--bg:#fbf1de;--ink:#3b1710;--dim:#74503f;--line:#e3caa0;--soft:#f3e2c2;--blue:#8e2f1e;--red:#b13d24;--fill:#a83a25;--seen:#96600a;--on:#fff7e8;--onseen:#fff7e8;--bar:#8e2f1e;--panel:#8e2f1e;--onpanel:#fff7e8}
+:root[data-look=dark]{color-scheme:dark;--bg:#1f1727;--ink:#f6eadb;--dim:#bfaec2;--line:#3b2d47;--soft:#32263d;--blue:#ffcf87;--red:#ff9d7a;--fill:#ffcf87;--seen:#7d6884;--on:#33210a;--onseen:#fff;--star:#ff8f70;--bar:#2c2136;--panel:#3b2d47;--onpanel:#f6eadb}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;background:var(--soft);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -19,22 +22,37 @@ h1,h2,h3{font-family:"Reem Kufi",Figtree,sans-serif;font-weight:600;line-height:
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script>
+// colours and language of this phone, set before anything is drawn
+(() => { let s = {}; try { s = JSON.parse(localStorage.getItem('cordoba-walk')) || {}; } catch {} const l = s.look; document.documentElement.dataset.look = l === 'auto' ? matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' : l === 'light' || l === 'dark' ? l : 'original'; if (s.lang === 'es') document.documentElement.lang = 'es'; })();
+</script></head><body>
 <style>
 #app{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden;overflow:clip;background:var(--bg)}
 #map{position:absolute;inset:0;background:#efece6;z-index:0;will-change:transform}
 #credit{position:absolute;z-index:1;left:0;top:calc(max(10px,env(safe-area-inset-top)) + 62px);background:#fffc;color:#333;font-size:11px;line-height:1.4;padding:0 5px}#credit a{color:#0b5fa5;text-decoration:none}
-.top{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:16px;box-shadow:0 2px 14px #0003}
+.top{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;padding:4px;background:var(--bar);border-radius:16px;box-shadow:0 2px 14px #0003}
 .top button{flex:1 1 auto;padding:0 4px;font-size:clamp(13px,3.7vw,15px);min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
-.top button[aria-pressed=true]{background:var(--fill);color:#fff}
+.top button[aria-pressed=true]{background:var(--fill);color:var(--on)}
 .side{position:absolute;z-index:5;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);display:grid;gap:8px}
 .side button{width:48px;height:48px;border:0;border-radius:14px;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;color:var(--blue)}
-.side button[aria-pressed=true]{background:var(--fill);color:#fff}
+.side button[aria-pressed=true]{background:var(--fill);color:var(--on)}
 .leaflet-container{font:inherit}.leaflet-control-attribution{font-size:11px!important}
 .pin{position:relative;width:36px;height:46px;filter:none}.pin svg{display:block;width:36px;height:46px;overflow:visible}
 .pin b{position:absolute;inset:6px 0 auto;text-align:center;color:#fff;font:700 15px/1.3 Figtree,sans-serif}
 .pin.on{transform:rotate(var(--r,0deg)) scale(1.25);transform-origin:50% 100%}
 .food{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #1f4e9e;color:#1f4e9e;box-shadow:0 1px 4px #0005;font:700 18px/21px Figtree,sans-serif;text-align:center}.food.seen{background:var(--seen);border-color:#fff;color:#fff}
+/* light: red and cream arches of the Mezquita */
+[data-look=light] body,[data-look=light] #app{font-family:Rosario,Figtree,system-ui,sans-serif}[data-look=light] #map{background:#f6ead3}
+[data-look=light] .top button{color:#fbe6c8}[data-look=light] .top button[aria-pressed=true]{background:#fbf1de;color:#8e2f1e}
+[data-look=light] .side button,[data-look=light] #gear{border-radius:24px 24px 8px 8px}[data-look=light] .go,[data-look=light] .alt{border-radius:20px 20px 8px 8px}
+[data-look=light] #sheet{border-radius:0}[data-look=light] #sheet::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:44px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 44'%3E%3Cpath fill='%23b13d24' d='M2.0 48.0 L2.7 40.8 L4.9 33.9 L19.0 38.3 L17.5 43.1 L17.0 48.0Z'/%3E%3Cpath fill='%23fbf1de' d='M4.9 33.9 L8.4 27.4 L13.2 21.5 L24.7 29.8 L21.4 33.8 L19.0 38.3Z'/%3E%3Cpath fill='%23b13d24' d='M13.2 21.5 L19.1 16.4 L26.0 12.3 L33.5 23.4 L28.8 26.3 L24.7 29.8Z'/%3E%3Cpath fill='%23fbf1de' d='M26.0 12.3 L33.6 9.2 L41.7 7.3 L44.3 20.1 L38.7 21.3 L33.5 23.4Z'/%3E%3Cpath fill='%23b13d24' d='M41.7 7.3 L50.0 6.7 L58.3 7.3 L55.7 20.1 L50.0 19.6 L44.3 20.1Z'/%3E%3Cpath fill='%23fbf1de' d='M58.3 7.3 L66.4 9.2 L74.0 12.3 L66.5 23.4 L61.3 21.3 L55.7 20.1Z'/%3E%3Cpath fill='%23b13d24' d='M74.0 12.3 L80.9 16.4 L86.8 21.5 L75.3 29.8 L71.2 26.3 L66.5 23.4Z'/%3E%3Cpath fill='%23fbf1de' d='M86.8 21.5 L91.6 27.4 L95.1 33.9 L81.0 38.3 L78.6 33.8 L75.3 29.8Z'/%3E%3Cpath fill='%23b13d24' d='M95.1 33.9 L97.3 40.8 L98.0 48.0 L83.0 48.0 L82.5 43.1 L81.0 38.3Z'/%3E%3Cpath d='M0 38h18v6H0zM82 38h18v6H82z' fill='%238e2f1e'/%3E%3C/svg%3E") 50% 100%/100px 44px repeat-x}[data-look=light] #sheet.top::before,[data-look=light] #sheet.drag::before{display:none}
+[data-look=light] .food{border-color:#a83a25;color:#a83a25;background:#fff7e8}[data-look=light] #here button{background:#fbf1de;color:#8e2f1e}
+/* dark: warm lanterns at night */
+[data-look=dark] #map{background:#241b2c}[data-look=dark] #sheet{background:linear-gradient(#2c2136,#1c1523 60%);box-shadow:0 -8px 40px #ffb34726}
+[data-look=dark] #credit{background:#241b2ccc;color:#d9c9d6}[data-look=dark] #credit a{color:#ffcf87}
+[data-look=dark] .food{background:#33273f;border-color:#ffcf87;color:#ffcf87}[data-look=dark] .food.seen{background:var(--seen);border-color:#241b2c;color:#fff}
+[data-look=dark] #here button{background:#ffcf87;color:#33210a}[data-look=dark] #here .row button+button{background:#ffffff2b;color:#f6eadb}
+.lamp{width:32px;height:32px;border-radius:50%;background:#ffcf87;border:2px solid #241b2c;box-shadow:0 0 14px 5px #ffb34766;display:grid;place-items:center;transform:rotate(var(--r,0deg));font:700 15px/1 Figtree,sans-serif;color:#33210a}.lamp.seen{background:#6d5a70;color:#fff;box-shadow:0 1px 4px #0008}.lamp.on{transform:rotate(var(--r,0deg)) scale(1.35);outline:3px solid #fff}
 .me{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 6px #1a73e83a,0 1px 6px #0006}.me.aim::before{content:'';position:absolute;left:50%;top:-22px;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom:15px solid #1a73e8}
 .pin,.food{transform:rotate(var(--r,0deg))}.pin{transform-origin:50% 100%}
 </style>
@@ -44,6 +62,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   <div class="top" role="group" aria-label="Which walk">
     <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t6" data-day="f">Food</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button>
   </div>
+  <button id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
   <div class="side">
     <button id="loc" aria-label="Show my location" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button id="north" aria-label="Turn the map the way I face" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 19 21l-7-4.5L5 21Z"/></svg></button>
@@ -57,7 +76,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   #head{padding:0 18px 12px;flex:none;touch-action:none}
   #head h1{font-size:25px}#head p{color:var(--dim)}
   .row{display:flex;gap:8px;margin-top:10px}
-  .go,.alt{flex:1;min-height:48px;border-radius:14px;border:0;font-weight:700;background:var(--fill);color:#fff;text-decoration:none;display:grid;place-items:center;text-align:center;padding:6px 12px}
+  .go,.alt{flex:1;min-height:48px;border-radius:14px;border:0;font-weight:700;background:var(--fill);color:var(--on);text-decoration:none;display:grid;place-items:center;text-align:center;padding:6px 12px}
   .alt{background:var(--soft);color:var(--ink)}
   #body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
   .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 0}
@@ -65,15 +84,15 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   .opts select,.opts input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px;-webkit-appearance:none;appearance:none}
   .save{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}.save b{color:var(--blue)}
   .stop{display:grid;grid-template-columns:38px 1fr auto;gap:12px;width:100%;text-align:left;border:0;background:none;padding:12px 0;align-items:start}
-  .stop>i{width:38px;height:38px;border-radius:19px 19px 8px 8px;background:var(--fill);color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center}
-  .stop.seen>i,.go.seen{background:var(--seen)}
+  .stop>i{width:38px;height:38px;border-radius:19px 19px 8px 8px;background:var(--fill);color:var(--on);font-style:normal;font-weight:700;display:grid;place-items:center}
+  .stop.seen>i,.go.seen{background:var(--seen);color:var(--onseen)}
   .card{padding:14px 0;border-top:1px solid var(--line)}.card .stop{padding:0 0 10px}.stop.off>i{background:var(--soft);color:var(--blue)}
   .card .row{margin-top:0}.card .alt,.card .go{min-height:46px;font-size:15px}.alt small{display:block;font-weight:500;color:var(--dim)}
   .find{display:flex;gap:8px}.find input{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}.find .go{flex:none;padding:0 18px}
   .name{display:grid;gap:4px;margin-top:14px;font-size:14px;color:var(--dim)}.name input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:17px;font-weight:600}
-  .tabs{display:flex;gap:6px;padding:14px 0 4px}.tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{min-height:40px;padding:0 12px;border:0;border-radius:20px;background:var(--soft);font-weight:600;font-size:15px}.chips button[aria-pressed=true]{background:var(--fill);color:#fff}
-  .tabs button[aria-pressed=true]{background:var(--fill);color:#fff}
-  .log{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.log i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 Figtree,sans-serif;background:var(--fill);color:#fff}.log i.seen{background:var(--seen)}.log i.gone,.log i.un{background:var(--soft);color:var(--dim)}
+  .tabs{display:flex;gap:6px;padding:14px 0 4px}.tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{min-height:40px;padding:0 12px;border:0;border-radius:20px;background:var(--soft);font-weight:600;font-size:15px}.chips button[aria-pressed=true]{background:var(--fill);color:var(--on)}
+  .tabs button[aria-pressed=true]{background:var(--fill);color:var(--on)}
+  .log{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.log i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 Figtree,sans-serif;background:var(--fill);color:var(--on)}.log i.seen{background:var(--seen);color:var(--onseen)}.log i.gone,.log i.un{background:var(--soft);color:var(--dim)}
   .log small{display:block;font-size:14px;color:var(--dim)}.log .alt{min-height:44px;padding:0 14px;font-size:15px}.alt:disabled{color:var(--dim);cursor:default}
   .log em{font-style:normal;font-weight:700;color:var(--blue);padding:0 10px}.log .alt{line-height:1.2}
   #here .row button+button{background:#ffffff2b;color:#fff}
@@ -87,10 +106,17 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   .link{border:0;background:none;padding:12px 0;min-height:44px;font-weight:600;color:var(--blue)}
   .food-list{margin:0;padding-left:18px}.food-list li{margin:6px 0}
   .note{font-size:14px;color:var(--dim);margin-top:14px}
-  #here{position:absolute;z-index:7;left:12px;right:72px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:var(--fill);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px #0005}
+  #here{position:absolute;z-index:7;left:12px;right:72px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:var(--panel);color:var(--onpanel);border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px #0005}
   #here h3{font-size:21px;margin-bottom:4px}#here button{min-height:44px;border:0;border-radius:12px;background:#fff;color:#17325f;font-weight:700;padding:0 16px}
   [hidden]{display:none!important}
+  #gear{position:absolute;z-index:5;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 84px);width:48px;height:48px;border:0;border-radius:14px;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;color:var(--blue)}
+  #settings{position:absolute;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+  #settings header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}#settings h1{font-size:28px}#settings header .alt{flex:none;padding:0 18px}#settings h2{font-size:20px;margin:26px 0 10px}
+  .pickone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pickone button{display:grid;gap:2px;align-content:start;text-align:left;padding:8px 8px 12px;min-height:52px;border:2px solid var(--line);border-radius:16px;background:none;color:var(--ink)}.pickone button[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
+  .pickone b{font-size:17px;padding:0 6px}.pickone small{font-size:14px;line-height:1.35;color:var(--dim);padding:0 6px}.pickone svg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:6px}.pickone .word{padding:13px 8px;text-align:center}.pickone button:disabled{opacity:.55;cursor:default}
   </style>
+  <section id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sett"></section>
   <div id="here" hidden role="status"></div>
   <section id="sheet" aria-label="Your walk">
     <button id="grab" aria-label="Open or close the list"><i></i></button>
@@ -98,7 +124,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
     <div id="body"></div>
   </section>
 </div>
-<script src="leaflet.js"></script><script src="places.js"></script><script src="routes.js"></script><script src="food.js"></script>
+<script src="leaflet.js"></script><script src="places.js"></script><script src="routes.js"></script><script src="food.js"></script><script src="themes.js"></script><script src="es.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), by = Object.fromEntries(PLACES.map(p => [p.id, p]));
@@ -115,7 +141,19 @@ for (const [type, text] of Object.entries(typeof FOOD_RAW === 'undefined' ? {} :
 if (FOODS.length) FOODS.push({ id: 'santos', name: 'Bar Santos', type: 'bar', at: by.santos.at, meals: 'lunch dinner bar snack', local: true, kind: 'Bar, potato omelette' }, { id: 'victoria', name: 'Mercado Victoria', type: 'restaurant', at: by.victoria.at, meals: 'lunch dinner', local: true, kind: 'Food market, many stalls' });
 FOODS.forEach(f => foodOf[f.id] = f);
 const kindOf = i => foodOf[i]?.kind || 'Your place', stayOf = i => foodOf[i] ? { grocery: 15, ice: 10, bakery: 15, cafe: 30, quick: 30 }[foodOf[i].type] || 60 : 20;
-S.custom.forEach(p => { PLACES.push(p); by[p.id] = p; });
+S.custom.forEach(p => { p.kind = kindOf(p.id); PLACES.push(p); by[p.id] = p; });
+// language and look belong to this phone only: they are saved here and never sent to the shared trip
+const spanish = S.lang === 'es' && typeof toSpanish === 'function', T = s => spanish ? toSpanish(s) : s;
+const inSpanish = k => k.split(', ').map((w, i) => { const t = ES_FOOD[w] || ES_FOOD[w.toLowerCase()] || w; return i ? t : t[0].toUpperCase() + t.slice(1); }).join(', ');
+if (spanish) { for (const [id, t] of Object.entries(PLACES_ES)) if (by[id]) Object.assign(by[id], t); FOODS.forEach(f => f.kind = inSpanish(f.kind)); PLACES.forEach(p => { if (foodOf[p.id] && p.custom) p.kind = foodOf[p.id].kind; }); }
+function translate(root) {
+  if (!spanish || !root) return;
+  const word = n => { const v = n.nodeValue, a = v.trim(); if (!a || !/[a-z]/i.test(a)) return; const b = T(a); if (b !== a) n.nodeValue = v.replace(a, () => b); };
+  if (root.nodeType === 3) return word(root); if (root.nodeType !== 1 || root.closest('style,script')) return;
+  const w = document.createTreeWalker(root, 4); while (w.nextNode()) if (!/^(STYLE|SCRIPT)$/.test(w.currentNode.parentNode.nodeName)) word(w.currentNode);
+  for (const e of [root, ...root.querySelectorAll('[aria-label],[placeholder],[title]')]) for (const k of ['aria-label', 'placeholder', 'title']) { const a = e.getAttribute(k); if (a && T(a) !== a) e.setAttribute(k, T(a)); }
+}
+if (spanish) { translate($('#app')); new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? translate(m.target) : m.addedNodes.forEach(n => n.isConnected && translate(n)))).observe($('#app'), { childList: true, subtree: true, characterData: true }); }
 let view = 'route', picking = null;
 if (S.date < iso(new Date())) S.date = iso(tomorrow);
 const save = () => { try { localStorage.setItem('cordoba-walk', JSON.stringify(S)); } catch {} };
@@ -212,22 +250,40 @@ function warning(p, at) {
   const next = h.slots.find(([a]) => a > at); return next ? 'Opens at ' + clock(next[0]) : 'Closes at ' + clock(h.slots.at(-1)[1]);
 }
 
+/* ---------- look of the app, for this phone only ---------- */
+const LOOKS = {
+  original: { route: '#1f4e9e', wide: 5, casing: '#fff', case: 10, pin: '#1f4e9e', seen: '#d95f02', edge: '#fff', ahead: '#6f93d3', bar: '#1f4e9e', tint: { restaurant: '#b13d24', quick: '#b13d24', cafe: '#8a5a2b', bakery: '#c4417c', ice: '#c4417c', bar: '#6a48a8', grocery: '#2c7a4b' } },
+  light: { route: '#8e2f1e', wide: 5, casing: '#fff7e8', case: 10, pin: '#a83a25', seen: '#96600a', edge: '#fff7e8', ahead: '#b9705c', bar: '#8e2f1e', tint: { restaurant: '#b13d24', quick: '#b13d24', cafe: '#8a5a2b', bakery: '#c4417c', ice: '#c4417c', bar: '#6a48a8', grocery: '#2c7a4b' } },
+  dark: { route: '#ffc46b', wide: 4, casing: '#ffb34740', case: 15, pin: '#ffcf87', seen: '#7d6884', edge: '#241b2c', ahead: '#c79a5e', bar: '#1f1727', tint: { restaurant: '#ff8f70', quick: '#ff8f70', cafe: '#d9a066', bakery: '#ff9cc4', ice: '#ff9cc4', bar: '#b79cff', grocery: '#7ed09a' } } };
+const night = matchMedia('(prefers-color-scheme:dark)'), wanted = () => S.look === 'auto' ? night.matches ? 'dark' : 'light' : LOOKS[S.look] ? S.look : 'original';
+let look = wanted(), C = LOOKS[look];
+const wear = () => { look = wanted(); C = LOOKS[look]; document.documentElement.dataset.look = look; document.querySelector('meta[name=theme-color]').content = C.bar; };
+wear();
+
 /* ---------- map ---------- */
 const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 14.5, maxZoom: 19, maxBounds: [[37.852, -4.803], [37.902, -4.756]], maxBoundsViscosity: 1, bounceAtZoomLimits: false });
 map.setView([37.8795, -4.7805], 16);
 map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 202;
-const layers = { far: L.layerGroup(), near: L.layerGroup() };
-SAVED_MAP.forEach(([l, f, b]) => L.imageOverlay(f, b, { pane: l }).addTo(layers[l]));
-let live = false;
-const levels = () => { if (live) return; layers.far.addTo(map); map.getZoom() >= 16.4 ? layers.near.addTo(map) : layers.near.remove(); };
+const sets = {}, layersOf = k => { // the saved map in the colours of a look
+  if (!sets[k]) { sets[k] = { far: L.layerGroup(), near: L.layerGroup() }; (k === 'original' ? SAVED_MAP : THEME_MAP[k]).forEach(([l, f, b]) => L.imageOverlay(f, b, { pane: l }).addTo(sets[k][l])); } return sets[k];
+};
+let live = false, streets = null;
+const levels = () => {
+  const k = look === 'original' || typeof THEME_MAP === 'undefined' ? 'original' : look, online = live && k === 'original', now = online ? null : layersOf(k);
+  if (streets) online ? streets.addTo(map) : streets.remove();
+  if (now) { now.far.addTo(map); map.getZoom() >= 16.4 ? now.near.addTo(map) : now.near.remove(); }
+  for (const x in sets) if (sets[x] !== now) { sets[x].far.remove(); sets[x].near.remove(); }
+};
 map.on('zoomend', levels); levels();
-// On GitHub the live map loads. In the Claude preview, or with no signal, the saved map stays.
-const probe = new Image(); probe.onload = () => { live = true; layers.near.remove(); layers.far.remove(); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, pane: 'far' }).addTo(map); draw(false); };
+// On GitHub the original look uses the live map. In the Claude preview, or with no signal, the saved map stays. The light and dark looks always use their own saved map.
+const probe = new Image(); probe.onload = () => { live = true; streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, pane: 'far' }); levels(); draw(false); };
 probe.src = 'https://tile.openstreetmap.org/16/31897/25306.png';
 
 const over = L.layerGroup().addTo(map); let me = null, meMark = null, tour = { order: [], total: 0 }, line = [], open = null, walk = null, watch = null;
-const ARCH = c => `<svg viewBox="0 0 36 46"><path d="M18 46 11 35H7V25C2.5 21 1 17 2 12 4 4 11 1 18 1s14 3 16 11c1 5-.5 9-5 13v10h-4Z" fill="${c}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-const colour = p => isSeen(p.id) ? '#d95f02' : '#1f4e9e';
+const ARCH = c => `<svg viewBox="0 0 36 46"><path d="M18 46 11 35H7V25C2.5 21 1 17 2 12 4 4 11 1 18 1s14 3 16 11c1 5-.5 9-5 13v10h-4Z" fill="${c}" stroke="${C.edge}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+const colour = p => isSeen(p.id) ? C.seen : C.pin;
+// a numbered pin: an arch, or a lantern in the dark look
+const flagIcon = (text, c, on, seen) => look === 'dark' ? L.divIcon({ className: '', html: `<div class="lamp ${on ? 'on' : ''} ${seen ? 'seen' : ''}" style="${seen ? '' : `background:${c}`}">${text}</div>`, iconSize: [32, 32], iconAnchor: [16, 16] }) : L.divIcon({ className: '', html: `<div class="pin ${on ? 'on' : ''}">${ARCH(c)}<b>${text}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] });
 const onDay = d => PLACES.filter(p => dayOf(p) && (d === 3 || dayOf(p) === d)), stops = () => onDay(S.day);
 
 function plan() {
@@ -241,14 +297,14 @@ function draw(fit = true) {
   plan(); over.clearLayers(); line = []; const o = tour.order;
   o.slice(1).forEach((b, i) => line.push(...path(o[i], b)));
   if (view === 'food' && !guideIds) { foodDots(); if (fit) whole(); return render(); }
-  if (line.length && !guideIds) { L.polyline(line, { color: '#fff', weight: 10, opacity: .95 }).addTo(over); L.polyline(line, { color: '#1f4e9e', weight: 5 }).addTo(over); }
+  if (line.length && !guideIds) { L.polyline(line, { color: C.casing, weight: C.case, opacity: .95 }).addTo(over); L.polyline(line, { color: C.route, weight: C.wide }).addTo(over); }
   const real = [...(guideIds || []).filter(x => by[x] && !o.includes(x)), ...o.filter((x, i) => x !== 'me' && o.indexOf(x) === i)];
-  real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="pin ${open === id ? 'on' : ''}">${ARCH(colour(p))}<b>${isSeen(id) ? '✓' : guideIds?.includes(id) ? guideIds.indexOf(id) + 1 : i + 1}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
+  real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: flagIcon(isSeen(id) ? '✓' : guideIds?.includes(id) ? guideIds.indexOf(id) + 1 : i + 1, colour(p), open === id, isSeen(id)), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
   // visited places stay on the map even when the route no longer needs to go there
   PLACES.filter(p => !p.far && !real.includes(p.id) && (!dayOf(p) || isSeen(p.id) && (S.day === 3 || dayOf(p) === S.day))).forEach(p => L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="food ${isSeen(p.id) ? 'seen' : ''}">${isSeen(p.id) ? '✓' : '+'}</div>`, iconSize: [28, 28] }), title: p.name }).on('click', () => show(p.id)).addTo(over));
   if (fit) whole(); render();
 }
-const whole = () => { if (turning) setTurn(false); if (walk) free = true; map.invalidateSize(); if (line.length) map.fitBounds(L.latLngBounds(line), { paddingTopLeft: [30, 130], paddingBottomRight: [72, peek + 24], animate: false }); };
+const whole = () => { if (turning) setTurn(false); if (walk) free = true; map.invalidateSize(); if (line.length) map.fitBounds(L.latLngBounds(line), { paddingTopLeft: [30, 130], paddingBottomRight: [72, peek + (look === 'light' ? 66 : 24)], animate: false }); };
 function place(at, follow) {
   me = at; if (!meMark) meMark = L.marker(at, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [22, 22] }), zIndexOffset: 1000, interactive: false }).addTo(map); else meMark.setLatLng(at);
   if (follow && !free) centre();
@@ -258,7 +314,7 @@ function place(at, follow) {
 let peek = 200, at = 'low'; const sheet = $('#sheet');
 const ys = () => { const h = sheet.offsetHeight; return { low: h - peek, mid: h * .42, top: 0 }; };
 // the sheet hangs below the screen, so the list gets that much extra room at its end
-function move(to) { at = to; const y = Math.max(0, ys()[to]); sheet.style.transform = `translateY(${y}px)`; $('#body').style.paddingBottom = (to === 'low' ? 24 : y + 40) + 'px'; }
+function move(to) { at = to; sheet.classList.toggle('top', to === 'top'); const y = Math.max(0, ys()[to]); sheet.style.transform = `translateY(${y}px)`; $('#body').style.paddingBottom = (to === 'low' ? 24 : y + 40) + 'px'; }
 function measure() { peek = $('#grab').offsetHeight + $('#head').offsetHeight + 6; move(at); }
 let drag = null, moved = false;
 const down = e => { if (e.target.closest('#head button,#head a')) return; drag = { y: e.clientY, from: ys()[at] }; moved = false; sheet.style.transition = 'none'; e.currentTarget.setPointerCapture(e.pointerId); };
@@ -268,11 +324,11 @@ const up = () => { if (!drag) return; sheet.style.transition = ''; const y = ys(
 for (const el of [$('#grab'), $('#head')]) { el.addEventListener('pointerdown', down); el.addEventListener('pointermove', drags); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
 $('#grab').onclick = () => { if (!moved) move(at === 'low' ? 'mid' : 'low'); moved = false; };
 
-const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1) + ' km', pace = m => Math.max(1, Math.round(m / 75)); // 4.5 km/h
+const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (spanish ? (m / 1000).toFixed(1).replace('.', ',') : (m / 1000).toFixed(1)) + ' km', pace = m => Math.max(1, Math.round(m / 75)); // 4.5 km/h
 const maps = p => `https://www.google.com/maps/dir/?api=1&destination=${p.at[0]},${p.at[1]}&travelmode=walking`;
 const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
-function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : view === 'food' ? foodPage() : list(); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view !== 'route' ? b.dataset.day === ({ places: '0', history: 'h', food: 'f' })[view] : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
+function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : view === 'food' ? foodPage() : list(); translate(sheet); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view !== 'route' ? b.dataset.day === ({ places: '0', history: 'h', food: 'f' })[view] : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
 
 function list() {
   const o = tour.order, day = dateOf(S.day === 2 ? 1 : 0), n = new Set(o.filter(x => x !== 'me')).size;
@@ -537,7 +593,6 @@ function history_() {
 
 /* ---------- food: every place to eat, filtered by what you want ---------- */
 const MEALS = [['all', 'All'], ['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snack'], ['bar', 'Bar'], ['grocery', 'Grocery store']];
-const TINT = { restaurant: '#b13d24', quick: '#b13d24', cafe: '#8a5a2b', bakery: '#c4417c', ice: '#c4417c', bar: '#6a48a8', grocery: '#2c7a4b' };
 const HINT = { breakfast: 'Coffee, toast, pastries and churros.', lunch: 'Kitchens usually serve from about 13:00 to 16:00.', dinner: 'Kitchens usually open again around 20:00.', snack: 'Ice cream, cakes, tea and churros.', bar: 'Drinks and tapas.', grocery: 'Many small shops close at midday and on Sundays.' };
 let meal = 'all', localOnly = false, dish = '', foodText = '', foodMore = 30, pickedFood = null, paused = null;
 const foodCanvas = L.canvas({ padding: .4, tolerance: 9 }), known = f => DISH.filter(d => d[2].includes(f.name)).map(d => d[0]);
@@ -545,12 +600,12 @@ const suits = f => (meal === 'all' || f.meals.includes(meal)) && (!localOnly || 
 const foodSearch = f => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.name + ', Córdoba, Spain')}`;
 const asPlace = f => by[f.id] || { id: f.id, day: 0, custom: true, name: clean(f.name), kind: f.kind, at: f.at, stay: stayOf(f.id) };
 function foodDots() {
-  if (line.length) L.polyline(line, { color: '#1f4e9e', weight: 4, opacity: .35, interactive: false }).addTo(over);
+  if (line.length) L.polyline(line, { color: C.route, weight: 4, opacity: .35, interactive: false }).addTo(over);
   const inRoute = tour.order.filter((x, i, o) => foodOf[x] && o.indexOf(x) === i);
-  FOODS.filter(f => suits(f) && !inRoute.includes(f.id) && f.id !== pickedFood).sort((a, b) => a.local - b.local).forEach(f => L.circleMarker(f.at, { renderer: foodCanvas, radius: f.local ? 8 : 6, color: '#fff', weight: 2, fillColor: isSeen(f.id) ? '#d95f02' : TINT[f.type], fillOpacity: 1, bubblingMouseEvents: false }).on('click', () => pickFood(f.id)).addTo(over));
-  const order = tour.order.filter((x, i, o) => x !== 'me' && o.indexOf(x) === i), flag = (id, text, c, on) => L.marker(foodOf[id].at, { icon: L.divIcon({ className: '', html: `<div class="pin ${on ? 'on' : ''}">${ARCH(c)}<b>${text}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: foodOf[id].name, zIndexOffset: on ? 900 : 0 }).on('click', () => pickFood(id)).addTo(over);
+  FOODS.filter(f => suits(f) && !inRoute.includes(f.id) && f.id !== pickedFood).sort((a, b) => a.local - b.local).forEach(f => L.circleMarker(f.at, { renderer: foodCanvas, radius: f.local ? 8 : 6, color: C.edge, weight: 2, fillColor: isSeen(f.id) ? C.seen : C.tint[f.type], fillOpacity: 1, bubblingMouseEvents: false }).on('click', () => pickFood(f.id)).addTo(over));
+  const order = tour.order.filter((x, i, o) => x !== 'me' && o.indexOf(x) === i), flag = (id, text, c, on) => L.marker(foodOf[id].at, { icon: flagIcon(text, c, on, isSeen(id)), title: foodOf[id].name, zIndexOffset: on ? 900 : 0 }).on('click', () => pickFood(id)).addTo(over);
   inRoute.forEach(id => flag(id, isSeen(id) ? '✓' : order.indexOf(id) + 1, colour(by[id]), id === pickedFood));
-  if (pickedFood && !inRoute.includes(pickedFood)) flag(pickedFood, isSeen(pickedFood) ? '✓' : '•', isSeen(pickedFood) ? '#d95f02' : TINT[foodOf[pickedFood].type], true);
+  if (pickedFood && !inRoute.includes(pickedFood)) flag(pickedFood, isSeen(pickedFood) ? '✓' : '•', isSeen(pickedFood) ? C.seen : C.tint[foodOf[pickedFood].type], true);
 }
 function pickFood(id) { if (walk || picking) return; pickedFood = id; $('#here').hidden = true; draw(false); $('#body').scrollTop = 0; move('mid'); const z = Math.max(map.getZoom(), 17.5), c = map.project(foodOf[id].at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); }
 function foodPage() {
@@ -560,14 +615,14 @@ function foodPage() {
     <label class="name" for="fq">Search by name or type, such as pizza<input id="fq" type="search" autocomplete="off" enterkeyhint="search"></label>
     ${HINT[meal] ? `<p class="note">${HINT[meal]}</p>` : ''}${dish ? `<p class="save" style="margin-top:14px">Showing places food guides name for <b>${dish}</b>. <button class="link" data-dish="" style="padding:0">Show all</button></p>` : ''}
     <div id="flist"></div>
-    <h2>Typical dishes</h2>${DISH.map(d => `<button class="stop" data-dish="${d[0]}"><i style="background:#b13d24">★</i><span><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('')}
+    <h2>Typical dishes</h2>${DISH.map(d => `<button class="stop" data-dish="${d[0]}"><i style="background:var(--star)">★</i><span><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('')}
     <p class="note">Dots: red restaurants, brown cafés, pink sweets, purple bars, green shops. Big dots are local food. Places come from OpenStreetMap, so one may have closed or be missing. Breakfast, lunch and dinner are worked out from the type of place, so check the opening hours on Google.</p>`;
   $('#fq').value = foodText; foodList();
 }
 function foodList() {
   const from = me || by.mezquita.at, all = FOODS.filter(suits).map(f => [metres(from, f.at) * 1.3, f]).sort((a, b) => a[0] - b[0]);
   $('#fcount').textContent = `${all.length} ${all.length === 1 ? 'place' : 'places'}, nearest to ${me ? 'you' : 'the Mezquita'} first`;
-  $('#flist').innerHTML = all.slice(0, foodMore).map(([d, f]) => { const p = by[f.id], day = p && dayOf(p); return `<button class="stop ${isSeen(f.id) ? 'seen' : ''}" data-food="${f.id}"><i style="background:${isSeen(f.id) ? '' : TINT[f.type]}">${isSeen(f.id) ? '✓' : f.local ? '★' : ''}</i><span><b>${f.name}</b><small>${f.kind}${known(f).length ? '. Try ' + known(f)[0].toLowerCase() : ''}</small>${day ? `<small class="bad" style="color:var(--blue)!important">In day ${day}</small>` : ''}</span><time>${km(d)}</time></button>`; }).join('') + (all.length > foodMore ? '<button class="link" id="fmore">Show more</button>' : '') || '<p class="note">Nothing matches. Try another filter.</p>';
+  $('#flist').innerHTML = all.slice(0, foodMore).map(([d, f]) => { const p = by[f.id], day = p && dayOf(p); return `<button class="stop ${isSeen(f.id) ? 'seen' : ''}" data-food="${f.id}"><i style="background:${isSeen(f.id) ? '' : C.tint[f.type]}">${isSeen(f.id) ? '✓' : f.local ? '★' : ''}</i><span><b>${f.name}</b><small>${f.kind}${known(f).length ? '. Try ' + known(f)[0].toLowerCase() : ''}</small>${day ? `<small class="bad" style="color:var(--blue)!important">In day ${day}</small>` : ''}</span><time>${km(d)}</time></button>`; }).join('') + (all.length > foodMore ? '<button class="link" id="fmore">Show more</button>' : '') || '<p class="note">Nothing matches. Try another filter.</p>';
 }
 function foodCard(f) {
   const own = by[f.id], p = asPlace(f), k = known(f); if (!own) by[f.id] = p; const buttons = choices(p); if (!own) delete by[f.id];
@@ -590,7 +645,7 @@ function show(id) { if (walk || picking) return; open = id; draw(false); $('#bod
 
 /* ---------- live path: it follows you, gets shorter as you walk and is worked out again if you take another street ---------- */
 let guideIds = null, leg = null, restKey = '', lastTry = 0, offSince = 0, busy = false, free = false, lock = null, askedOrder = '';
-const trail = L.layerGroup().addTo(map), rest = L.polyline([], { color: '#6f93d3', weight: 5, dashArray: '1 10', interactive: false }), casing = L.polyline([], { color: '#fff', weight: 12, interactive: false }), bold = L.polyline([], { color: '#1f4e9e', weight: 7, interactive: false });
+const trail = L.layerGroup().addTo(map), rest = L.polyline([], { color: C.ahead, weight: 5, dashArray: '1 10', interactive: false }), casing = L.polyline([], { color: C.casing, weight: C.case + 2, interactive: false }), bold = L.polyline([], { color: C.route, weight: C.wide + 2, interactive: false });
 const lengthAlong = g => g.slice(1).reduce((s, b, i) => s + metres(g[i], b), 0);
 function onLine(p, geo, from = 0) { // nearest point of a path
   const kx = 111320 * Math.cos(p[0] * Math.PI / 180), ky = 111195; let best = { d: Infinity, i: from, at: geo[from] || p };
@@ -634,10 +689,10 @@ function headText() {
   if (me && metres(me, p.at) < 35) { a = 'You are here'; b = walk.demo ? '' : 'Mark it as visited to move on, or skip it.'; }
   else if (me && leg) {
     const done = leg.all - leg.left, n = leg.turns.find(x => x.along > done + 6); b = `${km(leg.left)} to go, ${pace(leg.left)} min`;
-    if (n) { const d = n.along - done; a = d < 15 ? n.text + ' now' : `${n.text} in ${km(d)}`; if (n.name) b = `Onto ${n.name}. ${b}`; } else a = leg.turns.length ? 'Straight on to the stop' : 'Follow the blue line';
+    if (n) { const d = n.along - done; a = d < 15 ? n.text + ' now' : `${n.text} in ${km(d)}`; if (n.name) b = `Onto ${n.name}. ${b}`; } else a = leg.turns.length ? 'Straight on to the stop' : 'Follow the line';
     if (leg.again && Date.now() - leg.born < 4000) b = 'New path found. ' + b;
   }
-  if (t.textContent !== a) t.textContent = a; if (l.textContent !== b) l.textContent = b; if ($('#head').offsetHeight !== before) measure();
+  a = T(a); b = T(b); if (t.textContent !== a) t.textContent = a; if (l.textContent !== b) l.textContent = b; if ($('#head').offsetHeight !== before) measure();
 }
 let newOrder = null;
 function betterOrder() { // after a detour another stop may be closer: offer it, never change it alone
@@ -741,6 +796,33 @@ function locate(follow) {
   }, e => no(e.code), { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
   render();
 }
+
+/* ---------- settings: only for this phone ---------- */
+const SWATCH = { original: ['#efece6', '#fff', '#fff', '#1f4e9e', '#1f4e9e', '#dfe3ea'], light: ['#f6ead3', '#fffaf0', '#8e2f1e', '#8e2f1e', '#a83a25', '#fbf1de'], dark: ['#241b2c', '#5b4557', '#2c2136', '#ffc46b', '#ffcf87', '#32263d'] };
+const picture = k => { const one = (k, x) => { const [ground, road, bar, route, pin, sheet_] = SWATCH[k]; return `<g clip-path="url(#c${x})"><path fill="${ground}" d="M0 0h160v92H0z"/><path d="M-5 60 60 30l50 40 60-30M60 30V-5M110 70v30" stroke="${road}" stroke-width="9" fill="none"/><path d="M28 45 60 30l50 40 26-13" stroke="${route}" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="28" cy="45" r="7" fill="${pin}"/><circle cx="136" cy="57" r="7" fill="${pin}"/><rect x="8" y="6" width="144" height="13" rx="5" fill="${bar}"/><path d="M0 78h160v14H0z" fill="${sheet_}"/></g>`; };
+  return `<svg viewBox="0 0 160 92" aria-hidden="true"><defs><clipPath id="c${k}0"><path d="M0 0h160v92H0z"/></clipPath><clipPath id="c${k}1"><path d="M100 0h60v92H60z"/></clipPath></defs>${k === 'auto' ? one('light', k + 0) + one('dark', k + 1) : one(k, k + 0)}</svg>`; };
+function settings() {
+  const now = LOOKS[S.look] || S.look === 'auto' ? S.look : 'original', box = $('#settings');
+  box.innerHTML = `<header><h1 id="sett">Settings</h1><button class="alt" id="shut">Close</button></header><p class="note" style="margin-top:0">Only for this phone. Nobody else sees these changes.</p>
+    <h2>Theme</h2><div class="pickone" role="group" aria-label="Theme">${[['light', 'Light', 'Mezquita arches'], ['dark', 'Dark', 'Lantern night'], ['auto', 'Automatic', 'Follows the light or dark mode of your phone'], ['original', 'Original', 'The first look, with the live map']].map(([k, a, b]) => `<button data-look="${k}" aria-pressed="${now === k}">${picture(k)}<b>${a}</b><small>${b}</small></button>`).join('')}</div>
+    <p class="note">The light and dark themes use the saved map of Córdoba, so they also work without signal.</p>
+    <h2>Language</h2><div class="pickone" role="group" aria-label="Language">${[['en', 'English'], ['es', 'Español']].map(([k, a]) => `<button class="word" data-lang="${k}" lang="${k}" aria-pressed="${(S.lang === 'es') === (k === 'es')}" ${walk ? 'disabled' : ''}><b>${a}</b></button>`).join('')}</div>${walk ? '<p class="note">Tap Stop first, then change the language.</p>' : ''}`;
+  translate(box);
+}
+function restyle() {
+  const was = look; wear(); if (was === look) return; levels(); rest.setStyle({ color: C.ahead }); casing.setStyle({ color: C.casing, weight: C.case + 2 }); bold.setStyle({ color: C.route, weight: C.wide + 2 });
+  walk ? refresh() : draw(false); measure();
+}
+night.addEventListener?.('change', () => { if (S.look === 'auto') restyle(); });
+document.fonts?.ready.then(() => measure());
+$('#gear').onclick = () => { settings(); $('#settings').hidden = false; $('#settings').scrollTop = 0; $('#shut').focus({ preventScroll: true }); };
+const shut = () => { $('#settings').hidden = true; $('#gear').focus({ preventScroll: true }); };
+$('#settings').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.id === 'shut') return shut();
+  if (b.dataset.look) { S.look = b.dataset.look; save(); restyle(); settings(); $(`#settings [data-look=${S.look}]`).focus({ preventScroll: true }); }
+  if (b.dataset.lang && b.dataset.lang !== (S.lang || 'en')) { S.lang = b.dataset.lang; save(); location.reload(); }
+};
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hidden) shut(); });
 
 /* ---------- controls ---------- */
 document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; const to = b.dataset.day; paused = to === 'f' ? walk && !walk.demo ? walk.ids.slice(walk.next).filter(i => !isSeen(i)) : paused : null; if (paused && !paused.length) paused = null; if (walk) finish(); pickedFood = null; open = null; picking = null; $('#body').scrollTop = 0; if (to === 'f') { if (turning) setTurn(false); view = 'food'; foodMore = 30; draw(false); move('mid'); const at0 = me || [37.8805, -4.7792], z = Math.max(16, Math.min(17, map.getZoom())); map.setView(map.unproject(map.project(at0, z).add([0, map.getSize().y * .2]), z), z, { animate: false }); return; }

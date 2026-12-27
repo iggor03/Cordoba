@@ -28,10 +28,12 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 </script></head><body>
 <style>
 #app{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden;overflow:clip;background:var(--bg)}
-#map{position:absolute;inset:0;background:#efece6;z-index:0;will-change:transform}
+/* iPhone Safari colours the area behind the clock like whatever touches the top edge */
+#edge{position:fixed;top:0;left:0;right:0;height:max(6px,env(safe-area-inset-top));background:var(--bg);z-index:4;pointer-events:none}
+#map{position:absolute;inset:0;background:var(--bg);z-index:0;will-change:transform}
 #credit{position:absolute;z-index:1;left:0;top:calc(max(10px,env(safe-area-inset-top)) + 62px);background:#fffc;color:#333;font-size:11px;line-height:1.4;padding:0 5px}#credit a{color:#0b5fa5;text-decoration:none}
-.top{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;padding:4px;background:var(--bar);border-radius:16px;box-shadow:0 2px 14px #0003}
-.top button{flex:1 1 auto;padding:0 4px;font-size:clamp(13px,3.7vw,15px);min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
+.top{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:1px;padding:4px;background:var(--bar);border-radius:16px;box-shadow:0 2px 14px #0003}
+.top button{flex:1 1 auto;padding:0 2px;white-space:nowrap;letter-spacing:-.01em;font-size:clamp(12px,3.45vw,15px);min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
 .top button[aria-pressed=true]{background:var(--fill);color:var(--on)}
 .side{position:absolute;z-index:5;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);display:grid;gap:8px}
 .side button{width:48px;height:48px;border:0;border-radius:14px;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;color:var(--blue)}
@@ -57,10 +59,11 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 .pin,.food{transform:rotate(var(--r,0deg))}.pin{transform-origin:50% 100%}
 </style>
 <div id="app">
+  <div id="edge" aria-hidden="true"></div>
   <div id="map" aria-label="Map of Córdoba"></div>
   <div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
   <div class="top" role="group" aria-label="Which walk">
-    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t6" data-day="f">Food</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button>
+    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t6" data-day="f">Food</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button><button id="t7" data-day="g">Go to</button>
   </div>
   <button id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
   <div class="side">
@@ -109,6 +112,9 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   #here{position:absolute;z-index:7;left:12px;right:72px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:var(--panel);color:var(--onpanel);border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px #0005}
   #here h3{font-size:21px;margin-bottom:4px}#here button{min-height:44px;border:0;border-radius:12px;background:#fff;color:#17325f;font-weight:700;padding:0 16px}
   [hidden]{display:none!important}
+  .chips.slide{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;margin:8px -18px 0;padding:0 18px}.chips.slide::-webkit-scrollbar{display:none}.chips.slide button{flex:none;white-space:nowrap;min-height:44px}
+  .gorow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line)}.gorow .go{flex:none;min-width:62px;min-height:46px;padding:0 14px}
+  #here ol{margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.4}#here li{margin:4px 0}
   #gear{position:absolute;z-index:5;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 84px);width:48px;height:48px;border:0;border-radius:14px;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;color:var(--blue)}
   #settings{position:absolute;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
   #settings header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}#settings h1{font-size:28px}#settings header .alt{flex:none;padding:0 18px}#settings h2{font-size:20px;margin:26px 0 10px}
@@ -136,10 +142,16 @@ const S = Object.assign({ day: 1, date: iso(tomorrow), time: '10:00', start: { 1
 const KIND = { restaurant: 'Restaurant', cafe: 'Café', bar: 'Bar', quick: 'Quick food', ice: 'Ice cream', bakery: 'Bakery', grocery: 'Groceries' }, FOODS = [], foodOf = {}, DISH = typeof DISHES === 'undefined' ? [] : DISHES;
 for (const [type, text] of Object.entries(typeof FOOD_RAW === 'undefined' ? {} : FOOD_RAW)) for (const e of text.split(';')) {
   const [name, cui, a, b] = e.split('|'), m = { restaurant: 'lunch dinner', quick: 'lunch dinner', bar: 'lunch dinner bar', cafe: 'breakfast snack', bakery: 'breakfast snack', ice: 'snack', grocery: 'grocery' }[type];
-  FOODS.push({ id: 'c9' + a + b, name, type, at: [+('37.' + a), -('4.' + b)], meals: cui === 'churros' ? m + ' breakfast snack' : m, local: cui === 'local' || DISH.some(d => d[2].includes(name)), kind: cui === 'local' ? KIND[type] + ', local food' : cui && cui !== KIND[type].toLowerCase() ? (type === 'grocery' ? cui[0].toUpperCase() + cui.slice(1) : KIND[type] + ', ' + cui) : KIND[type] });
+  FOODS.push({ id: 'c9' + a + b, name, type, at: [+('37.' + a), -('4.' + b)], meals: cui === 'churros' ? m + ' breakfast snack' : m, coffee: 0, local: cui === 'local' || DISH.some(d => d[2].includes(name)), kind: cui === 'local' ? KIND[type] + ', local food' : cui && cui !== KIND[type].toLowerCase() ? (type === 'grocery' ? cui[0].toUpperCase() + cui.slice(1) : KIND[type] + ', ' + cui) : KIND[type] });
 }
 if (FOODS.length) FOODS.push({ id: 'santos', name: 'Bar Santos', type: 'bar', at: by.santos.at, meals: 'lunch dinner bar snack', local: true, kind: 'Bar, potato omelette' }, { id: 'victoria', name: 'Mercado Victoria', type: 'restaurant', at: by.victoria.at, meals: 'lunch dinner', local: true, kind: 'Food market, many stalls' });
-FOODS.forEach(f => foodOf[f.id] = f);
+const PRICED = {}; if (typeof FOOD_PRICE !== 'undefined') for (const [n, t] of Object.entries(FOOD_PRICE)) t.split(';').forEach(x => PRICED[x] = +n);
+FOODS.forEach(f => {
+  foodOf[f.id] = f; if (f.name === 'Bar Santos') PRICED[f.name] = 1;
+  if (f.type === 'cafe' && !/bubble|tea|juice|taberna|tapas|tetería|salón de té|zumer|churr/i.test(f.name + f.kind) || f.type !== 'cafe' && /caf[eé]|coffee|granier/i.test(f.name)) f.meals += ' coffee';
+  f.sure = !!PRICED[f.name]; f.price = f.type === 'grocery' ? 0 : PRICED[f.name] || (f.type === 'restaurant' && !/sandwich|burger|kebab/i.test(f.kind) || /gastro/i.test(f.name) ? 2 : 1);
+});
+const EURO = ['', '€', '€€', '€€€'], PRICE = ['', 'Cheap', 'Medium', 'Expensive'], EACH = ['', 'under €15 each', 'about €15 to €30 each', '€30 or more each'];
 const kindOf = i => foodOf[i]?.kind || 'Your place', stayOf = i => foodOf[i] ? { grocery: 15, ice: 10, bakery: 15, cafe: 30, quick: 30 }[foodOf[i].type] || 60 : 20;
 S.custom.forEach(p => { p.kind = kindOf(p.id); PLACES.push(p); by[p.id] = p; });
 // language and look belong to this phone only: they are saved here and never sent to the shared trip
@@ -305,10 +317,11 @@ function draw(fit = true) {
   o.slice(1).forEach((b, i) => line.push(...path(o[i], b)));
   if (view === 'food' && !guideIds) { foodDots(); if (fit) whole(); return render(); }
   if (line.length && !guideIds) { L.polyline(line, { color: C.casing, weight: C.case, opacity: .95 }).addTo(over); L.polyline(line, { color: C.route, weight: C.wide }).addTo(over); }
-  const real = [...(guideIds || []).filter(x => by[x] && !o.includes(x)), ...o.filter((x, i) => x !== 'me' && o.indexOf(x) === i)];
+  const real = solo ? [solo.id] : [...(guideIds || []).filter(x => by[x] && !o.includes(x)), ...o.filter((x, i) => x !== 'me' && o.indexOf(x) === i)];
   real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: flagIcon(isSeen(id) ? '✓' : guideIds?.includes(id) ? guideIds.indexOf(id) + 1 : i + 1, colour(p), open === id, isSeen(id)), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
   // visited places stay on the map even when the route no longer needs to go there
-  PLACES.filter(p => !p.far && !real.includes(p.id) && (!dayOf(p) || isSeen(p.id) && (S.day === 3 || dayOf(p) === S.day))).forEach(p => L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="food ${isSeen(p.id) ? 'seen' : ''}">${isSeen(p.id) ? '✓' : '+'}</div>`, iconSize: [28, 28] }), title: p.name }).on('click', () => show(p.id)).addTo(over));
+  if (view === 'go' && !guideIds) goDots();
+  if (!solo) PLACES.filter(p => !p.far && !real.includes(p.id) && (!dayOf(p) || isSeen(p.id) && (S.day === 3 || dayOf(p) === S.day))).forEach(p => L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="food ${isSeen(p.id) ? 'seen' : ''}">${isSeen(p.id) ? '✓' : '+'}</div>`, iconSize: [28, 28] }), title: p.name }).on('click', () => show(p.id)).addTo(over));
   if (fit) whole(); render();
 }
 const whole = () => { if (turning) setTurn(false); if (walk) free = true; map.invalidateSize(); if (line.length) map.fitBounds(L.latLngBounds(line), { paddingTopLeft: [30, 130], paddingBottomRight: [72, peek + (look === 'light' ? 66 : 24)], animate: false }); };
@@ -335,7 +348,7 @@ const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (spanish ? (m / 1000)
 const maps = p => `https://www.google.com/maps/dir/?api=1&destination=${p.at[0]},${p.at[1]}&travelmode=walking`;
 const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
-function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : view === 'food' ? foodPage() : list(); translate(sheet); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view !== 'route' ? b.dataset.day === ({ places: '0', history: 'h', food: 'f' })[view] : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
+function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : view === 'food' ? foodPage() : view === 'go' ? pickedFood ? foodCard(foodOf[pickedFood]) : goPage() : list(); translate(sheet); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', solo ? b.dataset.day === 'g' : view !== 'route' ? b.dataset.day === ({ places: '0', history: 'h', food: 'f', go: 'g' })[view] : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
 
 function list() {
   const o = tour.order, day = dateOf(S.day === 2 ? 1 : 0), n = new Set(o.filter(x => x !== 'me')).size;
@@ -372,9 +385,9 @@ const about = p => p.say ? `<p>${p.say}</p><p><b>Look for.</b> ${p.look}</p><p><
 const markButton = id => `<button class="go ${isSeen(id) ? 'seen' : ''}" data-mark="${id}">${isSeen(id) ? '✓ Visited' : 'Mark as visited'}</button>`;
 function single(p) {
   const d = dayDate(p), i = [...new Set(tour.order.filter(x => x !== 'me'))].indexOf(p.id), w = warning(p, null), h = hoursOn(p, d);
-  $('#head').innerHTML = `<button class="link" id="back" style="padding:0">‹ ${view === 'places' ? 'All places' : 'All stops'}</button><h1>${p.name}</h1><p>${i >= 0 ? `Stop ${i + 1}. ` : ''}${p.kind}${me && !p.far ? `, ${km(metres(me, p.at))} from you` : ''}</p>
-    <div class="row">${markButton(p.id)}<a class="alt" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a></div>
-    <a class="alt" style="margin-top:8px" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.at[0]}%2C${p.at[1]}" target="_blank" rel="noopener">Look around in Street View</a>`;
+  $('#head').innerHTML = `<button class="link" id="back" style="padding:0">‹ ${view === 'places' ? 'All places' : view === 'go' ? 'Go to' : 'All stops'}</button><h1>${p.name}</h1><p>${i >= 0 ? `Stop ${i + 1}. ` : ''}${p.kind}${me && !p.far ? `, ${km(metres(me, p.at))} from you` : ''}</p>
+    <div class="row">${p.far ? '' : `<button class="go" data-gonow="${p.id}">Go there now</button>`}${isSeen(p.id) || p.far ? markButton(p.id) : markButton(p.id).replace('"go ', '"alt ')}</div>
+    <div class="row" style="margin-top:8px"><a class="alt" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a><a class="alt" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.at[0]}%2C${p.at[1]}" target="_blank" rel="noopener">Street View</a></div>`;
   $('#body').innerHTML = `<div id="one">${isSeen(p.id) ? '<p class="note">Tap ✓ Visited again if you have not been here yet.</p>' : ''}<dl>${p.price ? `<dt>Price</dt><dd>${p.price}</dd>` : ''}<dt>Time</dt><dd>${p.stay >= 120 ? Math.round(p.stay / 30) / 2 + ' hours' : 'About ' + p.stay + ' min'}</dd>${h ? `<dt>${DAYS[d.getDay()]}</dt><dd class="${w ? 'bad' : ''}">${h.text}</dd>` : ''}</dl>
     ${p.custom ? `<label class="name" for="title">Name<input id="title" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>` : ''}
     ${about(p)}
@@ -599,11 +612,11 @@ function history_() {
 }
 
 /* ---------- food: every place to eat, filtered by what you want ---------- */
-const MEALS = [['all', 'All'], ['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snack'], ['bar', 'Bar'], ['grocery', 'Grocery store']];
-const HINT = { breakfast: 'Coffee, toast, pastries and churros.', lunch: 'Kitchens usually serve from about 13:00 to 16:00.', dinner: 'Kitchens usually open again around 20:00.', snack: 'Ice cream, cakes, tea and churros.', bar: 'Drinks and tapas.', grocery: 'Many small shops close at midday and on Sundays.' };
-let meal = 'all', localOnly = false, dish = '', foodText = '', foodMore = 30, pickedFood = null, paused = null;
+const MEALS = [['all', 'All'], ['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['coffee', 'Coffee'], ['snack', 'Snack'], ['bar', 'Bar'], ['grocery', 'Grocery store']];
+const HINT = { breakfast: 'Coffee, toast, pastries and churros.', lunch: 'Kitchens usually serve from about 13:00 to 16:00.', dinner: 'Kitchens usually open again around 20:00.', coffee: 'Cafés and coffee shops.', snack: 'Ice cream, cakes, tea and churros.', bar: 'Drinks and tapas.', grocery: 'Many small shops close at midday and on Sundays.' };
+let meal = 'all', localOnly = false, cost = new Set(), dish = '', foodText = '', foodMore = 30, pickedFood = null, paused = null;
 const foodCanvas = L.canvas({ padding: .4, tolerance: 9 }), known = f => DISH.filter(d => d[2].includes(f.name)).map(d => d[0]);
-const suits = f => (meal === 'all' || f.meals.includes(meal)) && (!localOnly || f.local) && (!dish || DISH.find(d => d[0] === dish)[2].includes(f.name)) && (!foodText || (f.name + ' ' + f.kind).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(foodText));
+const suits = f => (meal === 'all' || f.meals.includes(meal)) && (!localOnly || f.local) && (!cost.size || cost.has(f.price)) && (!dish || DISH.find(d => d[0] === dish)[2].includes(f.name)) && (!foodText || (f.name + ' ' + f.kind).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(foodText));
 const foodSearch = f => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.name + ', Córdoba, Spain')}`;
 const asPlace = f => by[f.id] || { id: f.id, day: 0, custom: true, name: clean(f.name), kind: f.kind, at: f.at, stay: stayOf(f.id) };
 function foodDots() {
@@ -614,14 +627,15 @@ function foodDots() {
   inRoute.forEach(id => flag(id, isSeen(id) ? '✓' : order.indexOf(id) + 1, colour(by[id]), id === pickedFood));
   if (pickedFood && !inRoute.includes(pickedFood)) flag(pickedFood, isSeen(pickedFood) ? '✓' : '•', isSeen(pickedFood) ? C.seen : C.tint[foodOf[pickedFood].type], true);
 }
-function pickFood(id) { if (walk || picking) return; pickedFood = id; $('#here').hidden = true; draw(false); $('#body').scrollTop = 0; move('mid'); const z = Math.max(map.getZoom(), 17.5), c = map.project(foodOf[id].at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); }
+function pickFood(id) { if (walk || picking) return; open = null; pickedFood = id; $('#here').hidden = true; draw(false); $('#body').scrollTop = 0; move('mid'); const z = Math.max(map.getZoom(), 17.5), c = map.project(foodOf[id].at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); }
+const slid = {}; function keepSlide() { document.querySelectorAll('.slide').forEach(e => { e.scrollLeft = slid[e.id] || 0; e.onscroll = () => slid[e.id] = e.scrollLeft; }); }
 function foodPage() {
   if (pickedFood) return foodCard(foodOf[pickedFood]);
-  $('#head').innerHTML = `<h1>Food</h1><p id="fcount"></p><div class="chips" role="group" aria-label="What do you want">${MEALS.map(([k, t]) => `<button data-meal="${k}" aria-pressed="${meal === k}">${t}</button>`).join('')}<button data-local="1" aria-pressed="${localOnly}">★ Local food</button></div>`;
+  $('#head').innerHTML = `<h1>Food</h1><p id="fcount"></p><div class="chips slide" id="ch1" role="group" aria-label="What do you want">${MEALS.map(([k, t]) => `<button data-meal="${k}" aria-pressed="${meal === k}">${t}</button>`).join('')}</div><div class="chips slide" id="ch2" role="group" aria-label="Price">${[1, 2, 3].map(n => `<button data-cost="${n}" aria-pressed="${cost.has(n)}">${EURO[n]} <span>${PRICE[n]}</span></button>`).join('')}<button data-local="1" aria-pressed="${localOnly}">★ Local food</button></div>`; keepSlide();
   $('#body').innerHTML = `${paused ? '<div class="row" style="margin-top:14px"><button class="go" id="goon">Back to my walk</button></div>' : ''}
     <label class="name" for="fq">Search by name or type, such as pizza<input id="fq" type="search" autocomplete="off" enterkeyhint="search"></label>
     ${HINT[meal] ? `<p class="note">${HINT[meal]}</p>` : ''}${dish ? `<p class="save" style="margin-top:14px">Showing places food guides name for <b>${dish}</b>. <button class="link" data-dish="" style="padding:0">Show all</button></p>` : ''}
-    <div id="flist"></div>
+    <div id="flist"></div>${cost.size ? `<p class="note">Cheap is under €15 each, medium about €15 to €30, expensive €30 or more. Known places were checked in December 2026. The rest is our estimate from the type of place.</p>` : ''}
     <h2>Typical dishes</h2>${DISH.map(d => `<button class="stop" data-dish="${d[0]}"><i style="background:var(--star)">★</i><span><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('')}
     <p class="note">Dots: red restaurants, brown cafés, pink sweets, purple bars, green shops. Big dots are local food. Places come from OpenStreetMap, so one may have closed or be missing. Breakfast, lunch and dinner are worked out from the type of place, so check the opening hours on Google.</p>`;
   $('#fq').value = foodText; foodList();
@@ -629,13 +643,13 @@ function foodPage() {
 function foodList() {
   const from = me || by.mezquita.at, all = FOODS.filter(suits).map(f => [metres(from, f.at) * 1.3, f]).sort((a, b) => a[0] - b[0]);
   $('#fcount').textContent = `${all.length} ${all.length === 1 ? 'place' : 'places'}, nearest to ${me ? 'you' : 'the Mezquita'} first`;
-  $('#flist').innerHTML = all.slice(0, foodMore).map(([d, f]) => { const p = by[f.id], day = p && dayOf(p); return `<button class="stop ${isSeen(f.id) ? 'seen' : ''}" data-food="${f.id}"><i style="background:${isSeen(f.id) ? '' : C.tint[f.type]}">${isSeen(f.id) ? '✓' : f.local ? '★' : ''}</i><span><b>${f.name}</b><small>${f.kind}${known(f).length ? '. Try ' + known(f)[0].toLowerCase() : ''}</small>${day ? `<small class="bad" style="color:var(--blue)!important">In day ${day}</small>` : ''}</span><time>${km(d)}</time></button>`; }).join('') + (all.length > foodMore ? '<button class="link" id="fmore">Show more</button>' : '') || '<p class="note">Nothing matches. Try another filter.</p>';
+  $('#flist').innerHTML = all.slice(0, foodMore).map(([d, f]) => { const p = by[f.id], day = p && dayOf(p); return `<div class="gorow"><button class="stop ${isSeen(f.id) ? 'seen' : ''}" data-food="${f.id}"><i style="background:${isSeen(f.id) ? '' : C.tint[f.type]}">${isSeen(f.id) ? '✓' : f.local ? '★' : ''}</i><span><b>${f.name}</b><small>${f.kind}${f.price ? ', ' + EURO[f.price] : ''}${known(f).length ? '. Try ' + known(f)[0].toLowerCase() : ''}</small>${day ? `<small class="bad" style="color:var(--blue)!important">In day ${day}</small>` : ''}<small>${km(d)}, ${pace(d)} min walk</small></span></button><button class="go" data-gonow="${f.id}" aria-label="${T('Go to')} ${f.name}">Go</button></div>`; }).join('') + (all.length > foodMore ? '<button class="link" id="fmore">Show more</button>' : '') || '<p class="note">Nothing matches. Try another filter.</p>';
 }
 function foodCard(f) {
   const own = by[f.id], p = asPlace(f), k = known(f); if (!own) by[f.id] = p; const buttons = choices(p); if (!own) delete by[f.id];
-  $('#head').innerHTML = `<button class="link" id="fback" style="padding:0">‹ All food</button><h1>${f.name}</h1><p>${f.kind}${me ? `, ${km(metres(me, f.at) * 1.3)} from you` : ''}</p>
+  $('#head').innerHTML = `<button class="link" id="fback" style="padding:0">‹ ${view === 'go' ? 'Go to' : 'All food'}</button><h1>${f.name}</h1><p>${f.kind}${me ? `, ${km(metres(me, f.at) * 1.3)} from you` : ''}</p>
     <div class="row"><button class="go" data-gonow="${f.id}">Go there now</button><a class="alt" href="${foodSearch(f)}" target="_blank" rel="noopener">Hours and reviews</a></div>`;
-  $('#body').innerHTML = `<div id="one">${k.length ? `<p><b>Known for.</b> ${k.join(', ')}.</p>` : f.local ? '<p>Local Cordoban cooking.</p>' : ''}<p class="note">Go there now draws the walking path from where you are${paused ? ', then your walk carries on' : ''}. Or put it in a day, and the route is worked out again around it.</p>
+  $('#body').innerHTML = `<div id="one">${f.price ? `<dl><dt>Price</dt><dd>${EURO[f.price]} <span>${PRICE[f.price]}</span>, <span>${EACH[f.price]}</span></dd></dl>${f.sure ? '' : '<p class="note">The price is our estimate from the type of place.</p>'}` : ''}${k.length ? `<p><b>Known for.</b> ${k.join(', ')}.</p>` : f.local ? '<p>Local Cordoban cooking.</p>' : ''}<p class="note">Go there now draws the walking path from where you are${paused ? ', then your walk carries on' : ''}. Or put it in a day, and the route is worked out again around it.</p>
     <h2>Your route</h2>${buttons}${own ? `<div class="row">${markButton(f.id)}</div>` : ''}
     <a class="alt" style="margin-top:8px" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${f.at[0]}%2C${f.at[1]}" target="_blank" rel="noopener">Look around in Street View</a></div>`;
 }
@@ -646,9 +660,26 @@ async function addFood(id, to) {
   const p = ensure(id); if (p && live) await Promise.race([measureFar(p), new Promise(r => setTimeout(r, 3000))]);
   setDay(id, to); if (S.day < 3) S.day = to; save(); draw(false); say(`${by[id].name} is in day ${to}`, `New shortest route: ${km(costOf(to))} with ${onDay(to).length} stops.`);
 }
-function goNow(id) { const p = ensure(id); if (p) { note({ k: 'new', i: id, n: p.name }); measureFar(p); } if (isSeen(id)) { S.seen = S.seen.filter(x => x !== id); save(); put('seen/' + id, null); } const after = (paused || []).filter(x => x !== id && by[x] && !isSeen(x)); begin(false, [id, ...after]); }
+let goKind = 'all', goText = '', goMore = 30;
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const GOES = [['all', 'All'], ['sight', 'Sights'], ['1', 'Day 1'], ['2', 'Day 2'], ['food', 'Food'], ['coffee', 'Coffee'], ['shop', 'Shops']];
+const goFits = p => { const f = foodOf[p.id]; return (goKind === 'all' || (goKind === 'sight' ? !f : goKind === 'food' ? f && f.type !== 'grocery' : goKind === 'coffee' ? f?.meals.includes('coffee') : goKind === 'shop' ? f?.type === 'grocery' : dayOf(p) === +goKind)) && (!goText || plain(p.name + ' ' + p.kind).includes(goText)); };
+const goAll = () => [...PLACES.filter(p => !p.far), ...FOODS.filter(f => !by[f.id])].filter(goFits);
+function goPage() { // walk to one single place, whatever day it is in
+  $('#head').innerHTML = `<h1>Go to</h1><p id="gcount"></p><div class="chips slide" id="ch3" role="group" aria-label="Show">${GOES.map(([k, t]) => `<button data-gokind="${k}" aria-pressed="${goKind === k}">${t}</button>`).join('')}</div>`; keepSlide();
+  $('#body').innerHTML = `<label class="name" for="gq">Search all places<input id="gq" type="search" autocomplete="off" enterkeyhint="search"></label><div id="glist"></div><p class="note">Tap Go and the line leads you to that one place. Your days stay as they are.</p>`;
+  $('#gq').value = goText; goList();
+}
+function goList() {
+  const from = me || by.mezquita.at, all = goAll().map(p => [metres(from, p.at) * 1.3, p]).sort((a, b) => a[0] - b[0]);
+  $('#gcount').textContent = `${all.length} ${all.length === 1 ? 'place' : 'places'}, nearest to ${me ? 'you' : 'the Mezquita'} first`;
+  $('#glist').innerHTML = all.slice(0, goMore).map(([d, p]) => { const f = foodOf[p.id], seen = isSeen(p.id); return `<div class="gorow"><button class="stop ${seen ? 'seen' : ''}" ${by[p.id] ? `data-id="${p.id}"` : `data-food="${p.id}"`}><i ${f && !seen ? `style="background:${C.tint[f.type]}"` : ''}>${seen ? '✓' : f ? f.local ? '★' : '' : dayOf(p) ? 'D' + dayOf(p) : '•'}</i><span><b>${p.name}</b><small>${p.kind}</small><small>${km(d)}, ${pace(d)} min walk</small></span></button><button class="go" data-gonow="${p.id}" aria-label="${T('Go to')} ${p.name}">Go</button></div>`; }).join('') + (all.length > goMore ? '<button class="link" id="gmore">Show more</button>' : '') || '<p class="note">Nothing matches. Try another filter.</p>';
+}
+function goDots() { if (goKind === 'food' || goKind === 'coffee' || goKind === 'shop' || goText) goAll().filter(p => foodOf[p.id] && !by[p.id] && p.id !== pickedFood).forEach(f => L.circleMarker(f.at, { renderer: foodCanvas, radius: f.local ? 8 : 6, color: C.edge, weight: 2, fillColor: C.tint[f.type], fillOpacity: 1, bubblingMouseEvents: false }).on('click', () => pickFood(f.id)).addTo(over));
+  if (pickedFood) { const f = foodOf[pickedFood]; L.marker(f.at, { icon: flagIcon('•', C.tint[f.type], true, false), title: f.name, zIndexOffset: 900 }).addTo(over); } }
+function goNow(id) { const p = ensure(id); if (p) { note({ k: 'new', i: id, n: p.name }); measureFar(p); } const after = (paused || []).filter(x => x !== id && by[x] && !isSeen(x)); begin(false, [id, ...after], !after.length && { id, back: view }); }
 
-function show(id) { if (walk || picking) return; open = id; draw(false); $('#body').scrollTop = 0; move('mid'); const p = by[id]; if (!p.far) { const z = Math.max(map.getZoom(), 17), c = map.project(p.at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); } }
+function show(id) { if (walk || picking) return; pickedFood = null; open = id; draw(false); $('#body').scrollTop = 0; move('mid'); const p = by[id]; if (!p.far) { const z = Math.max(map.getZoom(), 17), c = map.project(p.at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); } }
 
 /* ---------- live path: it follows you, gets shorter as you walk and is worked out again if you take another street ---------- */
 let guideIds = null, leg = null, restKey = '', lastTry = 0, offSince = 0, busy = false, free = false, lock = null, askedOrder = '';
@@ -693,7 +724,7 @@ function steer(accuracy = 15) {
 }
 function headText() {
   const t = $('#turn'), l = $('#left'); if (!t || !l) return; const p = by[walk.ids[walk.next]], before = $('#head').offsetHeight; let a = 'Finding you…', b = '';
-  if (me && metres(me, p.at) < 35) { a = 'You are here'; b = walk.demo ? '' : 'Mark it as visited to move on, or skip it.'; }
+  if (me && metres(me, p.at) < 35) { a = 'You are here'; b = walk.demo ? '' : solo ? 'Mark it as visited, or tap Stop.' : 'Mark it as visited to move on, or skip it.'; }
   else if (me && leg) {
     const done = leg.all - leg.left, n = leg.turns.find(x => x.along > done + 6); b = `${km(leg.left)} to go, ${pace(leg.left)} min`;
     if (n) { const d = n.along - done; a = d < 15 ? n.text + ' now' : `${n.text} in ${km(d)}`; if (n.name) b = `Onto ${n.name}. ${b}`; } else a = leg.turns.length ? 'Straight on to the stop' : 'Follow the line';
@@ -711,7 +742,7 @@ function betterOrder() { // after a detour another stop may be closer: offer it,
 function takeOrder() { if (!walk || !newOrder) return; const r = newOrder.filter(i => !isSeen(i)), done = walk.ids.filter(i => !r.includes(i)); walk.ids = [...done, ...r]; walk.next = done.length; guideIds = walk.ids; leg = null; newOrder = null; draw(false); }
 async function wake() { try { lock = await navigator.wakeLock.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && walk && !walk.demo) wake(); });
-function stopGuide() { guideIds = null; leg = null; restKey = ''; askedOrder = ''; newOrder = null; free = false; wantTurn = false; trail.clearLayers(); setTurn(false); lock?.release?.().catch(() => {}); lock = null; }
+function stopGuide() { if (solo) { view = solo.back; solo = null; } guideIds = null; leg = null; restKey = ''; askedOrder = ''; newOrder = null; free = false; wantTurn = false; trail.clearLayers(); setTurn(false); lock?.release?.().catch(() => {}); lock = null; }
 
 /* ---------- which way you face, and a map that turns with you ---------- */
 let heading = null, angle = 0, turning = false, wantTurn = false, compassAt = 0, listening = false; const box = $('#map');
@@ -744,10 +775,11 @@ function centre(z = map.getZoom()) { // keep you in the middle of the part of th
 $('#north').onclick = async () => { if (turning) return setTurn(false); free = false; await compass(); if (me) setTurn(true); else { wantTurn = true; locate(true); } };
 
 /* ---------- walking, real or demo ---------- */
-function begin(demo, only) {
-  const ids = (only || tour.order).filter((x, i) => x !== 'me' && !isSeen(x) && (only || tour.order).indexOf(x) === i); view = 'route'; pickedFood = null; paused = null;
+let solo = null; // walking to one single place: { id, back: the page you came from }
+function begin(demo, only, one) {
+  const ids = (only || tour.order).filter((x, i) => x !== 'me' && (!isSeen(x) || only && !i) && (only || tour.order).indexOf(x) === i); view = 'route'; pickedFood = null; paused = null;
   if (!ids.length) return say('Every stop is visited', 'Clear them at the bottom of the list to walk it again.');
-  open = null; free = false; walk = { demo, ids, next: 0, asked: [] }; guideIds = ids; move('low');
+  solo = one || null; open = null; free = false; walk = { demo, ids, next: 0, asked: [] }; guideIds = ids; move('low');
   if (demo) { const from = by[ids[0]].at; walk.track = [from]; ids.slice(1).forEach((b, i) => walk.track.push(...path(ids[i], b))); walk.i = 0; walk.hold = 0; place(from); map.setView(from, 17.5); walk.timer = setInterval(step, 50); }
   else { wake(); compass().then(ok => { if (ok && walk) me ? setTurn(true) : wantTurn = true; }); locate(true); }
   draw(false);
@@ -773,26 +805,32 @@ function progress(end) {
 }
 function walking() {
   const p = by[walk.ids[walk.next]];
-  $('#head').innerHTML = p ? `<p>${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}: <b>${p.name}</b></p><h1 id="turn"></h1><p id="left"></p><div class="row">${walk.demo ? '' : markButton(p.id)}<button class="alt" id="next">Skip for now</button><button class="alt" id="stop">Stop</button></div>`
-    : `<h1>Walk finished</h1><p>${walk.demo ? 'That was the demo. Nothing was marked as visited.' : `${walk.ids.filter(isSeen).length} of ${walk.ids.length} stops visited.`}</p><div class="row"><button class="go" id="stop">Back to the list</button></div>`;
+  $('#head').innerHTML = p ? `<p>${solo ? 'Going to' : `${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}:`} <b>${p.name}</b></p><h1 id="turn"></h1><p id="left"></p><div class="row">${walk.demo ? '' : markButton(p.id)}${solo ? '' : '<button class="alt" id="next">Skip for now</button>'}<button class="alt" id="stop">Stop</button></div>`
+    : `<h1>${solo ? 'You made it' : 'Walk finished'}</h1><p>${solo ? by[solo.id]?.name || '' : walk.demo ? 'That was the demo. Nothing was marked as visited.' : `${walk.ids.filter(isSeen).length} of ${walk.ids.length} stops visited.`}</p><div class="row"><button class="go" id="stop">Back to the list</button></div>`;
   $('#body').innerHTML = p ? `<div id="one">${about(p)}</div>` : ''; headText(); steer();
 }
 map.on('moveend', () => $('#app').scrollTop = 0);
-function finish() { if (walk?.timer) clearInterval(walk.timer); if (walk?.demo && meMark) { meMark.remove(); meMark = null; me = null; } walk = null; stopGuide(); $('#here').hidden = true; draw(); }
+function finish() { const one = solo; if (walk?.timer) clearInterval(walk.timer); if (walk?.demo && meMark) { meMark.remove(); meMark = null; me = null; } walk = null; stopGuide(); $('#here').hidden = true; draw(!one); if (one) move('mid'); }
 function ask(p) { clearTimeout(hush); const h = $('#here'); h.innerHTML = `<h3>${p.name}</h3><p>${p.look || 'You are here.'}</p><div class="row"><button data-mark="${p.id}" style="flex:1">Mark as visited</button><button data-no="1" style="flex:1">Just passing</button></div>`; h.hidden = false; }
 function mark(id) {
   S.seen = isSeen(id) ? S.seen.filter(x => x !== id) : [...S.seen, id]; save(); put('seen/' + id, isSeen(id) || null); note({ k: 'seen', i: id, n: by[id].name, d: isSeen(id) ? 1 : 0 });
   if (walk) { while (walk.next < walk.ids.length && isSeen(walk.ids[walk.next])) walk.next++; const w = walk; walk = null; const keep = tour; draw(false); walk = w; tour = keep; render(); } else draw(false);
 }
-$('#here').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#here').hidden = true; if (b.dataset.mark) mark(b.dataset.mark); if (b.dataset.gift) accept(); if (b.dataset.order) takeOrder(); });
+$('#here').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#here').hidden = true; if (b.dataset.again) return location.reload(); if (b.dataset.mark) mark(b.dataset.mark); if (b.dataset.gift) accept(); if (b.dataset.order) takeOrder(); });
 let hush; function say(title, text) { clearTimeout(hush); const h = $('#here'); h.innerHTML = `<h3>${title}</h3><p>${text}</p>`; h.hidden = false; hush = setTimeout(() => h.hidden = true, 6000); }
 
+function gpsHelp() { // stays open until you close it
+  clearTimeout(hush); const h = $('#here'), apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  h.innerHTML = !location.hostname.endsWith('github.io') ? '<h3>Location is switched off here</h3><p>It works on the GitHub version once you allow location. The Claude preview cannot use GPS, so try the demo walk there.</p>'
+    : `<h3>Turn on your location</h3><p>Your phone is blocking it for this app.</p>${apple ? '<ol><li>Open iPhone Settings, Privacy and Security, Location Services. Switch it on.</li><li>On that page tap Safari Websites and choose While Using the App.</li><li>In Safari, tap the icon left of the web address, open the website settings and set Location to Allow.</li><li>Come back and tap Try again.</li></ol>' : '<ol><li>Switch on location in your phone settings.</li><li>Tap the icon left of the web address and allow location.</li><li>Come back and tap Try again.</li></ol>'}<div class="row"><button data-again="1" style="flex:1">Try again</button><button data-no="1" style="flex:1">Close</button></div>`;
+  h.hidden = false; if (!h.querySelector('button')) hush = setTimeout(() => h.hidden = true, 6000);
+}
 function locate(follow) {
   let first = true, lost = false;
   if (watch !== null) { free = false; if (me) { centre(Math.max(17, map.getZoom())); if (wantTurn) { wantTurn = false; setTurn(true); } } return; }
   // a lost signal is normal between tall walls: keep the walk going and wait. Only a refused permission stops it.
   const no = why => { if (why !== 1) { if (!me && !lost) { lost = true; say('Looking for GPS', 'Step into the open for a moment. The walk carries on by itself.'); } return; } if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; if (S.start[S.day] === 'me') S.start[S.day] = 'best'; if (walk && !walk.demo) { walk = null; stopGuide(); draw(false); } else render();
-    say('Location is switched off here', 'It works on the GitHub version once you allow location. The Claude preview cannot use GPS, so try the demo walk there.'); };
+    gpsHelp(); };
   if (!navigator.geolocation) return no(1);
   watch = navigator.geolocation.watchPosition(g => {
     const here = [g.coords.latitude, g.coords.longitude], inside = inTown(here);
@@ -823,7 +861,8 @@ function restyle() {
 night.addEventListener?.('change', () => { if (S.look === 'auto') restyle(); });
 document.fonts?.ready.then(() => measure());
 $('#gear').onclick = () => { settings(); $('#settings').hidden = false; $('#settings').scrollTop = 0; $('#shut').focus({ preventScroll: true }); };
-const shut = () => { $('#settings').hidden = true; $('#gear').focus({ preventScroll: true }); };
+let worn = look; // iPhone Safari only repaints the area behind the clock on a fresh start
+const shut = () => { if (worn !== look && !walk && CSS.supports('-webkit-touch-callout', 'none')) return location.reload(); worn = look; $('#settings').hidden = true; $('#gear').focus({ preventScroll: true }); };
 $('#settings').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.id === 'shut') return shut();
   if (b.dataset.look) { S.look = b.dataset.look; save(); restyle(); settings(); $(`#settings [data-look=${S.look}]`).focus({ preventScroll: true }); }
@@ -833,7 +872,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#settings').hid
 
 /* ---------- controls ---------- */
 document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; const to = b.dataset.day; paused = to === 'f' ? walk && !walk.demo ? walk.ids.slice(walk.next).filter(i => !isSeen(i)) : paused : null; if (paused && !paused.length) paused = null; if (walk) finish(); pickedFood = null; open = null; picking = null; $('#body').scrollTop = 0; if (to === 'f') { if (turning) setTurn(false); view = 'food'; foodMore = 30; draw(false); move('mid'); const at0 = me || [37.8805, -4.7792], z = Math.max(16, Math.min(17, map.getZoom())); map.setView(map.unproject(map.project(at0, z).add([0, map.getSize().y * .2]), z), z, { animate: false }); return; }
-  if (b.dataset.day === '0' || b.dataset.day === 'h') { view = b.dataset.day === 'h' ? 'history' : 'places'; draw(false); move('mid'); return; } view = 'route'; S.day = +b.dataset.day; save(); if (at === 'top') move('mid'); draw(); };
+  if (to === '0' || to === 'h' || to === 'g') { view = { h: 'history', g: 'go' }[to] || 'places'; goMore = 30; draw(false); move('mid'); return; } view = 'route'; S.day = +b.dataset.day; save(); if (at === 'top') move('mid'); draw(); };
 $('#loc').onclick = () => { if (walk?.demo) finish(); locate(true); }; $('#plus').onclick = () => { if (walk) return say('You are on a walk', 'Tap Stop first, then add the place.'); picking = true; open = null; $('#here').hidden = true; render(); move('low'); };
 $('#fit').onclick = () => { move('low'); whole(); };
 sheet.addEventListener('click', e => {
@@ -841,15 +880,18 @@ sheet.addEventListener('click', e => {
   if (id) show(id);
   else if (b.dataset.mark) mark(b.dataset.mark);
   else if (b.dataset.meal) { meal = b.dataset.meal; foodMore = 30; $('#body').scrollTop = 0; draw(false); }
+  else if (b.dataset.cost) { const n = +b.dataset.cost; cost.has(n) ? cost.delete(n) : cost.add(n); foodMore = 30; $('#body').scrollTop = 0; draw(false); }
   else if (b.dataset.local) { localOnly = !localOnly; foodMore = 30; $('#body').scrollTop = 0; draw(false); }
-  else if (b.dataset.dish !== undefined) { dish = b.dataset.dish; meal = 'all'; localOnly = false; foodText = ''; $('#body').scrollTop = 0; draw(false); if (dish) { const g = FOODS.filter(suits).map(f => f.at); if (g.length) map.fitBounds(L.latLngBounds(g), { paddingTopLeft: [40, 140], paddingBottomRight: [80, map.getSize().y * .55], maxZoom: 17.5 }); } }
+  else if (b.dataset.dish !== undefined) { dish = b.dataset.dish; meal = 'all'; localOnly = false; cost.clear(); foodText = ''; $('#body').scrollTop = 0; draw(false); if (dish) { const g = FOODS.filter(suits).map(f => f.at); if (g.length) map.fitBounds(L.latLngBounds(g), { paddingTopLeft: [40, 140], paddingBottomRight: [80, map.getSize().y * .55], maxZoom: 17.5 }); } }
   else if (b.dataset.food) pickFood(b.dataset.food);
   else if (b.dataset.gonow) goNow(b.dataset.gonow);
   else if (b.id === 'fback') { pickedFood = null; draw(false); }
   else if (b.id === 'fmore') { foodMore += 40; foodList(); }
   else if (b.id === 'goon') begin(false, paused);
   else if (b.id === 'eat') $('#t6').click();
-  else if (b.dataset.in && view === 'food') addFood(b.dataset.in, +b.dataset.to);
+  else if (b.dataset.gokind) { goKind = b.dataset.gokind; goMore = 30; $('#body').scrollTop = 0; draw(false); }
+  else if (b.id === 'gmore') { goMore += 40; goList(); }
+  else if (b.dataset.in && (view === 'food' || pickedFood)) addFood(b.dataset.in, +b.dataset.to);
   else if (b.dataset.in) { const i = b.dataset.in, to = +b.dataset.to; setDay(i, to); if (S.day < 3) S.day = to; save(); draw(false); say(`${by[i].name} is in day ${to}`, `New shortest route: ${km(costOf(to))} with ${onDay(to).length} stops.`); }
   else if (b.dataset.out) { const i = b.dataset.out; setDay(i, 0); draw(false); say(`${by[i].name} is out`, 'The route has been worked out again without it.'); }
   else if (b.dataset.forget) { const n = by[b.dataset.forget].name; dropOwn(b.dataset.forget); draw(false); say(n + ' is deleted', 'You can bring it back in History.'); }
@@ -864,10 +906,10 @@ sheet.addEventListener('click', e => {
   else if (b.id === 'back') { open = null; draw(false); move('mid'); }
   else if (b.id === 'reset') { S.seen.forEach(i => { put('seen/' + i, null); note({ k: 'seen', i, n: by[i]?.name, d: 0 }); }); S.seen = []; save(); draw(false); }
 });
-$('#body').addEventListener('input', e => { if (e.target.id !== 'fq') return; foodText = e.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); foodMore = 30; foodList(); over.clearLayers(); foodDots(); });
+$('#body').addEventListener('input', e => { if (e.target.id === 'gq') { goText = plain(e.target.value); goMore = 30; return goList(); } if (e.target.id !== 'fq') return; foodText = plain(e.target.value); foodMore = 30; foodList(); over.clearLayers(); foodDots(); });
 $('#body').addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); if (e.target.id === 'join') { const t = $('#trip').value.trim(), m = t.match(/#join-([\w-]+)/); if (m) offer(m[1]); else if (t) host(t); return; } const t = $('#q').value.trim(); if (t) find(t); });
 $('#body').addEventListener('change', e => {
-  const { id, value } = e.target; if (id === 'fq') return; if (id === 'q' || id === 'trip') return; if (id === 'who') { S.who = clean(value).slice(0, 20); save(); return; }
+  const { id, value } = e.target; if (id === 'fq' || id === 'gq') return; if (id === 'q' || id === 'trip') return; if (id === 'who') { S.who = clean(value).slice(0, 20); save(); return; }
   if (id === 'title') { const p = by[open], n = clean(value); if (p && n) { p.name = n; save(); put('custom/' + p.id, entry(p)); setTimeout(() => { if (open === p.id) draw(false); }, 350); } return; }
   if (id === 'date' && value) S.date = value; else if (id === 'time' && value) S.time = value; else if (id === 'end') S.loop = value === '1';
   else if (id === 'start') { S.start[S.day] = value; if (value === 'me' && !me) { save(); locate(true); return; } }

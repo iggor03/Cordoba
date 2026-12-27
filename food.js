@@ -21,3 +21,10 @@ const DISHES = [
   ['Churros', 'With thick hot chocolate, for breakfast', ['Churros Don Pepe', 'Churros Bar Marta', 'Mojaelchurro', 'Churrería Victoria']],
   ['Pastel cordobés', 'Puff pastry with candied pumpkin', ['Roldán Victoria', 'Roldán San Andrés', 'Roldán Reyes Católicos', 'Roldán Gran Capitán', 'El Pastel Cordobés']],
 ];
+
+// Price for one person, from restaurant guides (explorecordoba.com, restaurantedecordoba.com, thefork.com), December 2026. 1: under 15 euros, 2: about 15 to 30, 3: 30 or more. Places not listed here are estimated from their type.
+const FOOD_PRICE = {
+  1: "Taberna Góngora;El Astronauta;Taberna El Abanico Mezquita;Singular;Veca Café;Buonisssimo;David Rico Tendillas;David Rico Victoria;La Flor de Levante;La Flor de Levante América;Churros Don Pepe;Churros Bar Marta;Mojaelchurro;Churrería Victoria",
+  2: "Bodegas Campos;Mercado Victoria;Bodegas Mezquita Céspedes;Bodegas Mezquita Ribera;Bodegas Mezquita Cruz del Rastro;El Rincón de Carmen;La Fuente;Patio de la Judería;Patio de las Comedias;La Bicicleta;Taberna Salinas;Amaltea;Entre Lías;La Boca;Umaueyon;Lamundi;Taberna Séneca;Taberna El Abanico Ribera;Taberna El Abanico Patio;Restaurante El Choto;Taberna Puerta Sevilla;Taberna Ágora Mezquita;Taberna La Montillana;Casa Mazal;Taberna El N° 10",
+  3: "Casa Pepe de la Judería;El Churrasco;Asador Central;El Caballo Rojo;Taberna Los Berengueles;La Taberna de Almodóvar;Garum 2.1;Casa Rubio;La Regadera;Restaurante Almudaina;Ermita de la Candelaria;Vértigo;Montevideo"
+};

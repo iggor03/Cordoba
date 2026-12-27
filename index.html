@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Córdoba walking map</title>
-<meta name="claude:search" content="A phone-shaped walking map of Córdoba, Spain, with 16 numbered sights over two days and a Places page for adding more. It works out the shortest walking order (a travelling salesman route), draws it on real streets, shows opening hours, prices and arrival times, and follows you along the way. Similar to a small Google Maps tour or audio-guide app.">
+<meta name="claude:search" content="A phone-shaped walking map of Córdoba, Spain, with 16 numbered sights over two days and a Places page for adding more, and a Food page with about 450 places to eat, filtered by breakfast, lunch, dinner, snack, bar or grocery store. It works out the shortest walking order (a travelling salesman route), draws it on real streets, shows opening hours, prices and arrival times, and follows you along the way. Similar to a small Google Maps tour or audio-guide app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Córdoba"><meta name="theme-color" content="#1f4e9e">
@@ -25,7 +25,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 #map{position:absolute;inset:0;background:#efece6;z-index:0;will-change:transform}
 #credit{position:absolute;z-index:1;left:0;top:calc(max(10px,env(safe-area-inset-top)) + 62px);background:#fffc;color:#333;font-size:11px;line-height:1.4;padding:0 5px}#credit a{color:#0b5fa5;text-decoration:none}
 .top{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:16px;box-shadow:0 2px 14px #0003}
-.top button{flex:1 1 auto;padding:0 6px;font-size:15px;min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
+.top button{flex:1 1 auto;padding:0 4px;font-size:clamp(13px,3.7vw,15px);min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
 .top button[aria-pressed=true]{background:var(--fill);color:#fff}
 .side{position:absolute;z-index:5;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);display:grid;gap:8px}
 .side button{width:48px;height:48px;border:0;border-radius:14px;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;color:var(--blue)}
@@ -42,7 +42,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   <div id="map" aria-label="Map of Córdoba"></div>
   <div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
   <div class="top" role="group" aria-label="Which walk">
-    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button>
+    <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t6" data-day="f">Food</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button>
   </div>
   <div class="side">
     <button id="loc" aria-label="Show my location" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
@@ -71,7 +71,8 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   .card .row{margin-top:0}.card .alt,.card .go{min-height:46px;font-size:15px}.alt small{display:block;font-weight:500;color:var(--dim)}
   .find{display:flex;gap:8px}.find input{flex:1;height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}.find .go{flex:none;padding:0 18px}
   .name{display:grid;gap:4px;margin-top:14px;font-size:14px;color:var(--dim)}.name input{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:17px;font-weight:600}
-  .tabs{display:flex;gap:6px;padding:14px 0 4px}.tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px}.tabs button[aria-pressed=true]{background:var(--fill);color:#fff}
+  .tabs{display:flex;gap:6px;padding:14px 0 4px}.tabs button{flex:1 1 auto;min-height:44px;padding:0 6px;border:0;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{min-height:40px;padding:0 12px;border:0;border-radius:20px;background:var(--soft);font-weight:600;font-size:15px}.chips button[aria-pressed=true]{background:var(--fill);color:#fff}
+  .tabs button[aria-pressed=true]{background:var(--fill);color:#fff}
   .log{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.log i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 Figtree,sans-serif;background:var(--fill);color:#fff}.log i.seen{background:var(--seen)}.log i.gone,.log i.un{background:var(--soft);color:var(--dim)}
   .log small{display:block;font-size:14px;color:var(--dim)}.log .alt{min-height:44px;padding:0 14px;font-size:15px}.alt:disabled{color:var(--dim);cursor:default}
   .log em{font-style:normal;font-weight:700;color:var(--blue);padding:0 10px}.log .alt{line-height:1.2}
@@ -97,7 +98,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
     <div id="body"></div>
   </section>
 </div>
-<script src="leaflet.js"></script><script src="places.js"></script><script src="routes.js"></script>
+<script src="leaflet.js"></script><script src="places.js"></script><script src="routes.js"></script><script src="food.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), by = Object.fromEntries(PLACES.map(p => [p.id, p]));
@@ -105,6 +106,15 @@ const read = () => { try { return JSON.parse(localStorage.getItem('cordoba-walk'
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
 const S = Object.assign({ day: 1, date: iso(tomorrow), time: '10:00', start: { 1: 'mezquita', 2: 'best', 3: 'mezquita' }, loop: false, seen: [], skip: [], added: {}, custom: [], far: {} }, read());
+// food places get a fixed id made from their position, so the same restaurant is one place on every phone
+const KIND = { restaurant: 'Restaurant', cafe: 'Café', bar: 'Bar', quick: 'Quick food', ice: 'Ice cream', bakery: 'Bakery', grocery: 'Groceries' }, FOODS = [], foodOf = {}, DISH = typeof DISHES === 'undefined' ? [] : DISHES;
+for (const [type, text] of Object.entries(typeof FOOD_RAW === 'undefined' ? {} : FOOD_RAW)) for (const e of text.split(';')) {
+  const [name, cui, a, b] = e.split('|'), m = { restaurant: 'lunch dinner', quick: 'lunch dinner', bar: 'lunch dinner bar', cafe: 'breakfast snack', bakery: 'breakfast snack', ice: 'snack', grocery: 'grocery' }[type];
+  FOODS.push({ id: 'c9' + a + b, name, type, at: [+('37.' + a), -('4.' + b)], meals: cui === 'churros' ? m + ' breakfast snack' : m, local: cui === 'local' || DISH.some(d => d[2].includes(name)), kind: cui === 'local' ? KIND[type] + ', local food' : cui && cui !== KIND[type].toLowerCase() ? (type === 'grocery' ? cui[0].toUpperCase() + cui.slice(1) : KIND[type] + ', ' + cui) : KIND[type] });
+}
+if (FOODS.length) FOODS.push({ id: 'santos', name: 'Bar Santos', type: 'bar', at: by.santos.at, meals: 'lunch dinner bar snack', local: true, kind: 'Bar, potato omelette' }, { id: 'victoria', name: 'Mercado Victoria', type: 'restaurant', at: by.victoria.at, meals: 'lunch dinner', local: true, kind: 'Food market, many stalls' });
+FOODS.forEach(f => foodOf[f.id] = f);
+const kindOf = i => foodOf[i]?.kind || 'Your place', stayOf = i => foodOf[i] ? { grocery: 15, ice: 10, bakery: 15, cafe: 30, quick: 30 }[foodOf[i].type] || 60 : 20;
 S.custom.forEach(p => { PLACES.push(p); by[p.id] = p; });
 let view = 'route', picking = null;
 if (S.date < iso(new Date())) S.date = iso(tomorrow);
@@ -112,13 +122,13 @@ const save = () => { try { localStorage.setItem('cordoba-walk', JSON.stringify(S
 
 /* ---------- distance and shortest route ---------- */
 const metres = (a, b) => { const k = Math.PI / 180, x = (b[1] - a[1]) * k * Math.cos((a[0] + b[0]) / 2 * k), y = (b[0] - a[0]) * k; return Math.hypot(x, y) * 6371000; };
-const spot = i => i === 'me' ? me : by[i].at, known = (a, b) => DIST[IDS.indexOf(a)]?.[IDS.indexOf(b)] ?? S.far[a]?.[b] ?? S.far[b]?.[a];
+const spot = i => i === 'me' ? me : by[i].at, walked = (a, b) => DIST[IDS.indexOf(a)]?.[IDS.indexOf(b)] ?? S.far[a]?.[b] ?? S.far[b]?.[a];
 // Not measured yet (your position, or a place added without signal): streets are about 30% longer than a straight line,
 // and never so short that going through this point would beat the known way between two other stops.
-const guess = (a, b) => { let d = metres(spot(a), spot(b)) * 1.3; for (const k of IDS) for (const [x, y] of [[a, b], [b, a]]) { const v = known(k, y); if (v != null) d = Math.max(d, v - metres(spot(x), by[k].at) * 1.3); } return d; };
+const guess = (a, b) => { let d = metres(spot(a), spot(b)) * 1.3; for (const k of IDS) for (const [x, y] of [[a, b], [b, a]]) { const v = walked(k, y); if (v != null) d = Math.max(d, v - metres(spot(x), by[k].at) * 1.3); } return d; };
 let memo = new Map(), memoAt = null;
 function dist(a, b) {
-  const v = a !== 'me' && b !== 'me' ? known(a, b) : null; if (v != null) return v;
+  const v = a !== 'me' && b !== 'me' ? walked(a, b) : null; if (v != null) return v;
   if (memoAt !== me) { memo.clear(); memoAt = me; } const k = a < b ? a + b : b + a; let g = memo.get(k); if (g == null) memo.set(k, g = guess(a, b)); return g;
 }
 // Held-Karp: the exact answer to the travelling salesman problem, not an estimate. Past 16 stops it needs too much memory, so nearly() takes over.
@@ -203,7 +213,7 @@ function warning(p, at) {
 }
 
 /* ---------- map ---------- */
-const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 14.5, maxZoom: 19, maxBounds: [[37.8685, -4.7965], [37.8955, -4.7625]], maxBoundsViscosity: 1, bounceAtZoomLimits: false });
+const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 14.5, maxZoom: 19, maxBounds: [[37.852, -4.803], [37.902, -4.756]], maxBoundsViscosity: 1, bounceAtZoomLimits: false });
 map.setView([37.8795, -4.7805], 16);
 map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 202;
 const layers = { far: L.layerGroup(), near: L.layerGroup() };
@@ -230,8 +240,9 @@ function plan() {
 function draw(fit = true) {
   plan(); over.clearLayers(); line = []; const o = tour.order;
   o.slice(1).forEach((b, i) => line.push(...path(o[i], b)));
+  if (view === 'food' && !guideIds) { foodDots(); if (fit) whole(); return render(); }
   if (line.length && !guideIds) { L.polyline(line, { color: '#fff', weight: 10, opacity: .95 }).addTo(over); L.polyline(line, { color: '#1f4e9e', weight: 5 }).addTo(over); }
-  const real = o.filter((x, i) => x !== 'me' && o.indexOf(x) === i);
+  const real = [...(guideIds || []).filter(x => by[x] && !o.includes(x)), ...o.filter((x, i) => x !== 'me' && o.indexOf(x) === i)];
   real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="pin ${open === id ? 'on' : ''}">${ARCH(colour(p))}<b>${isSeen(id) ? '✓' : guideIds?.includes(id) ? guideIds.indexOf(id) + 1 : i + 1}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
   // visited places stay on the map even when the route no longer needs to go there
   PLACES.filter(p => !p.far && !real.includes(p.id) && (!dayOf(p) || isSeen(p.id) && (S.day === 3 || dayOf(p) === S.day))).forEach(p => L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="food ${isSeen(p.id) ? 'seen' : ''}">${isSeen(p.id) ? '✓' : '+'}</div>`, iconSize: [28, 28] }), title: p.name }).on('click', () => show(p.id)).addTo(over));
@@ -261,7 +272,7 @@ const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1)
 const maps = p => `https://www.google.com/maps/dir/?api=1&destination=${p.at[0]},${p.at[1]}&travelmode=walking`;
 const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
-function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : list(); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view !== 'route' ? b.dataset.day === (view === 'places' ? '0' : 'h') : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
+function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : view === 'food' ? foodPage() : list(); measure(); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', view !== 'route' ? b.dataset.day === ({ places: '0', history: 'h', food: 'f' })[view] : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
 
 function list() {
   const o = tour.order, day = dateOf(S.day === 2 ? 1 : 0), n = new Set(o.filter(x => x !== 'me')).size;
@@ -288,7 +299,7 @@ function list() {
     ${gone.length ? `<h2>Already visited</h2>${gone.map(p => `<button class="stop seen" data-id="${p.id}"><i>✓</i><span><b>${p.name}</b><small>Visited. ${p.kind}</small></span></button>`).join('')}` : ''}
     <button class="link" id="more">Add or remove places</button>
     ${S.seen.length ? `<br><button class="link" id="reset">Clear everything visited${S.trip ? ' for everyone' : ''}</button>` : ''}
-    <h2>Order these</h2><ul class="food-list"><li><b>Salmorejo</b>: thick cold tomato and bread soup with egg and ham</li><li><b>Flamenquín</b>: pork and ham rolled up and fried</li><li><b>Rabo de toro</b>: slow-cooked oxtail stew</li><li><b>Berenjenas con miel</b>: fried aubergine with honey</li><li><b>Montilla-Moriles</b>: the local dry white wine</li></ul>
+    <br><button class="link" id="eat">Find somewhere to eat</button>
     <h2>Good to know</h2><ul class="food-list"><li>Most monuments close on Mondays. The Mezquita and the Calahorra Tower stay open.</li><li>Bring ID. EU citizens get into the synagogue and the state museums free.</li><li>From the train station it is about 25 minutes on foot to the Mezquita.</li><li>Emergencies: 112</li></ul>
     <p class="note">Hours and prices are winter ones, checked on 26 December 2026. They can change, so confirm the big ones the day before. Walking times assume 4.5 km/h.</p>`;
   $('#start').value = S.start[S.day] === 'me' && !me ? 'best' : [...$('#start').options].some(x => x.value === S.start[S.day]) ? S.start[S.day] : 'best'; $('#end').value = S.loop ? 1 : 0;
@@ -309,6 +320,7 @@ function single(p) {
     ${p.site ? `<p><a href="${p.site}" target="_blank" rel="noopener" style="color:var(--blue)">Official site</a></p>` : ''}
     ${p.custom ? `<button class="link" data-forget="${p.id}">Delete this place</button>` : ''}</div>`;
   if (p.custom) $('#title').value = p.name;
+  if (p.custom && foodOf[p.id]) $('#title').parentElement.outerHTML = `${known(foodOf[p.id]).length ? `<p><b>Known for.</b> ${known(foodOf[p.id]).join(', ')}.</p>` : ''}<p><a href="${foodSearch(foodOf[p.id])}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Hours and reviews on Google</a></p>`;
 }
 
 /* ---------- places page ---------- */
@@ -331,7 +343,7 @@ function places() {
     <p class="note">The extra distance is how much longer that day's best route becomes. Places you add are saved on this phone, and shared when you walk together.</p>`;
 }
 function pick() { $('#head').innerHTML = `<h1>Tap the map</h1><p>Tap the exact spot. You can name it afterwards.</p><div class="row"><button class="alt" id="nopick">Cancel</button></div>`; $('#body').innerHTML = ''; }
-const inTown = a => L.latLngBounds(map.options.maxBounds).contains(a);
+const inTown = a => a[0] > 37.8685 && a[0] < 37.8955 && a[1] > -4.7965 && a[1] < -4.7625;
 let hits = [];
 const clean = t => String(t || '').replace(/[<>&"]/g, ' ').trim().slice(0, 60);
 async function measureFar(p) { // real walking distances to every other place
@@ -407,7 +419,7 @@ function receive() { // the shared trip wins, except for changes of ours that ar
   const pic = () => JSON.stringify([S.seen, S.added, S.skip, S.custom, S.date, S.time, S.loop, S.start, S.log]), before = new Set(S.seen), mine = pic(), hello = joined; joined = true;
   const own = Object.entries(t.custom || {}).filter(([i, c]) => /^c\d+$/.test(i) && c && inTown([+c.a, +c.b])), ids = new Set(own.map(c => c[0])), fresh = [];
   S.custom.filter(p => !ids.has(p.id)).forEach(p => { PLACES.splice(PLACES.indexOf(p), 1); delete by[p.id]; delete S.far[p.id]; if (open === p.id) open = null; if (walk) walk.ids = walk.ids.filter(i => i !== p.id); });
-  S.custom = own.map(([id, c]) => { let p = by[id]; if (!p) { p = by[id] = { id, day: 0, custom: true, kind: 'Your place', at: [+c.a, +c.b], stay: 20 }; PLACES.push(p); fresh.push(p); } p.name = clean(c.n) || 'My place'; return p; });
+  S.custom = own.map(([id, c]) => { let p = by[id]; if (!p) { p = by[id] = { id, day: 0, custom: true, kind: kindOf(id), at: [+c.a, +c.b], stay: stayOf(id) }; PLACES.push(p); fresh.push(p); } p.name = clean(c.n) || 'My place'; return p; });
   S.seen = Object.keys(t.seen || {}).filter(i => by[i]); S.added = {}; S.skip = [];
   for (const [i, d] of Object.entries(t.day || {})) if (by[i]) { if (d === 0) S.skip.push(i); else if ((d === 1 || d === 2) && d !== by[i].day) S.added[i] = d; }
   S.log = {}; for (const [i, e] of Object.entries(t.log || {})) if (LOGID.test(i) && e && e.t > 0 && /^(new|gone|day|seen|back|start)$/.test(e.k)) { const c = S.log[i] = { ...e, t: +e.t, n: clean(e.n) }; if (e.w) c.w = clean(e.w).slice(0, 20); if (e.z) c.z = clean(e.z); if (e.p && !parse(e.p)) delete c.p; if (e.k !== 'back' && e.k !== 'start' && !/^[a-z0-9]+$/.test(e.i)) delete S.log[i]; if (c.f != null) c.f = +c.f || 0; if (c.d != null) c.d = +c.d || 0; }
@@ -487,7 +499,7 @@ function dropOwn(i, quiet) {
   save(); ['custom/', 'day/', 'seen/'].forEach(k => put(k + i, null));
 }
 function bringBack(i, n, a, b, day, seen) {
-  if (by[i] || !/^c\d+$/.test(i) || !inTown([+a, +b])) return; const p = by[i] = { id: i, day: 0, custom: true, name: clean(n) || 'My place', kind: 'Your place', at: [+a, +b], stay: 20 };
+  if (by[i] || !/^c\d+$/.test(i) || !inTown([+a, +b])) return; const p = by[i] = { id: i, day: 0, custom: true, name: clean(n) || 'My place', kind: kindOf(i), at: [+a, +b], stay: stayOf(i) };
   PLACES.push(p); S.custom.push(p); save(); put('custom/' + i, entry(p)); if (day) setDay(i, day, true); if (seen) { S.seen.push(i); save(); put('seen/' + i, true); }
   measureFar(p).then(() => { if (live) refresh(); });
 }
@@ -522,6 +534,57 @@ function history_() {
     ${S.trip ? '<label class="name" for="who">Your name in the shared history (optional)<input id="who" type="text" maxlength="20" autocomplete="off" enterkeyhint="done"></label>' : ''}`;
   if (S.trip) $('#who').value = S.who || '';
 }
+
+/* ---------- food: every place to eat, filtered by what you want ---------- */
+const MEALS = [['all', 'All'], ['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snack'], ['bar', 'Bar'], ['grocery', 'Grocery store']];
+const TINT = { restaurant: '#b13d24', quick: '#b13d24', cafe: '#8a5a2b', bakery: '#c4417c', ice: '#c4417c', bar: '#6a48a8', grocery: '#2c7a4b' };
+const HINT = { breakfast: 'Coffee, toast, pastries and churros.', lunch: 'Kitchens usually serve from about 13:00 to 16:00.', dinner: 'Kitchens usually open again around 20:00.', snack: 'Ice cream, cakes, tea and churros.', bar: 'Drinks and tapas.', grocery: 'Many small shops close at midday and on Sundays.' };
+let meal = 'all', localOnly = false, dish = '', foodText = '', foodMore = 30, pickedFood = null, paused = null;
+const foodCanvas = L.canvas({ padding: .4, tolerance: 9 }), known = f => DISH.filter(d => d[2].includes(f.name)).map(d => d[0]);
+const suits = f => (meal === 'all' || f.meals.includes(meal)) && (!localOnly || f.local) && (!dish || DISH.find(d => d[0] === dish)[2].includes(f.name)) && (!foodText || (f.name + ' ' + f.kind).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(foodText));
+const foodSearch = f => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.name + ', Córdoba, Spain')}`;
+const asPlace = f => by[f.id] || { id: f.id, day: 0, custom: true, name: clean(f.name), kind: f.kind, at: f.at, stay: stayOf(f.id) };
+function foodDots() {
+  if (line.length) L.polyline(line, { color: '#1f4e9e', weight: 4, opacity: .35, interactive: false }).addTo(over);
+  const inRoute = tour.order.filter((x, i, o) => foodOf[x] && o.indexOf(x) === i);
+  FOODS.filter(f => suits(f) && !inRoute.includes(f.id) && f.id !== pickedFood).sort((a, b) => a.local - b.local).forEach(f => L.circleMarker(f.at, { renderer: foodCanvas, radius: f.local ? 8 : 6, color: '#fff', weight: 2, fillColor: isSeen(f.id) ? '#d95f02' : TINT[f.type], fillOpacity: 1, bubblingMouseEvents: false }).on('click', () => pickFood(f.id)).addTo(over));
+  const order = tour.order.filter((x, i, o) => x !== 'me' && o.indexOf(x) === i), flag = (id, text, c, on) => L.marker(foodOf[id].at, { icon: L.divIcon({ className: '', html: `<div class="pin ${on ? 'on' : ''}">${ARCH(c)}<b>${text}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: foodOf[id].name, zIndexOffset: on ? 900 : 0 }).on('click', () => pickFood(id)).addTo(over);
+  inRoute.forEach(id => flag(id, isSeen(id) ? '✓' : order.indexOf(id) + 1, colour(by[id]), id === pickedFood));
+  if (pickedFood && !inRoute.includes(pickedFood)) flag(pickedFood, isSeen(pickedFood) ? '✓' : '•', isSeen(pickedFood) ? '#d95f02' : TINT[foodOf[pickedFood].type], true);
+}
+function pickFood(id) { if (walk || picking) return; pickedFood = id; $('#here').hidden = true; draw(false); $('#body').scrollTop = 0; move('mid'); const z = Math.max(map.getZoom(), 17.5), c = map.project(foodOf[id].at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); }
+function foodPage() {
+  if (pickedFood) return foodCard(foodOf[pickedFood]);
+  $('#head').innerHTML = `<h1>Food</h1><p id="fcount"></p><div class="chips" role="group" aria-label="What do you want">${MEALS.map(([k, t]) => `<button data-meal="${k}" aria-pressed="${meal === k}">${t}</button>`).join('')}<button data-local="1" aria-pressed="${localOnly}">★ Local food</button></div>`;
+  $('#body').innerHTML = `${paused ? '<div class="row" style="margin-top:14px"><button class="go" id="goon">Back to my walk</button></div>' : ''}
+    <label class="name" for="fq">Search by name or type, such as pizza<input id="fq" type="search" autocomplete="off" enterkeyhint="search"></label>
+    ${HINT[meal] ? `<p class="note">${HINT[meal]}</p>` : ''}${dish ? `<p class="save" style="margin-top:14px">Showing places food guides name for <b>${dish}</b>. <button class="link" data-dish="" style="padding:0">Show all</button></p>` : ''}
+    <div id="flist"></div>
+    <h2>Typical dishes</h2>${DISH.map(d => `<button class="stop" data-dish="${d[0]}"><i style="background:#b13d24">★</i><span><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('')}
+    <p class="note">Dots: red restaurants, brown cafés, pink sweets, purple bars, green shops. Big dots are local food. Places come from OpenStreetMap, so one may have closed or be missing. Breakfast, lunch and dinner are worked out from the type of place, so check the opening hours on Google.</p>`;
+  $('#fq').value = foodText; foodList();
+}
+function foodList() {
+  const from = me || by.mezquita.at, all = FOODS.filter(suits).map(f => [metres(from, f.at) * 1.3, f]).sort((a, b) => a[0] - b[0]);
+  $('#fcount').textContent = `${all.length} ${all.length === 1 ? 'place' : 'places'}, nearest to ${me ? 'you' : 'the Mezquita'} first`;
+  $('#flist').innerHTML = all.slice(0, foodMore).map(([d, f]) => { const p = by[f.id], day = p && dayOf(p); return `<button class="stop ${isSeen(f.id) ? 'seen' : ''}" data-food="${f.id}"><i style="background:${isSeen(f.id) ? '' : TINT[f.type]}">${isSeen(f.id) ? '✓' : f.local ? '★' : ''}</i><span><b>${f.name}</b><small>${f.kind}${known(f).length ? '. Try ' + known(f)[0].toLowerCase() : ''}</small>${day ? `<small class="bad" style="color:var(--blue)!important">In day ${day}</small>` : ''}</span><time>${km(d)}</time></button>`; }).join('') + (all.length > foodMore ? '<button class="link" id="fmore">Show more</button>' : '') || '<p class="note">Nothing matches. Try another filter.</p>';
+}
+function foodCard(f) {
+  const own = by[f.id], p = asPlace(f), k = known(f); if (!own) by[f.id] = p; const buttons = choices(p); if (!own) delete by[f.id];
+  $('#head').innerHTML = `<button class="link" id="fback" style="padding:0">‹ All food</button><h1>${f.name}</h1><p>${f.kind}${me ? `, ${km(metres(me, f.at) * 1.3)} from you` : ''}</p>
+    <div class="row"><button class="go" data-gonow="${f.id}">Go there now</button><a class="alt" href="${foodSearch(f)}" target="_blank" rel="noopener">Hours and reviews</a></div>`;
+  $('#body').innerHTML = `<div id="one">${k.length ? `<p><b>Known for.</b> ${k.join(', ')}.</p>` : f.local ? '<p>Local Cordoban cooking.</p>' : ''}<p class="note">Go there now draws the walking path from where you are${paused ? ', then your walk carries on' : ''}. Or put it in a day, and the route is worked out again around it.</p>
+    <h2>Your route</h2>${buttons}${own ? `<div class="row">${markButton(f.id)}</div>` : ''}
+    <a class="alt" style="margin-top:8px" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${f.at[0]}%2C${f.at[1]}" target="_blank" rel="noopener">Look around in Street View</a></div>`;
+}
+function ensure(id) { // a food place becomes one of your places the first time you use it
+  if (by[id] || !foodOf[id]) return null; const p = asPlace(foodOf[id]); PLACES.push(p); by[id] = p; S.custom.push(p); save(); put('custom/' + id, entry(p)); return p;
+}
+async function addFood(id, to) {
+  const p = ensure(id); if (p && live) await Promise.race([measureFar(p), new Promise(r => setTimeout(r, 3000))]);
+  setDay(id, to); if (S.day < 3) S.day = to; save(); draw(false); say(`${by[id].name} is in day ${to}`, `New shortest route: ${km(costOf(to))} with ${onDay(to).length} stops.`);
+}
+function goNow(id) { const p = ensure(id); if (p) { note({ k: 'new', i: id, n: p.name }); measureFar(p); } if (isSeen(id)) { S.seen = S.seen.filter(x => x !== id); save(); put('seen/' + id, null); } const after = (paused || []).filter(x => x !== id && by[x] && !isSeen(x)); begin(false, [id, ...after]); }
 
 function show(id) { if (walk || picking) return; open = id; draw(false); $('#body').scrollTop = 0; move('mid'); const p = by[id]; if (!p.far) { const z = Math.max(map.getZoom(), 17), c = map.project(p.at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); } }
 
@@ -619,8 +682,8 @@ function centre(z = map.getZoom()) { // keep you in the middle of the part of th
 $('#north').onclick = async () => { if (turning) return setTurn(false); free = false; await compass(); if (me) setTurn(true); else { wantTurn = true; locate(true); } };
 
 /* ---------- walking, real or demo ---------- */
-function begin(demo) {
-  const ids = tour.order.filter((x, i) => x !== 'me' && !isSeen(x) && tour.order.indexOf(x) === i);
+function begin(demo, only) {
+  const ids = (only || tour.order).filter((x, i) => x !== 'me' && !isSeen(x) && (only || tour.order).indexOf(x) === i); view = 'route'; pickedFood = null; paused = null;
   if (!ids.length) return say('Every stop is visited', 'Clear them at the bottom of the list to walk it again.');
   open = null; free = false; walk = { demo, ids, next: 0, asked: [] }; guideIds = ids; move('low');
   if (demo) { const from = by[ids[0]].at; walk.track = [from]; ids.slice(1).forEach((b, i) => walk.track.push(...path(ids[i], b))); walk.i = 0; walk.hold = 0; place(from); map.setView(from, 17.5); walk.timer = setInterval(step, 50); }
@@ -670,7 +733,7 @@ function locate(follow) {
     say('Location is switched off here', 'It works on the GitHub version once you allow location. The Claude preview cannot use GPS, so try the demo walk there.'); };
   if (!navigator.geolocation) return no(1);
   watch = navigator.geolocation.watchPosition(g => {
-    const here = [g.coords.latitude, g.coords.longitude], inside = map.options.maxBounds.contains ? map.options.maxBounds.contains(here) : L.latLngBounds(map.options.maxBounds).contains(here);
+    const here = [g.coords.latitude, g.coords.longitude], inside = inTown(here);
     if (!inside) { if (first) { first = false; say('You are not in Córdoba yet', 'Your position will appear once you reach the old town.'); if (walk) { walk = null; stopGuide(); draw(false); } } return; }
     if (Date.now() - compassAt > 3000 && g.coords.speed > .7 && g.coords.heading >= 0) face(g.coords.heading, .6);
     place(here, walk || turning); if (first) { centre(17.5); first = false; if (wantTurn) { wantTurn = false; setTurn(true); } if (S.start[S.day] === 'me') draw(false); else render(); }
@@ -680,13 +743,24 @@ function locate(follow) {
 }
 
 /* ---------- controls ---------- */
-document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (walk) finish(); open = null; picking = null; $('#body').scrollTop = 0; if (b.dataset.day === '0' || b.dataset.day === 'h') { view = b.dataset.day === 'h' ? 'history' : 'places'; draw(false); move('mid'); return; } view = 'route'; S.day = +b.dataset.day; save(); if (at === 'top') move('mid'); draw(); };
+document.querySelector('.top').onclick = e => { const b = e.target.closest('button'); if (!b) return; const to = b.dataset.day; paused = to === 'f' ? walk && !walk.demo ? walk.ids.slice(walk.next).filter(i => !isSeen(i)) : paused : null; if (paused && !paused.length) paused = null; if (walk) finish(); pickedFood = null; open = null; picking = null; $('#body').scrollTop = 0; if (to === 'f') { if (turning) setTurn(false); view = 'food'; foodMore = 30; draw(false); move('mid'); const at0 = me || [37.8805, -4.7792], z = Math.max(16, Math.min(17, map.getZoom())); map.setView(map.unproject(map.project(at0, z).add([0, map.getSize().y * .2]), z), z, { animate: false }); return; }
+  if (b.dataset.day === '0' || b.dataset.day === 'h') { view = b.dataset.day === 'h' ? 'history' : 'places'; draw(false); move('mid'); return; } view = 'route'; S.day = +b.dataset.day; save(); if (at === 'top') move('mid'); draw(); };
 $('#loc').onclick = () => { if (walk?.demo) finish(); locate(true); }; $('#plus').onclick = () => { if (walk) return say('You are on a walk', 'Tap Stop first, then add the place.'); picking = true; open = null; $('#here').hidden = true; render(); move('low'); };
 $('#fit').onclick = () => { move('low'); whole(); };
 sheet.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id;
   if (id) show(id);
   else if (b.dataset.mark) mark(b.dataset.mark);
+  else if (b.dataset.meal) { meal = b.dataset.meal; foodMore = 30; $('#body').scrollTop = 0; draw(false); }
+  else if (b.dataset.local) { localOnly = !localOnly; foodMore = 30; $('#body').scrollTop = 0; draw(false); }
+  else if (b.dataset.dish !== undefined) { dish = b.dataset.dish; meal = 'all'; localOnly = false; foodText = ''; $('#body').scrollTop = 0; draw(false); if (dish) { const g = FOODS.filter(suits).map(f => f.at); if (g.length) map.fitBounds(L.latLngBounds(g), { paddingTopLeft: [40, 140], paddingBottomRight: [80, map.getSize().y * .55], maxZoom: 17.5 }); } }
+  else if (b.dataset.food) pickFood(b.dataset.food);
+  else if (b.dataset.gonow) goNow(b.dataset.gonow);
+  else if (b.id === 'fback') { pickedFood = null; draw(false); }
+  else if (b.id === 'fmore') { foodMore += 40; foodList(); }
+  else if (b.id === 'goon') begin(false, paused);
+  else if (b.id === 'eat') $('#t6').click();
+  else if (b.dataset.in && view === 'food') addFood(b.dataset.in, +b.dataset.to);
   else if (b.dataset.in) { const i = b.dataset.in, to = +b.dataset.to; setDay(i, to); if (S.day < 3) S.day = to; save(); draw(false); say(`${by[i].name} is in day ${to}`, `New shortest route: ${km(costOf(to))} with ${onDay(to).length} stops.`); }
   else if (b.dataset.out) { const i = b.dataset.out; setDay(i, 0); draw(false); say(`${by[i].name} is out`, 'The route has been worked out again without it.'); }
   else if (b.dataset.forget) { const n = by[b.dataset.forget].name; dropOwn(b.dataset.forget); draw(false); say(n + ' is deleted', 'You can bring it back in History.'); }
@@ -701,10 +775,11 @@ sheet.addEventListener('click', e => {
   else if (b.id === 'back') { open = null; draw(false); move('mid'); }
   else if (b.id === 'reset') { S.seen.forEach(i => { put('seen/' + i, null); note({ k: 'seen', i, n: by[i]?.name, d: 0 }); }); S.seen = []; save(); draw(false); }
 });
+$('#body').addEventListener('input', e => { if (e.target.id !== 'fq') return; foodText = e.target.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); foodMore = 30; foodList(); over.clearLayers(); foodDots(); });
 $('#body').addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); if (e.target.id === 'join') { const t = $('#trip').value.trim(), m = t.match(/#join-([\w-]+)/); if (m) offer(m[1]); else if (t) host(t); return; } const t = $('#q').value.trim(); if (t) find(t); });
 $('#body').addEventListener('change', e => {
-  const { id, value } = e.target; if (id === 'q' || id === 'trip') return; if (id === 'who') { S.who = clean(value).slice(0, 20); save(); return; }
-  if (id === 'title') { const p = by[open], n = clean(value); if (p && n) { p.name = n; save(); put('custom/' + p.id, entry(p)); draw(false); } return; }
+  const { id, value } = e.target; if (id === 'fq') return; if (id === 'q' || id === 'trip') return; if (id === 'who') { S.who = clean(value).slice(0, 20); save(); return; }
+  if (id === 'title') { const p = by[open], n = clean(value); if (p && n) { p.name = n; save(); put('custom/' + p.id, entry(p)); setTimeout(() => { if (open === p.id) draw(false); }, 350); } return; }
   if (id === 'date' && value) S.date = value; else if (id === 'time' && value) S.time = value; else if (id === 'end') S.loop = value === '1';
   else if (id === 'start') { S.start[S.day] = value; if (value === 'me' && !me) { save(); locate(true); return; } }
   save(); if (id === 'end') put('set/loop', S.loop); else if (id !== 'start') put('set/' + id, value); else if (value !== 'me') put('set/start' + S.day, value);

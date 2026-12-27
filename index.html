@@ -22,7 +22,8 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 </style></head><body>
 <style>
 #app{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden;overflow:clip;background:var(--bg)}
-#map{position:absolute;inset:0;background:#efece6;z-index:0}
+#map{position:absolute;inset:0;background:#efece6;z-index:0;will-change:transform}
+#credit{position:absolute;z-index:1;left:0;top:calc(max(10px,env(safe-area-inset-top)) + 62px);background:#fffc;color:#333;font-size:11px;line-height:1.4;padding:0 5px}#credit a{color:#0b5fa5;text-decoration:none}
 .top{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:16px;box-shadow:0 2px 14px #0003}
 .top button{flex:1 1 auto;padding:0 6px;font-size:15px;min-height:44px;border:0;border-radius:12px;background:none;font-weight:600}
 .top button[aria-pressed=true]{background:var(--fill);color:#fff}
@@ -32,17 +33,20 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 .leaflet-container{font:inherit}.leaflet-control-attribution{font-size:11px!important}
 .pin{position:relative;width:36px;height:46px;filter:none}.pin svg{display:block;width:36px;height:46px;overflow:visible}
 .pin b{position:absolute;inset:6px 0 auto;text-align:center;color:#fff;font:700 15px/1.3 Figtree,sans-serif}
-.pin.on{transform:scale(1.25);transform-origin:50% 100%}
+.pin.on{transform:rotate(var(--r,0deg)) scale(1.25);transform-origin:50% 100%}
 .food{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #1f4e9e;color:#1f4e9e;box-shadow:0 1px 4px #0005;font:700 18px/21px Figtree,sans-serif;text-align:center}.food.seen{background:var(--seen);border-color:#fff;color:#fff}
-.me{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 6px #1a73e83a,0 1px 6px #0006}
+.me{width:22px;height:22px;border-radius:50%;background:#1a73e8;border:4px solid #fff;box-shadow:0 0 0 6px #1a73e83a,0 1px 6px #0006}.me.aim::before{content:'';position:absolute;left:50%;top:-22px;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom:15px solid #1a73e8}
+.pin,.food{transform:rotate(var(--r,0deg))}.pin{transform-origin:50% 100%}
 </style>
 <div id="app">
   <div id="map" aria-label="Map of Córdoba"></div>
+  <div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
   <div class="top" role="group" aria-label="Which walk">
     <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button>
   </div>
   <div class="side">
     <button id="loc" aria-label="Show my location" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button id="north" aria-label="Turn the map the way I face" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 19 21l-7-4.5L5 21Z"/></svg></button>
     <button id="fit" aria-label="Show the whole route"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button id="plus" aria-label="Add a place on the map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
@@ -82,7 +86,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   .link{border:0;background:none;padding:12px 0;min-height:44px;font-weight:600;color:var(--blue)}
   .food-list{margin:0;padding-left:18px}.food-list li{margin:6px 0}
   .note{font-size:14px;color:var(--dim);margin-top:14px}
-  #here{position:absolute;z-index:7;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:var(--fill);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px #0005}
+  #here{position:absolute;z-index:7;left:12px;right:72px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:var(--fill);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px #0005}
   #here h3{font-size:21px;margin-bottom:4px}#here button{min-height:44px;border:0;border-radius:12px;background:#fff;color:#17325f;font-weight:700;padding:0 16px}
   [hidden]{display:none!important}
   </style>
@@ -174,7 +178,7 @@ function path(a, b) {
   if (live && a !== 'me' && b !== 'me' && !(k in fetched)) {
     fetched[k] = null;
     fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${A[1]},${A[0]};${B[1]},${B[0]}?overview=full&geometries=geojson`)
-      .then(r => r.json()).then(j => { fetched[k] = j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]); if (!walk) draw(false); }).catch(() => {});
+      .then(r => r.json()).then(j => { fetched[k] = j.routes[0].geometry.coordinates.map(c => [c[1], c[0]]); if (walk) { restKey = ''; steer(); } else draw(false); }).catch(() => {});
   }
   return overStreets(A, B);
 }
@@ -199,9 +203,7 @@ function warning(p, at) {
 }
 
 /* ---------- map ---------- */
-const map = L.map('map', { zoomControl: false, zoomSnap: .25, minZoom: 14.5, maxZoom: 19, maxBounds: [[37.8685, -4.7965], [37.8955, -4.7625]], maxBoundsViscosity: 1, bounceAtZoomLimits: false });
-map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>').setPosition('topleft');
-map.attributionControl.getContainer().style.marginTop = 'calc(max(10px, env(safe-area-inset-top)) + 62px)';
+const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 14.5, maxZoom: 19, maxBounds: [[37.8685, -4.7965], [37.8955, -4.7625]], maxBoundsViscosity: 1, bounceAtZoomLimits: false });
 map.setView([37.8795, -4.7805], 16);
 map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 202;
 const layers = { far: L.layerGroup(), near: L.layerGroup() };
@@ -228,17 +230,17 @@ function plan() {
 function draw(fit = true) {
   plan(); over.clearLayers(); line = []; const o = tour.order;
   o.slice(1).forEach((b, i) => line.push(...path(o[i], b)));
-  if (line.length) { L.polyline(line, { color: '#fff', weight: 10, opacity: .95 }).addTo(over); L.polyline(line, { color: '#1f4e9e', weight: 5 }).addTo(over); }
+  if (line.length && !guideIds) { L.polyline(line, { color: '#fff', weight: 10, opacity: .95 }).addTo(over); L.polyline(line, { color: '#1f4e9e', weight: 5 }).addTo(over); }
   const real = o.filter((x, i) => x !== 'me' && o.indexOf(x) === i);
-  real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="pin ${open === id ? 'on' : ''}">${ARCH(colour(p))}<b>${isSeen(id) ? '✓' : i + 1}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
+  real.forEach((id, i) => { const p = by[id]; L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="pin ${open === id ? 'on' : ''}">${ARCH(colour(p))}<b>${isSeen(id) ? '✓' : guideIds?.includes(id) ? guideIds.indexOf(id) + 1 : i + 1}</b></div>`, iconSize: [36, 46], iconAnchor: [18, 46] }), title: p.name, zIndexOffset: open === id ? 900 : 0 }).on('click', () => show(id)).addTo(over); });
   // visited places stay on the map even when the route no longer needs to go there
   PLACES.filter(p => !p.far && !real.includes(p.id) && (!dayOf(p) || isSeen(p.id) && (S.day === 3 || dayOf(p) === S.day))).forEach(p => L.marker(p.at, { icon: L.divIcon({ className: '', html: `<div class="food ${isSeen(p.id) ? 'seen' : ''}">${isSeen(p.id) ? '✓' : '+'}</div>`, iconSize: [28, 28] }), title: p.name }).on('click', () => show(p.id)).addTo(over));
   if (fit) whole(); render();
 }
-const whole = () => { map.invalidateSize(); if (line.length) map.fitBounds(L.latLngBounds(line), { paddingTopLeft: [30, 130], paddingBottomRight: [72, peek + 24], animate: false }); };
+const whole = () => { if (turning) setTurn(false); if (walk) free = true; map.invalidateSize(); if (line.length) map.fitBounds(L.latLngBounds(line), { paddingTopLeft: [30, 130], paddingBottomRight: [72, peek + 24], animate: false }); };
 function place(at, follow) {
   me = at; if (!meMark) meMark = L.marker(at, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [22, 22] }), zIndexOffset: 1000, interactive: false }).addTo(map); else meMark.setLatLng(at);
-  if (follow) map.panTo(at, { animate: false });
+  if (follow && !free) centre();
 }
 
 /* ---------- sheet ---------- */
@@ -297,7 +299,8 @@ const markButton = id => `<button class="go ${isSeen(id) ? 'seen' : ''}" data-ma
 function single(p) {
   const d = dayDate(p), i = [...new Set(tour.order.filter(x => x !== 'me'))].indexOf(p.id), w = warning(p, null), h = hoursOn(p, d);
   $('#head').innerHTML = `<button class="link" id="back" style="padding:0">‹ ${view === 'places' ? 'All places' : 'All stops'}</button><h1>${p.name}</h1><p>${i >= 0 ? `Stop ${i + 1}. ` : ''}${p.kind}${me && !p.far ? `, ${km(metres(me, p.at))} from you` : ''}</p>
-    <div class="row">${markButton(p.id)}<a class="alt" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a></div>`;
+    <div class="row">${markButton(p.id)}<a class="alt" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a></div>
+    <a class="alt" style="margin-top:8px" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.at[0]}%2C${p.at[1]}" target="_blank" rel="noopener">Look around in Street View</a>`;
   $('#body').innerHTML = `<div id="one">${isSeen(p.id) ? '<p class="note">Tap ✓ Visited again if you have not been here yet.</p>' : ''}<dl>${p.price ? `<dt>Price</dt><dd>${p.price}</dd>` : ''}<dt>Time</dt><dd>${p.stay >= 120 ? Math.round(p.stay / 30) / 2 + ' hours' : 'About ' + p.stay + ' min'}</dd>${h ? `<dt>${DAYS[d.getDay()]}</dt><dd class="${w ? 'bad' : ''}">${h.text}</dd>` : ''}</dl>
     ${p.custom ? `<label class="name" for="title">Name<input id="title" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>` : ''}
     ${about(p)}
@@ -522,20 +525,113 @@ function history_() {
 
 function show(id) { if (walk || picking) return; open = id; draw(false); $('#body').scrollTop = 0; move('mid'); const p = by[id]; if (!p.far) { const z = Math.max(map.getZoom(), 17), c = map.project(p.at, z).add([0, map.getSize().y * .22]); map.setView(map.unproject(c, z), z); } }
 
+/* ---------- live path: it follows you, gets shorter as you walk and is worked out again if you take another street ---------- */
+let guideIds = null, leg = null, restKey = '', lastTry = 0, offSince = 0, busy = false, free = false, lock = null, askedOrder = '';
+const trail = L.layerGroup().addTo(map), rest = L.polyline([], { color: '#6f93d3', weight: 5, dashArray: '1 10', interactive: false }), casing = L.polyline([], { color: '#fff', weight: 12, interactive: false }), bold = L.polyline([], { color: '#1f4e9e', weight: 7, interactive: false });
+const lengthAlong = g => g.slice(1).reduce((s, b, i) => s + metres(g[i], b), 0);
+function onLine(p, geo, from = 0) { // nearest point of a path
+  const kx = 111320 * Math.cos(p[0] * Math.PI / 180), ky = 111195; let best = { d: Infinity, i: from, at: geo[from] || p };
+  for (let i = from; i < geo.length - 1; i++) {
+    const ax = (geo[i][1] - p[1]) * kx, ay = (geo[i][0] - p[0]) * ky, bx = (geo[i + 1][1] - p[1]) * kx, by_ = (geo[i + 1][0] - p[0]) * ky, dx = bx - ax, dy = by_ - ay, l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy);
+    if (d < best.d - .5) best = { d, i, at: [geo[i][0] + (geo[i + 1][0] - geo[i][0]) * t, geo[i][1] + (geo[i + 1][1] - geo[i][1]) * t] };
+  }
+  return best;
+}
+const TURN = { left: 'Turn left', right: 'Turn right', 'slight left': 'Keep left', 'slight right': 'Keep right', 'sharp left': 'Turn sharp left', 'sharp right': 'Turn sharp right', uturn: 'Turn around' };
+function setLeg(id, geo, steps, local) {
+  let along = 0; const turns = [];
+  for (const s of steps || []) { const m = s.maneuver || {}; if (m.type !== 'depart' && m.type !== 'arrive' && TURN[m.modifier]) turns.push({ along, text: TURN[m.modifier], name: clean(s.name) }); along += s.distance || 0; }
+  leg = { id, geo, turns, local, all: lengthAlong(geo), left: 0, i: 0, born: Date.now(), again: !!leg && leg.id === id && !leg.local };
+}
+async function findPath() { // walking path from where you are to the next stop
+  const id = walk?.ids[walk.next]; if (busy || !id || !me || walk.demo) return; busy = true; lastTry = Date.now(); offSince = 0; const a = me, b = by[id].at; let ok = false;
+  try {
+    const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a[1].toFixed(6)},${a[0].toFixed(6)};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`, { signal: AbortSignal.timeout?.(7000) });
+    const j = await r.json(), way = j.routes[0]; if (walk && walk.ids[walk.next] === id) { setLeg(id, way.geometry.coordinates.map(c => [c[1], c[0]]), way.legs[0].steps); ok = true; }
+  } catch {}
+  busy = false; if (!walk || walk.demo || !me) return;
+  if (!ok && walk.ids[walk.next] === id && leg) setLeg(id, overStreets(me, b), [], true); // no signal: use the streets saved in the app
+  steer();
+}
+function steer(accuracy = 15) {
+  if (!walk) return; const id = walk.ids[walk.next]; if (!id) { trail.clearLayers(); leg = null; return; }
+  const key = walk.ids.slice(walk.next).join(); if (key !== restKey) { restKey = key; const r = walk.ids.slice(walk.next), g = []; r.slice(1).forEach((b, i) => g.push(...path(r[i], b))); rest.setLatLngs(g); }
+  if (!trail.hasLayer(rest)) [rest, casing, bold].forEach(l => l.addTo(trail));
+  if (!me) { casing.setLatLngs([]); bold.setLatLngs([]); return; }
+  if (!leg || leg.id !== id) { leg = null; setLeg(id, walk.demo && walk.next ? path(walk.ids[walk.next - 1], id) : overStreets(me, by[id].at), [], true); if (!walk.demo) findPath(); }
+  let p = onLine(me, leg.geo, leg.i); if (p.d > 30) p = onLine(me, leg.geo); leg.i = p.i;
+  const ahead = [p.at, ...leg.geo.slice(p.i + 1)], shown = p.d < 60 ? [me, ...ahead] : ahead; leg.left = lengthAlong(ahead) + Math.min(p.d, 60);
+  casing.setLatLngs(shown); bold.setLatLngs(shown); headText();
+  if (walk.demo) return; const now = Date.now(), wide = Math.max(30, Math.min(accuracy * 1.3, 55));
+  if (p.d > wide) { offSince ||= now; if (now - offSince > 3500 && now - lastTry > 8000) { const w = walk; findPath().then(() => walk === w && betterOrder()); } } else { offSince = 0; if (leg.local && now - lastTry > 20000) findPath(); }
+}
+function headText() {
+  const t = $('#turn'), l = $('#left'); if (!t || !l) return; const p = by[walk.ids[walk.next]], before = $('#head').offsetHeight; let a = 'Finding you…', b = '';
+  if (me && metres(me, p.at) < 35) { a = 'You are here'; b = walk.demo ? '' : 'Mark it as visited to move on, or skip it.'; }
+  else if (me && leg) {
+    const done = leg.all - leg.left, n = leg.turns.find(x => x.along > done + 6); b = `${km(leg.left)} to go, ${pace(leg.left)} min`;
+    if (n) { const d = n.along - done; a = d < 15 ? n.text + ' now' : `${n.text} in ${km(d)}`; if (n.name) b = `Onto ${n.name}. ${b}`; } else a = leg.turns.length ? 'Straight on to the stop' : 'Follow the blue line';
+    if (leg.again && Date.now() - leg.born < 4000) b = 'New path found. ' + b;
+  }
+  if (t.textContent !== a) t.textContent = a; if (l.textContent !== b) l.textContent = b; if ($('#head').offsetHeight !== before) measure();
+}
+let newOrder = null;
+function betterOrder() { // after a detour another stop may be closer: offer it, never change it alone
+  const r = walk.ids.slice(walk.next).filter(i => !isSeen(i)); if (r.length < 2 || !me || $('#here [data-mark],#here [data-gift]') && !$('#here').hidden) return;
+  const now = dist('me', r[0]) + lengthOf(r), best = shortest(['me', ...r], 'me', false), k = best.order.join(); if (best.order[1] === r[0] || now - best.total < 100 || k === askedOrder) return;
+  askedOrder = k; newOrder = best.order.slice(1); clearTimeout(hush); const h = $('#here'); h.hidden = false;
+  h.innerHTML = `<h3>A shorter order from here</h3><p>Go to ${by[newOrder[0]].name} next and save about ${km(now - best.total)}.</p><div class="row"><button data-order="1" style="flex:1">Change order</button><button data-no="1" style="flex:1">Keep mine</button></div>`;
+}
+function takeOrder() { if (!walk || !newOrder) return; const r = newOrder.filter(i => !isSeen(i)), done = walk.ids.filter(i => !r.includes(i)); walk.ids = [...done, ...r]; walk.next = done.length; guideIds = walk.ids; leg = null; newOrder = null; draw(false); }
+async function wake() { try { lock = await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && walk && !walk.demo) wake(); });
+function stopGuide() { guideIds = null; leg = null; restKey = ''; askedOrder = ''; newOrder = null; free = false; wantTurn = false; trail.clearLayers(); setTurn(false); lock?.release?.().catch(() => {}); lock = null; }
+
+/* ---------- which way you face, and a map that turns with you ---------- */
+let heading = null, angle = 0, turning = false, wantTurn = false, compassAt = 0, listening = false; const box = $('#map');
+async function compass() { // iPhone asks once, and only after a tap
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission && await DeviceOrientationEvent.requestPermission() !== 'granted') return false; } catch { return false; }
+  if (!listening) { listening = true; const on = e => { const h = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null); if (h != null && !isNaN(h)) { compassAt = Date.now(); face(h, .35); } }; addEventListener('deviceorientation', on); addEventListener('deviceorientationabsolute', on); }
+  return true;
+}
+function face(h, ease = 1) { const d = ((h - angle) % 360 + 540) % 360 - 180; if (heading != null && Math.abs(d) < 1.5) return; angle += heading == null ? d : d * ease; heading = angle; paintTurn(); }
+const moved2 = (a, b) => (Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI + 360) % 360;
+function paintTurn() {
+  const r = turning && heading != null ? -angle : 0; box.style.transform = turning ? `rotate(${r}deg)` : ''; box.style.setProperty('--r', -r + 'deg');
+  const m = meMark?.getElement()?.firstChild; if (m && heading != null) { m.classList.add('aim'); m.style.transform = `rotate(${angle}deg)`; }
+}
+function setTurn(v) {
+  const was = turning; turning = !!(v && me); $('#north').setAttribute('aria-pressed', turning);
+  if (turning) { const W = $('#app').clientWidth, H = $('#app').clientHeight, cx = W / 2, cy = Math.max(200, (H - peek) * .66), r = Math.ceil(Math.hypot(cx, Math.max(cy, H - cy))) + 4; Object.assign(box.style, { inset: 'auto', left: cx - r + 'px', top: cy - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px' }); map.dragging.disable(); map.options.touchZoom = 'center'; }
+  else if (was) { for (const k of ['inset', 'left', 'top', 'width', 'height']) box.style[k] = ''; map.dragging.enable(); map.options.touchZoom = true; }
+  if (turning || was) { map.invalidateSize({ animate: false, pan: false }); paintTurn(); if (me && !free) centre(); }
+}
+function centre(z = map.getZoom()) { // keep you in the middle of the part of the map you can see
+  if (turning) return map.setView(me, z, { animate: false }); const y = 70 + (box.clientHeight - 70 - (at === 'low' ? peek : box.clientHeight * .5)) / 2;
+  map.setView(map.unproject(map.project(me, z).add([0, box.clientHeight / 2 - y]), z), z, { animate: false });
+}
+{ // dragging the map lets you look around: the arrow button brings you back
+  const touches = new Map(); box.addEventListener('pointerdown', e => touches.set(e.pointerId, [e.clientX, e.clientY]));
+  box.addEventListener('pointermove', e => { const s = touches.get(e.pointerId); if (!s || touches.size > 1 || Math.hypot(e.clientX - s[0], e.clientY - s[1]) < 14 || free) return; if (walk || turning) { free = true; setTurn(false); } });
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => touches.delete(e.pointerId));
+}
+$('#north').onclick = async () => { if (turning) return setTurn(false); free = false; await compass(); if (me) setTurn(true); else { wantTurn = true; locate(true); } };
+
 /* ---------- walking, real or demo ---------- */
 function begin(demo) {
   const ids = tour.order.filter((x, i) => x !== 'me' && !isSeen(x) && tour.order.indexOf(x) === i);
   if (!ids.length) return say('Every stop is visited', 'Clear them at the bottom of the list to walk it again.');
-  open = null; walk = { demo, ids, next: 0, asked: [] }; move('low');
+  open = null; free = false; walk = { demo, ids, next: 0, asked: [] }; guideIds = ids; move('low');
   if (demo) { const from = by[ids[0]].at; walk.track = [from]; ids.slice(1).forEach((b, i) => walk.track.push(...path(ids[i], b))); walk.i = 0; walk.hold = 0; place(from); map.setView(from, 17.5); walk.timer = setInterval(step, 50); }
-  else locate(true);
-  render();
+  else { wake(); compass().then(ok => { if (ok && walk) me ? setTurn(true) : wantTurn = true; }); locate(true); }
+  draw(false);
 }
 function step() {
   if (walk.hold > 0) { walk.hold--; return; }
-  let go = 2.2, T = walk.track;
+  let go = 2.2, T = walk.track; const was = me;
   while (go > 0 && walk.i < T.length - 1) { const d = metres(me, T[walk.i + 1]); if (d <= go) { me = T[++walk.i]; go -= d; } else { const f = go / d, b = T[walk.i + 1]; me = [me[0] + (b[0] - me[0]) * f, me[1] + (b[1] - me[1]) * f]; go = 0; } }
-  place(me, true); progress(walk.i >= T.length - 1);
+  if (metres(was, me) > .5) face(moved2(was, me), .15); place(me, true); progress(walk.i >= T.length - 1);
 }
 function progress(end) {
   if (!walk) return; const id = walk.ids[walk.next], p = by[id]; if (!p) return finish();
@@ -543,41 +639,42 @@ function progress(end) {
   if (!walk.demo) { // being near a place never marks it: it only asks
     const close = walk.ids.find(i => !isSeen(i) && !walk.asked.includes(i) && metres(me, by[i].at) < 35);
     if (close && ($('#here').hidden || !$('#here [data-mark]'))) { walk.asked.push(close); ask(by[close]); }
-    const el = $('#left'); if (el) el.textContent = leftText(p); return;
+    const q = $('#here [data-mark]'); if (q && !$('#here').hidden && by[q.dataset.mark] && metres(me, by[q.dataset.mark].at) > 70) $('#here').hidden = true;
+    steer(end); return;
   }
   if (d < 24 || end) {
     say(p.name, p.look || 'You are here.'); walk.next++; walk.hold = 70; if (walk.next >= walk.ids.length) { render(); if (walk.demo) { clearInterval(walk.timer); } return; } render();
-  } else { const el = $('#left'); if (el) el.textContent = leftText(p); }
+  } else steer();
 }
-const leftText = p => me ? metres(me, p.at) < 35 ? 'You are here' : `${km(metres(me, p.at) * 1.2)} to go, ${pace(metres(me, p.at) * 1.2)} min` : 'Finding you…';
 function walking() {
   const p = by[walk.ids[walk.next]];
-  $('#head').innerHTML = p ? `<p>${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}</p><h1>${p.name}</h1><p id="left">${leftText(p)}</p><div class="row">${walk.demo ? '' : markButton(p.id)}<button class="alt" id="next">Skip for now</button><button class="alt" id="stop">Stop</button></div>`
+  $('#head').innerHTML = p ? `<p>${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}: <b>${p.name}</b></p><h1 id="turn"></h1><p id="left"></p><div class="row">${walk.demo ? '' : markButton(p.id)}<button class="alt" id="next">Skip for now</button><button class="alt" id="stop">Stop</button></div>`
     : `<h1>Walk finished</h1><p>${walk.demo ? 'That was the demo. Nothing was marked as visited.' : `${walk.ids.filter(isSeen).length} of ${walk.ids.length} stops visited.`}</p><div class="row"><button class="go" id="stop">Back to the list</button></div>`;
-  $('#body').innerHTML = p ? `<div id="one">${about(p)}</div>` : '';
+  $('#body').innerHTML = p ? `<div id="one">${about(p)}</div>` : ''; headText(); steer();
 }
 map.on('moveend', () => $('#app').scrollTop = 0);
-function finish() { if (walk?.timer) clearInterval(walk.timer); if (walk?.demo && meMark) { meMark.remove(); meMark = null; me = null; } walk = null; $('#here').hidden = true; draw(); }
+function finish() { if (walk?.timer) clearInterval(walk.timer); if (walk?.demo && meMark) { meMark.remove(); meMark = null; me = null; } walk = null; stopGuide(); $('#here').hidden = true; draw(); }
 function ask(p) { clearTimeout(hush); const h = $('#here'); h.innerHTML = `<h3>${p.name}</h3><p>${p.look || 'You are here.'}</p><div class="row"><button data-mark="${p.id}" style="flex:1">Mark as visited</button><button data-no="1" style="flex:1">Just passing</button></div>`; h.hidden = false; }
 function mark(id) {
   S.seen = isSeen(id) ? S.seen.filter(x => x !== id) : [...S.seen, id]; save(); put('seen/' + id, isSeen(id) || null); note({ k: 'seen', i: id, n: by[id].name, d: isSeen(id) ? 1 : 0 });
   if (walk) { while (walk.next < walk.ids.length && isSeen(walk.ids[walk.next])) walk.next++; const w = walk; walk = null; const keep = tour; draw(false); walk = w; tour = keep; render(); } else draw(false);
 }
-$('#here').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#here').hidden = true; if (b.dataset.mark) mark(b.dataset.mark); if (b.dataset.gift) accept(); });
+$('#here').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#here').hidden = true; if (b.dataset.mark) mark(b.dataset.mark); if (b.dataset.gift) accept(); if (b.dataset.order) takeOrder(); });
 let hush; function say(title, text) { clearTimeout(hush); const h = $('#here'); h.innerHTML = `<h3>${title}</h3><p>${text}</p>`; h.hidden = false; hush = setTimeout(() => h.hidden = true, 6000); }
 
 function locate(follow) {
   let first = true, lost = false;
-  if (watch !== null) { if (me) map.setView(me, Math.max(17, map.getZoom())); return; }
+  if (watch !== null) { free = false; if (me) { centre(Math.max(17, map.getZoom())); if (wantTurn) { wantTurn = false; setTurn(true); } } return; }
   // a lost signal is normal between tall walls: keep the walk going and wait. Only a refused permission stops it.
-  const no = why => { if (why !== 1) { if (!me && !lost) { lost = true; say('Looking for GPS', 'Step into the open for a moment. The walk carries on by itself.'); } return; } if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; if (S.start[S.day] === 'me') S.start[S.day] = 'best'; if (walk && !walk.demo) { walk = null; draw(false); } else render();
+  const no = why => { if (why !== 1) { if (!me && !lost) { lost = true; say('Looking for GPS', 'Step into the open for a moment. The walk carries on by itself.'); } return; } if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; if (S.start[S.day] === 'me') S.start[S.day] = 'best'; if (walk && !walk.demo) { walk = null; stopGuide(); draw(false); } else render();
     say('Location is switched off here', 'It works on the GitHub version once you allow location. The Claude preview cannot use GPS, so try the demo walk there.'); };
   if (!navigator.geolocation) return no(1);
   watch = navigator.geolocation.watchPosition(g => {
     const here = [g.coords.latitude, g.coords.longitude], inside = map.options.maxBounds.contains ? map.options.maxBounds.contains(here) : L.latLngBounds(map.options.maxBounds).contains(here);
-    if (!inside) { if (first) { first = false; say('You are not in Córdoba yet', 'Your position will appear once you reach the old town.'); if (walk) { walk = null; draw(false); } } return; }
-    place(here, walk || follow && first); if (first) { map.setView(here, 17.5); first = false; if (S.start[S.day] === 'me') draw(false); else render(); }
-    if (walk) progress();
+    if (!inside) { if (first) { first = false; say('You are not in Córdoba yet', 'Your position will appear once you reach the old town.'); if (walk) { walk = null; stopGuide(); draw(false); } } return; }
+    if (Date.now() - compassAt > 3000 && g.coords.speed > .7 && g.coords.heading >= 0) face(g.coords.heading, .6);
+    place(here, walk || turning); if (first) { centre(17.5); first = false; if (wantTurn) { wantTurn = false; setTurn(true); } if (S.start[S.day] === 'me') draw(false); else render(); }
+    if (walk) progress(g.coords.accuracy);
   }, e => no(e.code), { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
   render();
 }
@@ -600,7 +697,7 @@ sheet.addEventListener('click', e => {
   else if (b.id === 'nopick') { picking = null; render(); move('mid'); }
   else if (b.id === 'more') { view = 'places'; $('#body').scrollTop = 0; draw(false); move('mid'); }
   else if (b.id === 'walk') begin(false); else if (b.id === 'demo') begin(true); else if (b.id === 'stop') finish();
-  else if (b.id === 'next') { walk.next++; if (walk.demo) { const p = by[walk.ids[walk.next]]; if (p) { let j = walk.i; while (j < walk.track.length - 1 && metres(walk.track[j], p.at) > 24) j++; walk.i = Math.max(walk.i, j - 3); place(walk.track[walk.i], true); } else clearInterval(walk.timer); } walk.hold = 0; render(); }
+  else if (b.id === 'next') { do walk.next++; while (isSeen(walk.ids[walk.next])); $('#here').hidden = true; if (walk.demo) { const p = by[walk.ids[walk.next]]; if (p) { let j = walk.i; while (j < walk.track.length - 1 && metres(walk.track[j], p.at) > 24) j++; walk.i = Math.max(walk.i, j - 3); place(walk.track[walk.i], true); } else clearInterval(walk.timer); } walk.hold = 0; render(); }
   else if (b.id === 'back') { open = null; draw(false); move('mid'); }
   else if (b.id === 'reset') { S.seen.forEach(i => { put('seen/' + i, null); note({ k: 'seen', i, n: by[i]?.name, d: 0 }); }); S.seen = []; save(); draw(false); }
 });
@@ -615,7 +712,7 @@ $('#body').addEventListener('change', e => {
 });
 const incoming = () => { const m = location.hash.match(/^#join-([\w-]+)$/); if (m) { offer(m[1]); history.replaceState(null, '', location.pathname); } };
 addEventListener('hashchange', incoming);
-addEventListener('resize', () => { map.invalidateSize(); measure(); });
+addEventListener('resize', () => { if (turning) setTurn(true); map.invalidateSize(); measure(); });
 draw(); incoming(); if (S.trip) connect(); else begin0(); document.fonts?.ready.then(() => { measure(); whole(); });
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

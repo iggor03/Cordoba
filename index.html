@@ -16,7 +16,7 @@
 :root[data-look=light]{color-scheme:light;--bg:#fbf1de;--ink:#3b1710;--dim:#74503f;--line:#e3caa0;--soft:#f3e2c2;--blue:#8e2f1e;--red:#b13d24;--fill:#a83a25;--seen:#96600a;--on:#fff7e8;--onseen:#fff7e8;--bar:#8e2f1e;--panel:#8e2f1e;--onpanel:#fff7e8}
 :root[data-look=dark]{color-scheme:dark;--bg:#1f1727;--ink:#f6eadb;--dim:#bfaec2;--line:#3b2d47;--soft:#32263d;--blue:#ffcf87;--red:#ff9d7a;--fill:#ffcf87;--seen:#7d6884;--on:#33210a;--onseen:#fff;--star:#ff8f70;--bar:#2c2136;--panel:#3b2d47;--onpanel:#f6eadb}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{background:var(--bg)}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;background:var(--soft);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:"Reem Kufi",Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
@@ -263,20 +263,27 @@ wear();
 /* ---------- map ---------- */
 const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 14.5, maxZoom: 19, maxBounds: [[37.852, -4.803], [37.902, -4.756]], maxBoundsViscosity: 1, bounceAtZoomLimits: false });
 map.setView([37.8795, -4.7805], 16);
-map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 202;
+map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 202; map.createPane('live').style.zIndex = 203;
 const sets = {}, layersOf = k => { // the saved map in the colours of a look
   if (!sets[k]) { sets[k] = { far: L.layerGroup(), near: L.layerGroup() }; (k === 'original' ? SAVED_MAP : THEME_MAP[k]).forEach(([l, f, b]) => L.imageOverlay(f, b, { pane: l }).addTo(sets[k][l])); } return sets[k];
 };
-let live = false, streets = null;
-const levels = () => {
-  const k = look === 'original' || typeof THEME_MAP === 'undefined' ? 'original' : look, online = live && k === 'original', now = online ? null : layersOf(k);
-  if (streets) online ? streets.addTo(map) : streets.remove();
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+// the live street map, painted in the colours of the light or dark look on this phone
+const Painted = L.GridLayer.extend({ createTile(c, done) {
+  const t = document.createElement('canvas'), i = new Image(), k = this.options.look; t.width = t.height = 256; i.crossOrigin = 'anonymous';
+  i.onload = () => { try { const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 256, 256); MAP_PAINT.run(k, d.data); x.putImageData(d, 0, 0); done(null, t); } catch (e) { t.width = 0; done(e, t); } };
+  i.onerror = () => done(new Error('no tile'), t); i.src = L.Util.template(TILES, { z: c.z, x: c.x, y: c.y }); return t;
+} });
+let live = false; const streets = {}, streetsOf = k => streets[k] || (streets[k] = k === 'original' ? L.tileLayer(TILES, { maxZoom: 19, pane: 'live' }) : new Painted({ look: k, maxZoom: 19, pane: 'live' }));
+const levels = () => { // the saved map lies under the live one, so there is always something to see without signal
+  const k = look === 'original' || typeof THEME_MAP === 'undefined' ? 'original' : look, now = live && k === 'original' ? null : layersOf(k), top = live && (k === 'original' || typeof MAP_PAINT !== 'undefined') ? streetsOf(k) : null;
+  for (const x in streets) if (streets[x] !== top) streets[x].remove(); if (top) top.addTo(map);
   if (now) { now.far.addTo(map); map.getZoom() >= 16.4 ? now.near.addTo(map) : now.near.remove(); }
   for (const x in sets) if (sets[x] !== now) { sets[x].far.remove(); sets[x].near.remove(); }
 };
 map.on('zoomend', levels); levels();
-// On GitHub the original look uses the live map. In the Claude preview, or with no signal, the saved map stays. The light and dark looks always use their own saved map.
-const probe = new Image(); probe.onload = () => { live = true; streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, pane: 'far' }); levels(); draw(false); };
+// With signal the live map loads. In the Claude preview, or without signal, the saved map stays.
+const probe = new Image(); probe.crossOrigin = 'anonymous'; probe.onload = () => { live = true; levels(); draw(false); };
 probe.src = 'https://tile.openstreetmap.org/16/31897/25306.png';
 
 const over = L.layerGroup().addTo(map); let me = null, meMark = null, tour = { order: [], total: 0 }, line = [], open = null, walk = null, watch = null;
@@ -804,8 +811,8 @@ const picture = k => { const one = (k, x) => { const [ground, road, bar, route, 
 function settings() {
   const now = LOOKS[S.look] || S.look === 'auto' ? S.look : 'original', box = $('#settings');
   box.innerHTML = `<header><h1 id="sett">Settings</h1><button class="alt" id="shut">Close</button></header><p class="note" style="margin-top:0">Only for this phone. Nobody else sees these changes.</p>
-    <h2>Theme</h2><div class="pickone" role="group" aria-label="Theme">${[['light', 'Light', 'Mezquita arches'], ['dark', 'Dark', 'Lantern night'], ['auto', 'Automatic', 'Follows the light or dark mode of your phone'], ['original', 'Original', 'The first look, with the live map']].map(([k, a, b]) => `<button data-look="${k}" aria-pressed="${now === k}">${picture(k)}<b>${a}</b><small>${b}</small></button>`).join('')}</div>
-    <p class="note">The light and dark themes use the saved map of Córdoba, so they also work without signal.</p>
+    <h2>Theme</h2><div class="pickone" role="group" aria-label="Theme">${[['light', 'Light', 'Mezquita arches'], ['dark', 'Dark', 'Lantern night'], ['auto', 'Automatic', 'Follows the light or dark mode of your phone'], ['original', 'Original', 'The first look, blue and white']].map(([k, a, b]) => `<button data-look="${k}" aria-pressed="${now === k}">${picture(k)}<b>${a}</b><small>${b}</small></button>`).join('')}</div>
+    <p class="note">Every theme uses the live map, and the saved map of Córdoba when there is no signal.</p>
     <h2>Language</h2><div class="pickone" role="group" aria-label="Language">${[['en', 'English'], ['es', 'Español']].map(([k, a]) => `<button class="word" data-lang="${k}" lang="${k}" aria-pressed="${(S.lang === 'es') === (k === 'es')}" ${walk ? 'disabled' : ''}><b>${a}</b></button>`).join('')}</div>${walk ? '<p class="note">Tap Stop first, then change the language.</p>' : ''}`;
   translate(box);
 }

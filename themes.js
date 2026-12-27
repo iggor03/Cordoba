@@ -1,2 +1,18 @@
 // Saved maps in the colours of the light and dark theme: [layer, file, [[south, west], [north, east]]]. (c) OpenStreetMap contributors
 const THEME_MAP = {"light": [["far", "light-far1.webp", [[37.8725329, -4.7939229], [37.8936349, -4.7633672]]], ["near", "light-near1.webp", [[37.8864844, -4.7868794], [37.8904429, -4.7715801]]], ["near", "light-near2.webp", [[37.8825215, -4.7868794], [37.8864844, -4.7715801]]], ["near", "light-near3.webp", [[37.8785627, -4.7868794], [37.8825215, -4.7715801]]], ["near", "light-near4.webp", [[37.8745993, -4.7868794], [37.8785627, -4.7715801]]]], "dark": [["far", "dark-far1.webp", [[37.8725329, -4.7939229], [37.8936349, -4.7633672]]], ["near", "dark-near1.webp", [[37.8864844, -4.7868794], [37.8904429, -4.7715801]]], ["near", "dark-near2.webp", [[37.8825215, -4.7868794], [37.8864844, -4.7715801]]], ["near", "dark-near3.webp", [[37.8785627, -4.7868794], [37.8825215, -4.7715801]]], ["near", "dark-near4.webp", [[37.8745993, -4.7868794], [37.8785627, -4.7715801]]]]};
+// Turns the colours of the street map into the colours of the light or dark theme, dot by dot, so names and edges stay sharp.
+const MAP_PAINT = (() => {
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, t) => { a = hex(a); b = hex(b); return a.map((v, i) => v + (b[i] - v) * t); };
+  const make = { // street map colour -> theme colour
+    light: () => { const g = '#f8eed9', b = '#ead6b4', ink = '#4f1f14'; return { '#f2efe9': g, '#d9d0c9': b, '#c4b6ab': '#cbab80', '#b5a595': '#b8946a', '#e0dfdf': '#f3e6cb', '#d0d0d0': '#e6d0ab', '#ffffff': '#fffdf7', '#ededed': '#fffaf0', '#dddde8': '#fdf3df', '#c9c9d4': '#dfcba8', '#f7fabf': '#ffeebb', '#fcd6a4': '#ffd9a0', '#aad3df': '#a9cbc9', '#c8facc': '#d3dba4', '#cdebb0': '#d3dba4', '#add19e': '#b3c386', '#fa8072': '#d9785a', '#000000': ink, '#444444': mix(ink, g, .14), '#777777': mix(ink, g, .36), '#999999': mix(ink, g, .5), '#ac39ac': '#a3305f', '#c77400': '#a85610', '#0092da': '#2c7186', '#4d80b3': '#3a7488', '#4a52d0': '#2f6d8c', '#734a08': '#6b3a10', '#ffb0b0': '#efb296' }; },
+    dark: () => { const g = '#261d2e', b = '#33273d', ink = '#fbe9d2'; return { '#f2efe9': g, '#d9d0c9': b, '#c4b6ab': '#4a3a56', '#b5a595': '#574563', '#e0dfdf': '#2a2032', '#d0d0d0': '#382b43', '#ffffff': '#705a6c', '#ededed': '#6b5668', '#dddde8': '#675268', '#c9c9d4': '#554460', '#f7fabf': '#6b5650', '#fcd6a4': '#7a5c4a', '#aad3df': '#17344a', '#c8facc': '#263a30', '#cdebb0': '#263a30', '#add19e': '#2f4a39', '#fa8072': '#b0705f', '#000000': ink, '#444444': mix(ink, g, .1), '#777777': mix(ink, g, .32), '#999999': mix(ink, g, .48), '#ac39ac': '#f0a3d6', '#c77400': '#ffb867', '#0092da': '#8fcdf2', '#4d80b3': '#8fc0e6', '#4a52d0': '#a3b4ff', '#734a08': '#e0b07a', '#ffb0b0': '#8a5a5c' }; } };
+  const done = {};
+  const table = k => done[k] || (done[k] = (() => {
+    const e = Object.entries(make[k]()).map(([f, t]) => [hex(f), typeof t === 'string' ? hex(t) : t]), T = new Uint8Array(64 * 64 * 64 * 3); let o = 0;
+    for (let r = 0; r < 64; r++) for (let g = 0; g < 64; g++) for (let b = 0; b < 64; b++) {
+      const R = r * 255 / 63, G = g * 255 / 63, B = b * 255 / 63; let w = 0, x = 0, y = 0, z = 0;
+      for (const [f, t] of e) { const d = (R - f[0]) ** 2 + (G - f[1]) ** 2 + (B - f[2]) ** 2 + 6, q = 1 / (d * d); w += q; x += q * t[0]; y += q * t[1]; z += q * t[2]; }
+      T[o++] = x / w; T[o++] = y / w; T[o++] = z / w;
+    } return T; })());
+  return { table, run(k, d) { const T = table(k); for (let i = 0; i < d.length; i += 4) { const j = ((d[i] * 63 / 255 + .5 | 0) << 12 | (d[i + 1] * 63 / 255 + .5 | 0) << 6 | (d[i + 2] * 63 / 255 + .5 | 0)) * 3; d[i] = T[j]; d[i + 1] = T[j + 1]; d[i + 2] = T[j + 2]; } } };
+})();

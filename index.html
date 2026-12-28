@@ -287,27 +287,36 @@ const AREA = [[37.834, -4.820], [37.920, -4.739]]; // how far the map goes: abou
 const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 13.5, maxZoom: 19, maxBounds: AREA, maxBoundsViscosity: 1, bounceAtZoomLimits: false });
 map.setView([37.8795, -4.7805], 16);
 map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 202; map.createPane('live').style.zIndex = 203;
+// weak signal: a picture that fails is hidden and asked for again, a little later each time
+const again = (alive, go, n = 0) => setTimeout(() => { if (alive()) navigator.onLine === false ? again(alive, go, n) : go(n + 1); }, Math.min(30, 2 * 2 ** n) * 1000);
+let gotMap = false, told = false;
+const saved = (f, b, l) => { const o = L.imageOverlay(f, b, { pane: l }); let n = 0;
+  o.on('load', () => { gotMap = true; o.setOpacity(1); });
+  o.on('error', () => { o.setOpacity(0); if (!gotMap && !told && n > 0) { told = true; say('Weak signal', 'The map appears by itself as soon as it can load.'); } again(() => true, k => { n = k; o.setUrl(f + '?again=' + k); }, n); }); return o; };
 const sets = {}, layersOf = k => { // the saved map in the colours of a look
-  if (!sets[k]) { sets[k] = { far: L.layerGroup(), near: L.layerGroup() }; (k === 'original' ? SAVED_MAP : THEME_MAP[k]).forEach(([l, f, b]) => L.imageOverlay(f, b, { pane: l }).addTo(sets[k][l])); } return sets[k];
+  if (!sets[k]) { sets[k] = { far: L.layerGroup(), near: L.layerGroup() }; (k === 'original' ? SAVED_MAP : THEME_MAP[k]).forEach(([l, f, b]) => saved(f, b, l).addTo(sets[k][l])); } return sets[k];
 };
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 // the live street map, painted in the colours of the light or dark look on this phone
 const Painted = L.GridLayer.extend({ createTile(c, done) {
   const t = document.createElement('canvas'), i = new Image(), k = this.options.look; t.width = t.height = 256; i.crossOrigin = 'anonymous';
   i.onload = () => { try { const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 256, 256); MAP_PAINT.run(k, d.data); x.putImageData(d, 0, 0); done(null, t); } catch (e) { t.width = 0; done(e, t); } };
-  i.onerror = () => done(new Error('no tile'), t); i.src = L.Util.template(TILES, { z: c.z, x: c.x, y: c.y }); return t;
+  const url = L.Util.template(TILES, { z: c.z, x: c.x, y: c.y }); let n = 0; i.onerror = () => { if (!n) done(new Error('no tile'), t); again(() => t.parentNode, k => { n = k; i.src = url + '?again=' + k; }, n); }; i.src = url; return t;
 } });
-let live = false; const streets = {}, streetsOf = k => streets[k] || (streets[k] = k === 'original' ? L.tileLayer(TILES, { maxZoom: 19, pane: 'live' }) : new Painted({ look: k, maxZoom: 19, pane: 'live' }));
+let live = false;
+const plainTiles = () => L.tileLayer(TILES, { maxZoom: 19, pane: 'live' }).on('tileerror', ({ tile: t }) => { t.style.visibility = 'hidden'; const url = t.src.split('?')[0], n = t.tries || 0; again(() => t.parentNode, k => { t.tries = k; t.src = url + '?again=' + k; }, n); }).on('tileload', ({ tile: t }) => t.style.visibility = '');
+const streets = {}, streetsOf = k => streets[k] || (streets[k] = k === 'original' ? plainTiles() : new Painted({ look: k, maxZoom: 19, pane: 'live' }));
 const levels = () => { // the saved map lies under the live one, so there is always something to see without signal
-  const k = look === 'original' || typeof THEME_MAP === 'undefined' ? 'original' : look, now = live && k === 'original' ? null : layersOf(k), top = live && (k === 'original' || typeof MAP_PAINT !== 'undefined') ? streetsOf(k) : null;
+  const k = look === 'original' || typeof THEME_MAP === 'undefined' ? 'original' : look, now = layersOf(k), top = live && (k === 'original' || typeof MAP_PAINT !== 'undefined') ? streetsOf(k) : null;
   for (const x in streets) if (streets[x] !== top) streets[x].remove(); if (top) top.addTo(map);
   if (now) { now.far.addTo(map); map.getZoom() >= 16.4 ? now.near.addTo(map) : now.near.remove(); }
   for (const x in sets) if (sets[x] !== now) { sets[x].far.remove(); sets[x].near.remove(); }
 };
 map.on('zoomend', levels); levels();
 // With signal the live map loads. In the Claude preview, or without signal, the saved map stays.
-const probe = new Image(); probe.crossOrigin = 'anonymous'; probe.onload = () => { live = true; levels(); draw(false); };
-probe.src = 'https://tile.openstreetmap.org/16/31897/25306.png';
+const probe = new Image(); let asks = 0; probe.crossOrigin = 'anonymous'; probe.onload = () => { if (live) return; live = true; levels(); draw(false); };
+const askLive = () => { if (!live) probe.src = 'https://tile.openstreetmap.org/16/31897/25306.png' + (asks++ ? '?again=' + asks : ''); };
+probe.onerror = () => again(() => !live, askLive, Math.min(asks, 4)); addEventListener('online', askLive); document.addEventListener('visibilitychange', () => document.hidden || askLive()); askLive();
 
 const over = L.layerGroup().addTo(map); let me = null, meMark = null, tour = { order: [], total: 0 }, line = [], open = null, walk = null, watch = null;
 const ARCH = c => `<svg viewBox="0 0 36 46"><path d="M18 46 11 35H7V25C2.5 21 1 17 2 12 4 4 11 1 18 1s14 3 16 11c1 5-.5 9-5 13v10h-4Z" fill="${c}" stroke="${C.edge}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
@@ -983,7 +992,7 @@ const incoming = () => { const m = location.hash.match(/^#join-([\w-]+)$/); if (
 addEventListener('hashchange', incoming);
 addEventListener('resize', () => { if (turning) setTurn(true); map.invalidateSize(); measure(); });
 draw(); incoming(); if (S.trip) connect(); else begin0(); document.fonts?.ready.then(() => { measure(); whole(); });
-if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active.postMessage('fill'), 4000)).catch(() => {});
 }
 </script>
 </body></html>

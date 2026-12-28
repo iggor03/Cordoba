@@ -9,7 +9,7 @@ The Córdoba app in this repository is the master copy. Last updated: 28 Decembe
 
 1. Open a new chat with Claude and paste this, with your own details:
 
-> Make a walking app for **[city]**, the same as my Córdoba one. Clone https://github.com/iggor03/Cordoba and read MANUAL.md completely before you start. Follow it step by step, keep all functions, and change only what belongs to the city. We are there for **[number]** days from **[date]**, **[number]** people, staying at **[area]**. We want to see: **[list, or Google Maps places]**. Languages: English, Spanish, German, Russian and Mandarin, plus **[local language]**. Look up all hours and prices fresh. Base the food price filter on typical prices in this city, in its own currency, never on the Córdoba ones. Finish with the checklist at the end of the manual.
+> Make a walking app for **[city]**, the same as my Córdoba one. Clone https://github.com/iggor03/Cordoba and read MANUAL.md and CODE.md completely before you start. Follow it step by step, keep all functions, and change only what belongs to the city. We are there for **[number]** days from **[date]**, **[number]** people, staying at **[area]**. We want to see: **[list, or Google Maps places]**. Languages: English, Spanish, German, Russian and Mandarin, plus **[local language]**. Look up all hours and prices fresh. Base the food price filter on typical prices in this city, in its own currency, never on the Córdoba ones. Finish with the checklist at the end of the manual.
 
 2. If Claude cannot open GitHub, download the repository (green Code button, Download ZIP) and attach that zip to the chat.
 3. Keep one copy of that zip somewhere else too, such as iCloud, in case the repository is ever deleted.
@@ -61,6 +61,7 @@ The Córdoba app in this repository is the master copy. Last updated: 28 Decembe
 | `themes.js` | Positions of the themed map pictures, and the recolouring code (`MAP_PAINT`) | New positions, same code |
 | `es.js`, `de.js`, `ru.js`, `zh.js` | One file per language. `places` is the city, the rest is the app. Made by `build.js` in the kit | New `places`, and the texts that name the city |
 | `tiles/`, `light-*.webp`, `dark-*.webp` | Saved map of the old town, in three colour sets | New |
+| `CODE.md` | How the code works, how to copy it, and the bugs already fixed | Same |
 | `MANUAL.md`, `city-kit.zip` | This manual and the scripts | Same, keep them in Córdoba only and link to them |
 | `manifest.json`, `icon.png`, `README.md` | Name and icon | New |
 

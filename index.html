@@ -24,7 +24,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><script>
 // colours and language of this phone, set before anything is drawn
-(() => { let s = {}; try { s = JSON.parse(localStorage.getItem('cordoba-walk')) || {}; } catch {} const l = s.look; document.documentElement.dataset.look = l === 'auto' ? matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' : l === 'light' || l === 'dark' ? l : 'original'; if (s.lang === 'es') document.documentElement.lang = 'es'; })();
+(() => { let s = {}; try { s = JSON.parse(localStorage.getItem('cordoba-walk')) || {}; } catch {} const l = s.look; document.documentElement.dataset.look = l === 'auto' ? matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' : l === 'light' || l === 'dark' ? l : 'original'; if (/^(es|de|ru|zh)$/.test(s.lang)) { document.documentElement.lang = s.lang === 'zh' ? 'zh-CN' : s.lang; document.write('<script src="' + s.lang + '.js"><\/script>'); } })();
 </script></head><body>
 <style>
 #app{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden;overflow:clip;background:var(--bg)}
@@ -130,6 +130,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   #gear{position:absolute;z-index:5;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 84px);width:48px;height:48px;border:0;border-radius:14px;background:var(--bg);box-shadow:0 2px 10px #0003;display:grid;place-items:center;color:var(--blue)}
   #settings{position:absolute;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
   #settings header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}#settings h1{font-size:28px}#settings header .alt{flex:none;padding:0 18px}#settings h2{font-size:20px;margin:26px 0 10px}
+  .typ{margin-top:14px}.typ summary{padding:10px 0;font-weight:600;color:var(--blue);cursor:pointer}.fare{margin:0!important;display:grid;grid-template-columns:1fr auto;gap:0}.fare dt,.fare dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}.fare dd{font-weight:600;text-align:right}
   .pickone{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .pickone button{display:grid;gap:2px;align-content:start;text-align:left;padding:8px 8px 12px;min-height:52px;border:2px solid var(--line);border-radius:16px;background:none;color:var(--ink)}.pickone button[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
   .pickone b{font-size:17px;padding:0 6px}.pickone small{font-size:14px;line-height:1.35;color:var(--dim);padding:0 6px}.pickone svg{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:6px}.pickone .word{padding:13px 8px;text-align:center}.pickone button:disabled{opacity:.55;cursor:default}
@@ -143,7 +144,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
     <div id="body"></div>
   </section>
 </div>
-<script src="leaflet.js"></script><script src="places.js"></script><script src="routes.js"></script><script src="food.js"></script><script src="themes.js"></script><script src="es.js"></script><script src="guide.js"></script>
+<script src="leaflet.js"></script><script src="places.js"></script><script src="routes.js"></script><script src="food.js"></script><script src="themes.js"></script><script src="guide.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), by = Object.fromEntries(PLACES.map(p => [p.id, p]));
@@ -155,30 +156,44 @@ const S = Object.assign({ day: 1, date: iso(tomorrow), time: '10:00', start: { 1
 const KIND = { restaurant: 'Restaurant', cafe: 'Café', bar: 'Bar', quick: 'Quick food', ice: 'Ice cream', bakery: 'Bakery', grocery: 'Groceries' }, FOODS = [], foodOf = {}, DISH = typeof DISHES === 'undefined' ? [] : DISHES;
 for (const [type, text] of Object.entries(typeof FOOD_RAW === 'undefined' ? {} : FOOD_RAW)) for (const e of text.split(';')) {
   const [name, cui, a, b] = e.split('|'), m = { restaurant: 'lunch dinner', quick: 'lunch dinner', bar: 'lunch dinner bar', cafe: 'breakfast snack', bakery: 'breakfast snack', ice: 'snack', grocery: 'grocery' }[type];
-  FOODS.push({ id: 'c9' + a + b, name, type, at: [+('37.' + a), -('4.' + b)], meals: cui === 'churros' ? m + ' breakfast snack' : m, coffee: 0, local: cui === 'local' || DISH.some(d => d[2].includes(name)), kind: cui === 'local' ? KIND[type] + ', local food' : cui && cui !== KIND[type].toLowerCase() ? (type === 'grocery' ? cui[0].toUpperCase() + cui.slice(1) : KIND[type] + ', ' + cui) : KIND[type] });
+  FOODS.push({ id: 'c9' + (a + b).replace(/\D/g, ''), name, type, at: [a, b].map((v, i) => +(v.includes('.') ? v : FOOD_BASE[i] + v)), meals: cui === 'churros' ? m + ' breakfast snack' : m, coffee: 0, local: cui === 'local' || DISH.some(d => d[2].includes(name)), kind: cui === 'local' ? KIND[type] + ', local food' : cui && cui !== KIND[type].toLowerCase() ? (type === 'grocery' ? cui[0].toUpperCase() + cui.slice(1) : KIND[type] + ', ' + cui) : KIND[type] });
 }
 if (FOODS.length) FOODS.push({ id: 'santos', name: 'Bar Santos', type: 'bar', at: by.santos.at, meals: 'lunch dinner bar snack', local: true, kind: 'Bar, potato omelette' }, { id: 'victoria', name: 'Mercado Victoria', type: 'restaurant', at: by.victoria.at, meals: 'lunch dinner', local: true, kind: 'Food market, many stalls' });
-const PRICED = {}; if (typeof FOOD_PRICE !== 'undefined') for (const [n, t] of Object.entries(FOOD_PRICE)) t.split(';').forEach(x => PRICED[x] = +n);
+// price level: what one person spends compared with the typical price in this city for the same kind of food (food.js)
+const TYPICAL = typeof FOOD_TYPICAL === 'undefined' ? {} : FOOD_TYPICAL, CASH = typeof MONEY === 'undefined' ? { code: 'EUR', sign: '€' } : MONEY;
+const PRICED = {}; if (typeof FOOD_PRICE !== 'undefined') for (const [k, t] of Object.entries(FOOD_PRICE)) for (const [n, v] of Object.entries(t)) PRICED[n] = [v, k];
+const money = v => new Intl.NumberFormat({ en: 'en-GB', es: 'es-ES', de: 'de-DE', ru: 'ru-RU', zh: 'zh-CN' }[S.lang || 'en'], { style: 'currency', currency: CASH.code, currencyDisplay: 'narrowSymbol', minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
 FOODS.forEach(f => {
-  foodOf[f.id] = f; if (f.name === 'Bar Santos') PRICED[f.name] = 1;
+  foodOf[f.id] = f; 
   if (f.type === 'cafe' && !/bubble|tea|juice|taberna|tapas|tetería|salón de té|zumer|churr/i.test(f.name + f.kind) || f.type !== 'cafe' && /caf[eé]|coffee|granier/i.test(f.name)) f.meals += ' coffee';
-  f.sure = !!PRICED[f.name]; f.price = f.type === 'grocery' ? 0 : PRICED[f.name] || (f.type === 'restaurant' && !/sandwich|burger|kebab/i.test(f.kind) || /gastro/i.test(f.name) ? 2 : 1);
+  const known = PRICED[f.name], quick = f.type === 'quick' || /sandwich|burger|kebab/i.test(f.kind); // not checked: the typical price of its kind
+  f.kindOf = known ? known[1] : { cafe: 'coffee', bakery: 'breakfast', ice: 'snack', bar: 'beer' }[f.type] || (quick ? 'quick' : 'dinner'); f.sure = !!known; f.each = known ? known[0] : TYPICAL[f.kindOf];
+  const part = f.each / TYPICAL[f.kindOf === 'quick' ? 'dinner' : f.kindOf]; f.price = f.type === 'grocery' || !f.each ? 0 : part <= .8 ? 1 : part >= 1.25 ? 3 : 2;
 });
-const EURO = ['', '€', '€€', '€€€'], PRICE = ['', 'Cheap', 'Medium', 'Expensive'], EACH = ['', 'under €15 each', 'about €15 to €30 each', '€30 or more each'];
+const EURO = [0, 1, 2, 3].map(n => CASH.sign.repeat(n)), PRICE = ['', 'Cheap', 'Medium', 'Expensive'], EACH = ['', 'below the typical price here', 'around the typical price here', 'above the typical price here'];
+const FARE = { coffee: 'Coffee with milk', breakfast: 'Coffee and toast', lunch: 'Set lunch', dinner: 'Restaurant dinner', beer: 'Small beer', snack: 'Ice cream or churros', quick: 'Burger or kebab meal' };
+const fare = ks => `<dl class="fare">${ks.filter(k => TYPICAL[k]).map(k => `<dt>${FARE[k]}</dt><dd>${money(TYPICAL[k])}</dd>`).join('')}</dl>`;
 const kindOf = i => foodOf[i]?.kind || 'Your place', stayOf = i => foodOf[i] ? { grocery: 15, ice: 10, bakery: 15, cafe: 30, quick: 30 }[foodOf[i].type] || 60 : 20;
 S.custom.forEach(p => { p.kind = kindOf(p.id); PLACES.push(p); by[p.id] = p; });
 // language and look belong to this phone only: they are saved here and never sent to the shared trip
-const spanish = S.lang === 'es' && typeof toSpanish === 'function', T = s => spanish ? toSpanish(s) : s;
-const inSpanish = k => k.split(', ').map((w, i) => { const t = ES_FOOD[w] || ES_FOOD[w.toLowerCase()] || w; return i ? t : t[0].toUpperCase() + t.slice(1); }).join(', ');
-if (spanish) { for (const [id, t] of Object.entries(PLACES_ES)) if (by[id]) Object.assign(by[id], t); FOODS.forEach(f => f.kind = inSpanish(f.kind)); PLACES.forEach(p => { if (foodOf[p.id] && p.custom) p.kind = foodOf[p.id].kind; }); }
+// every language file (es.js, de.js, ru.js, zh.js) has the same shape; only the chosen one is loaded, at the top of the page
+const LANG = { en: 'English', es: 'Español', de: 'Deutsch', ru: 'Русский', zh: '中文' }, TX = window.LANGS?.[S.lang];
+const T = s => {
+  if (!TX) return s; if (Object.hasOwn(TX.words, s)) return TX.words[s];
+  const far = v => /^[\d.,]+ k?m$/.test(v) ? v.replace(/k?m$/, u => TX.units[u === 'm' ? 0 : 1]) : v;
+  for (const [r, out] of TX.like) { const m = s.match(r); if (m) return out.replace(/\$([TDCMH]?)(\d)/g, (_, k, n) => { const v = m[n], d = TX.days[v] || v; return k === 'T' ? T(v) : k === 'H' ? TX.comma ? v.replace('.', ',') : v : k === 'D' ? d : k === 'C' ? d[0].toUpperCase() + d.slice(1) : k === 'M' ? TX.months[v] || v : far(v); }); }
+  return far(s);
+};
+const foodWord = k => k.split(', ').map((w, i) => { const t = TX.food[w] || TX.food[w.toLowerCase()] || w; return i ? t : t[0].toUpperCase() + t.slice(1); }).join(', ');
+if (TX) { for (const [id, t] of Object.entries(TX.places)) if (by[id]) Object.assign(by[id], t); FOODS.forEach(f => f.kind = foodWord(f.kind)); PLACES.forEach(p => { if (foodOf[p.id] && p.custom) p.kind = foodOf[p.id].kind; }); }
 function translate(root) {
-  if (!spanish || !root) return;
+  if (!TX || !root) return;
   const word = n => { const v = n.nodeValue, a = v.trim(); if (!a || !/[a-z]/i.test(a)) return; const b = T(a); if (b !== a) n.nodeValue = v.replace(a, () => b); };
   if (root.nodeType === 3) return root.parentElement?.closest('#tour') ? 0 : word(root); if (root.nodeType !== 1 || root.closest('style,script,#tour')) return;
   const w = document.createTreeWalker(root, 4); while (w.nextNode()) if (!/^(STYLE|SCRIPT)$/.test(w.currentNode.parentNode.nodeName)) word(w.currentNode);
   for (const e of [root, ...root.querySelectorAll('[aria-label],[placeholder],[title]')]) for (const k of ['aria-label', 'placeholder', 'title']) { const a = e.getAttribute(k); if (a && T(a) !== a) e.setAttribute(k, T(a)); }
 }
-if (spanish) { translate($('#app')); new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? translate(m.target) : m.addedNodes.forEach(n => n.isConnected && translate(n)))).observe($('#app'), { childList: true, subtree: true, characterData: true }); }
+if (TX) { translate($('#app')); new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? translate(m.target) : m.addedNodes.forEach(n => n.isConnected && translate(n)))).observe($('#app'), { childList: true, subtree: true, characterData: true }); }
 let view = 'route', picking = null;
 if (S.date < iso(new Date())) S.date = iso(tomorrow);
 const save = () => { try { localStorage.setItem('cordoba-walk', JSON.stringify(S)); } catch {} };
@@ -367,7 +382,7 @@ const up = () => { if (!drag) return; sheet.style.transition = ''; const y = ys(
 for (const el of [$('#grab'), $('#head')]) { el.addEventListener('pointerdown', down); el.addEventListener('pointermove', drags); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
 $('#grab').onclick = () => { if (!moved) move(at === 'low' ? 'mid' : 'low'); moved = false; };
 
-const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (spanish ? (m / 1000).toFixed(1).replace('.', ',') : (m / 1000).toFixed(1)) + ' km', pace = m => Math.max(1, Math.round(m / 75)); // 4.5 km/h
+const km = m => m < 950 ? Math.round(m / 10) * 10 + ' m' : (TX?.comma ? (m / 1000).toFixed(1).replace('.', ',') : (m / 1000).toFixed(1)) + ' km', pace = m => Math.max(1, Math.round(m / 75)); // 4.5 km/h
 const maps = p => `https://www.google.com/maps/dir/?api=1&destination=${p.at[0]},${p.at[1]}&travelmode=walking`;
 const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}`;
 
@@ -660,7 +675,8 @@ function foodPage() {
   $('#body').innerHTML = `${paused ? '<div class="row" style="margin-top:14px"><button class="go" id="goon">Back to my walk</button></div>' : ''}
     <label class="name" for="fq">Search by name or type, such as pizza<input id="fq" type="search" autocomplete="off" enterkeyhint="search"></label>
     ${HINT[meal] ? `<p class="note">${HINT[meal]}</p>` : ''}${dish ? `<p class="save" style="margin-top:14px">Showing places food guides name for <b>${dish}</b>. <button class="link" data-dish="" style="padding:0">Show all</button></p>` : ''}
-    <div id="flist"></div>${cost.size ? `<p class="note">Cheap is under €15 each, medium about €15 to €30, expensive €30 or more. Known places were checked in December 2026. The rest is our estimate from the type of place.</p>` : ''}
+    ${meal === 'grocery' ? '' : `<details class="typ" ${meal === 'all' && !cost.size ? '' : 'open'}><summary>Typical prices in Córdoba</summary>${fare({ breakfast: ['coffee', 'breakfast'], lunch: ['lunch', 'quick', 'beer'], dinner: ['dinner', 'quick', 'beer'], coffee: ['coffee', 'breakfast'], snack: ['snack', 'coffee'], bar: ['beer'] }[meal] || Object.keys(FARE))}${cost.size || meal === 'all' ? `<p class="note">The middle price for one person, December 2026.</p><p class="note">Cheap is at least 20% below the typical price for that kind of food, expensive at least 25% above. A place we could not check gets the typical price of its kind.</p>` : ''}</details>`}
+    <div id="flist"></div>
     <h2>Typical dishes</h2>${DISH.map(d => `<button class="stop" data-dish="${d[0]}"><i style="background:var(--star)">★</i><span><b>${d[0]}</b><small>${d[1]}</small></span></button>`).join('')}
     <p class="note">Dots: red restaurants, brown cafés, pink sweets, purple bars, green shops. Big dots are local food. Places come from OpenStreetMap, so one may have closed or be missing. Breakfast, lunch and dinner are worked out from the type of place, so check the opening hours on Google.</p>`;
   $('#fq').value = foodText; foodList();
@@ -668,13 +684,13 @@ function foodPage() {
 function foodList() {
   const from = me || by.mezquita.at, all = FOODS.filter(suits).map(f => [metres(from, f.at) * 1.3, f]).sort((a, b) => a[0] - b[0]);
   $('#fcount').textContent = `${all.length} ${all.length === 1 ? 'place' : 'places'}, nearest to ${me ? 'you' : 'the Mezquita'} first`;
-  $('#flist').innerHTML = all.slice(0, foodMore).map(([d, f]) => { const p = by[f.id], day = p && dayOf(p); return `<div class="gorow"><button class="stop ${isSeen(f.id) ? 'seen' : ''}" data-food="${f.id}"><i style="background:${isSeen(f.id) ? '' : C.tint[f.type]}">${isSeen(f.id) ? '✓' : f.local ? '★' : ''}</i><span><b>${f.name}</b><small>${f.kind}${f.price ? ', ' + EURO[f.price] : ''}${known(f).length ? '. Try ' + known(f)[0].toLowerCase() : ''}</small>${day ? `<small class="bad" style="color:var(--blue)!important">In day ${day}</small>` : ''}<small>${km(d)}, ${pace(d)} min walk</small></span></button><button class="go" data-gonow="${f.id}" aria-label="${T('Go to')} ${f.name}">Go</button></div>`; }).join('') + (all.length > foodMore ? '<button class="link" id="fmore">Show more</button>' : '') || '<p class="note">Nothing matches. Try another filter.</p>';
+  $('#flist').innerHTML = all.slice(0, foodMore).map(([d, f]) => { const p = by[f.id], day = p && dayOf(p); return `<div class="gorow"><button class="stop ${isSeen(f.id) ? 'seen' : ''}" data-food="${f.id}"><i style="background:${isSeen(f.id) ? '' : C.tint[f.type]}">${isSeen(f.id) ? '✓' : f.local ? '★' : ''}</i><span><b>${f.name}</b><small>${f.kind}${f.price ? ', ' + EURO[f.price] : ''}${known(f).length ? '. Try ' + known(f)[0].toLowerCase() : ''}</small>${day ? `<small class="bad" style="color:var(--blue)!important">In day ${day}</small>` : ''}<small>${km(d)}, ${pace(d)} min walk</small></span></button><button class="go" data-gonow="${f.id}" aria-label="${T('Go to')} ${f.name}">Go</button></div>`; }).join('') + (all.length > foodMore ? '<button class="link" id="fmore">Show more</button>' : '') || `<p class="note">${cost.size && !cost.has(2) ? 'No checked place has this price. Choose Medium too.' : 'Nothing matches. Try another filter.'}</p>`;
 }
 function foodCard(f) {
   const own = by[f.id], p = asPlace(f), k = known(f); if (!own) by[f.id] = p; const buttons = choices(p); if (!own) delete by[f.id];
   $('#head').innerHTML = `<button class="link" id="fback" style="padding:0">‹ ${view === 'go' ? 'Go to' : 'All food'}</button><h1>${f.name}</h1><p>${f.kind}${me ? `, ${km(metres(me, f.at) * 1.3)} from you` : ''}</p>
     <div class="row"><button class="go" data-gonow="${f.id}">Go there now</button><a class="alt" href="${foodSearch(f)}" target="_blank" rel="noopener">Hours and reviews</a></div>`;
-  $('#body').innerHTML = `<div id="one">${f.price ? `<dl><dt>Price</dt><dd>${EURO[f.price]} <span>${PRICE[f.price]}</span>, <span>${EACH[f.price]}</span></dd></dl>${f.sure ? '' : '<p class="note">The price is our estimate from the type of place.</p>'}` : ''}${k.length ? `<p><b>Known for.</b> ${k.join(', ')}.</p>` : f.local ? '<p>Local Cordoban cooking.</p>' : ''}<p class="note">Go there now draws the walking path from where you are${paused ? ', then your walk carries on' : ''}. Or put it in a day, and the route is worked out again around it.</p>
+  $('#body').innerHTML = `<div id="one">${f.price ? `<dl><dt>Price</dt><dd>${EURO[f.price]} <span>${PRICE[f.price]}</span>${f.sure ? ` · <span>About ${money(f.each)} each</span><br><span>${EACH[f.price]}</span>` : ''}</dd><dt>Typical</dt><dd><span>${FARE[f.kindOf]}</span> ${money(TYPICAL[f.kindOf])}</dd></dl>${f.sure ? '' : '<p class="note">We could not check the price of this place, so it gets the typical price of its kind.</p>'}` : ''}${k.length ? `<p><b>Known for.</b> ${k.join(', ')}.</p>` : f.local ? '<p>Local Cordoban cooking.</p>' : ''}<p class="note">Go there now draws the walking path from where you are${paused ? ', then your walk carries on' : ''}. Or put it in a day, and the route is worked out again around it.</p>
     <h2>Your route</h2>${buttons}${own ? `<div class="row">${markButton(f.id)}</div>` : ''}
     <a class="alt" style="margin-top:8px" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${f.at[0]}%2C${f.at[1]}" target="_blank" rel="noopener">Look around in Street View</a></div>`;
 }
@@ -893,7 +909,7 @@ function gPage() {
   const label = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="5" fill="var(--dim)">${t}</text>`;
   $('#tour').lang = gl();
   $('#tour').innerHTML = `<div id="gscroll"><header><h1 id="gt">${G('title')}</h1><button class="alt" data-gx="1">${G('close')}</button></header><p class="note" style="margin-top:0">${G('intro')}</p>
-    <div class="chips" role="group" aria-label="Language"><button data-gl="en" lang="en" aria-pressed="${gl() === 'en'}">English</button><button data-gl="es" lang="es" aria-pressed="${gl() === 'es'}">Español</button></div>
+    <div class="chips" role="group" aria-label="Language"><button data-gl="en" lang="en" aria-pressed="${gl() === 'en'}">English</button><button data-gl="es" lang="es" aria-pressed="${gl() === 'es'}">Español</button></div>${S.lang && !/^(en|es)$/.test(S.lang) ? `<p class="note" lang="${TX?.html}">${T('The audio is in English and Spanish.')}</p>` : ''}
     <svg id="plan" viewBox="-2 -9 130 190" role="img" aria-label="${G('plan')}"><g stroke="var(--dim)" stroke-width=".8" fill="var(--soft)"><path d="M0 0h126v60H0z" fill="none"/><path d="M0 60h78v37H0zM0 97h78v26H0zM0 123h78v47H0zM78 60h48v110H78z"/><path d="M48 97h52v22H48z" fill="var(--line)"/><path d="M35 170h8v5h-8z" fill="var(--fill)"/><path d="M48 170h16v7H48z"/><path d="M45-6h10V4H45z" fill="var(--line)"/></g>${label(98, 14, G('court'))}${label(66, -3, '').replace('></', '>' + G('tower') + '</')}${label(20, 80, '785')}${label(20, 112, '833')}${label(20, 146, '962')}${label(102, 128, '987')}${label(39, 180.5, 'Mihrab')}${dots}</svg>
     <p class="note" style="text-align:center;margin-top:0">${G('plan')}</p>
     ${Q.stops.map((s, i) => { const [t, w, x] = s[gl()], [a, b] = span_(i), now = i === tour_.n; return `<div class="gs ${now ? 'now' : ''}"><button data-gs="${i}" ${now ? 'aria-current="true"' : ''}><i>${i + 1}</i><span><b>${t}</b><small>${w}</small></span><time>${mmss(b - a)}</time></button>${now ? x.map(p => `<p>${p}</p>`).join('') : ''}</div>`; }).join('')}</div>
@@ -903,7 +919,7 @@ function gPage() {
 function gPlaces() {
   const keep = $('#gscroll')?.scrollTop || 0; $('#tour').lang = gl();
   $('#tour').innerHTML = `<div id="gscroll"><header><h1 id="gt">${G('title')}</h1><button class="alt" data-gx="1">${G('close')}</button></header><p class="note" style="margin-top:0">${G('intro')}</p>
-    <div class="chips" role="group" aria-label="Language"><button data-gl="en" lang="en" aria-pressed="${gl() === 'en'}">English</button><button data-gl="es" lang="es" aria-pressed="${gl() === 'es'}">Español</button></div>
+    <div class="chips" role="group" aria-label="Language"><button data-gl="en" lang="en" aria-pressed="${gl() === 'en'}">English</button><button data-gl="es" lang="es" aria-pressed="${gl() === 'es'}">Español</button></div>${S.lang && !/^(en|es)$/.test(S.lang) ? `<p class="note" lang="${TX?.html}">${T('The audio is in English and Spanish.')}</p>` : ''}
     <div style="margin-top:14px">${typeof GUIDE === 'undefined' ? '' : `<div class="gs"><button data-tour="mezquita"><i>♪</i><span><b>Mezquita-Catedral</b><small>${G('mez')}</small></span><time>›</time></button></div>`}${Q.stops.map((s, i) => { const [t, x] = s[gl()], [a, b] = span_(i), now = i === tour_.n; return `<div class="gs ${now ? 'now' : ''}"><button data-gs="${i}" ${now ? 'aria-current="true"' : ''}><i>♪</i><span><b>${t}</b></span><time>${mmss(b - a)}</time></button>${now ? x.map(p => `<p>${p}</p>`).join('') : ''}</div>`; }).join('')}</div></div>
     <div id="gplay"><p></p><input type="range" min="0" step="1" aria-label="${G('pos')}"><div><button data-gb="1" aria-label="${G('back15')}">−15 s</button><button data-gp="1">${G('prev')}</button><button id="gpp"></button><button data-gn="1">${G('next')}</button></div></div>`;
   $('#gscroll').scrollTop = keep; gState();
@@ -947,7 +963,7 @@ function settings() {
   box.innerHTML = `<header><h1 id="sett">Settings</h1><button class="alt" id="shut">Close</button></header><p class="note" style="margin-top:0">Only for this phone. Nobody else sees these changes.</p>
     <h2>Theme</h2><div class="pickone" role="group" aria-label="Theme">${[['light', 'Light', 'Mezquita arches'], ['dark', 'Dark', 'Lantern night'], ['auto', 'Automatic', 'Follows the light or dark mode of your phone'], ['original', 'Original', 'The first look, blue and white']].map(([k, a, b]) => `<button data-look="${k}" aria-pressed="${now === k}">${picture(k)}<b>${a}</b><small>${b}</small></button>`).join('')}</div>
     <p class="note">Every theme uses the live map, and the saved map of Córdoba when there is no signal.</p>
-    <h2>Language</h2><div class="pickone" role="group" aria-label="Language">${[['en', 'English'], ['es', 'Español']].map(([k, a]) => `<button class="word" data-lang="${k}" lang="${k}" aria-pressed="${(S.lang === 'es') === (k === 'es')}" ${walk ? 'disabled' : ''}><b>${a}</b></button>`).join('')}</div>${walk ? '<p class="note">Tap Stop first, then change the language.</p>' : ''}`;
+    <h2>Language</h2><div class="pickone" role="group" aria-label="Language">${Object.entries(LANG).map(([k, a]) => `<button class="word" data-lang="${k}" lang="${k}" aria-pressed="${(TX ? S.lang : 'en') === k}" ${walk ? 'disabled' : ''}><b>${a}</b></button>`).join('')}</div>${walk ? '<p class="note">Tap Stop first, then change the language.</p>' : ''}`;
   if (typeof GUIDE2 !== 'undefined') { const d = document.createElement('div'); d.innerHTML = `<h2>Audio guides</h2><button class="alt" id="keep" style="width:100%">Save for use without signal</button><p class="note">About 10 MB in one language. Best on Wi-Fi.</p>`; box.append(d); (async () => { const x = await audioBox(), f = [GUIDE.file[gl()], GUIDE2.file[gl()]]; if (x && (await Promise.all(f.map(n => x.match(n)))).every(Boolean) && $('#keep')) { $('#keep').textContent = T('Saved on this phone ✓'); $('#keep').disabled = true; } })(); }
   translate(box);
 }

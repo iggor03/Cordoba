@@ -48,14 +48,15 @@ Paste the database address in the app under Places, Walking together, then tap I
 
 ## Settings
 
-The gear button opens Settings: theme (Light, Dark, Automatic or Original) and language (English or Spanish). Both are saved on that phone only and never shared.
+The gear button opens Settings: theme (Light, Dark, Automatic or Original) and language (English, Spanish, German, Russian or Mandarin). Both are saved on that phone only and never shared.
 
 ## Change it
 
 - `places.js`: sights, opening hours, prices and tips
-- `food.js`: places to eat, food shops and typical dishes
+- `food.js`: places to eat, food shops, typical dishes and typical prices
+- `MANUAL.md`: how everything works, and how to make this app for another city
 - `routes.js`: walking distances and street paths
-- `es.js`: Spanish texts
+- `es.js`, `de.js`, `ru.js`, `zh.js`: texts in the other languages
 - `themes.js` and the `light-` and `dark-` pictures: the saved maps of the two themes
 - `index.html`: the app
 

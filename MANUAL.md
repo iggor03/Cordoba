@@ -1,0 +1,215 @@
+# City walking app: the manual
+
+How this app is built, and how to make the same app for another city. Written for a person and for Claude.
+The Córdoba app in this repository is the master copy. Last updated: 28 December 2026.
+
+**This repository is all that is needed.** It holds the finished app, this manual, and `city-kit.zip` with every script. No old chat is needed. Nothing here is a password: the shared trip's database address is kept only on the phones.
+
+## Start a new city
+
+1. Open a new chat with Claude and paste this, with your own details:
+
+> Make a walking app for **[city]**, the same as my Córdoba one. Clone https://github.com/iggor03/Cordoba and read MANUAL.md completely before you start. Follow it step by step, keep all functions, and change only what belongs to the city. We are there for **[number]** days from **[date]**, **[number]** people, staying at **[area]**. We want to see: **[list, or Google Maps places]**. Languages: English, Spanish, German, Russian and Mandarin, plus **[local language]**. Look up all hours and prices fresh. Base the food price filter on typical prices in this city, in its own currency, never on the Córdoba ones. Finish with the checklist at the end of the manual.
+
+2. If Claude cannot open GitHub, download the repository (green Code button, Download ZIP) and attach that zip to the chat.
+3. Keep one copy of that zip somewhere else too, such as iCloud, in case the repository is ever deleted.
+
+**For Claude:** `git clone` works from the workspace, because GitHub is allowed. Most other sites are not reachable from the shell, so read websites, Overpass and the foot router with the web tools or the cloud browser. Work on a copy of the Córdoba files. Do not rewrite the app.
+
+### The order of work
+
+1. Clone, read this manual, unzip `city-kit.zip`.
+2. Collect the sights and check them (step 1 below). Show the list and get a yes before going on.
+3. Distances and street paths (2), food places (3), food prices (4), saved map (5).
+4. Change the city lines in `index.html` and `sw.js`.
+5. Texts in all languages (6), audio guides (7).
+6. Test (checklist), publish, update the README and icon.
+
+## What the app does
+
+- Map with numbered stops in the shortest walking order, for day 1, day 2 or both. Start, finish, date and time can be changed.
+- Live walking path that follows you, gets shorter, and is worked out again if you take another street. Demo walk.
+- Places: add or remove stops, search, tap the map, or paste a Google Maps link. Visited is only ever marked by hand.
+- Food: about 450 places with filters for meal, coffee, price and local food, typical dishes, search, and the typical price of coffee, breakfast, set lunch, dinner, beer, snacks and quick meals in that city.
+- Go to: walk to one single place. History: go back to any earlier point.
+- Shared trip between phones, through the user's own free Firebase database.
+- Settings for one phone only: theme (Light, Dark, Automatic, Original), language (English, Spanish, German, Russian, Mandarin), save audio for offline.
+- Audio guides with text: one long guide for the main sight, short ones for places with a real history.
+- Works without signal in the old town: saved map, all texts, and saved audio.
+
+### Exact behaviour to keep
+
+- **Route:** exact shortest order up to 16 stops, near-exact above that. Changing anything works it out again. Places marked `far` in `places.js`, such as Medina Azahara, stay off the walking route.
+- **Visited:** only by the button, never by GPS. Visited is orange, the rest blue. It can be undone.
+- **Walk:** the line starts at your position, shrinks as you walk, and is routed again when you leave it. It suggests a shorter order but never changes it by itself. The screen stays on.
+- **Go there now** from Food or Go to pauses the day's walk, and "Back to my walk" continues it.
+- **History:** every add, remove and visit, newest first. "Go back to here" restores that moment. Visited marks stay.
+- **Shared trip:** visited, places and days are shared. Theme, language and audio choice never are.
+- **Map:** live OpenStreetMap in every theme, recoloured on the phone, with the saved pictures below it when there is no signal.
+
+## The files
+
+| File | What it is | For a new city |
+|---|---|---|
+| `index.html` | The whole app: look, map, routes, all pages | Same, except the lines listed below |
+| `sw.js` | Offline copy | Same, except the names of the boxes and the picture list |
+| `leaflet.js`, `leaflet.css` | Map library 1.9.4 | Same |
+| `places.js` | Sights: hours, prices, texts | New |
+| `routes.js` | Walking distances, street paths, list of saved map pictures | New |
+| `food.js` | Places to eat, dishes, currency, typical prices, checked prices | New |
+| `guide.js`, `*.m4a` | Audio guide texts, times and recordings | New |
+| `themes.js` | Positions of the themed map pictures, and the recolouring code (`MAP_PAINT`) | New positions, same code |
+| `es.js`, `de.js`, `ru.js`, `zh.js` | One file per language. `places` is the city, the rest is the app. Made by `build.js` in the kit | New `places`, and the texts that name the city |
+| `tiles/`, `light-*.webp`, `dark-*.webp` | Saved map of the old town, in three colour sets | New |
+| `MANUAL.md`, `city-kit.zip` | This manual and the scripts | Same, keep them in Córdoba only and link to them |
+| `manifest.json`, `icon.png`, `README.md` | Name and icon | New |
+
+## Lines in index.html that belong to Córdoba
+
+Search for these and change them:
+
+1. Title, description and `apple-mobile-web-app-title` at the top.
+2. `cordoba-walk` (3 places): where the phone stores your choices. **Must be different for every city.** All sites under iggor03.github.io share the same storage, so two cities with the same name would mix up their data. The same goes for the boxes `cordoba-…` in `sw.js` and `cordoba-audio` in both files.
+3. `S.start`: the first stop of each day (`mezquita`).
+4. `AREA` (how far the map goes) and `map.setView` (where it opens).
+5. `probe.src`: one map tile inside the city, used to test for signal.
+6. Headings: "All of Córdoba", "Mezquita and the old town", "Squares and patios".
+7. "Good to know" and the note with the date the hours were checked.
+8. Messages that name Córdoba (search the file for "rdoba"), the food search text, "nearest to the Mezquita" with `by.mezquita`, and "Local Cordoban cooking".
+9. Theme names and the arches drawing of the Light theme. Draw something that fits the new city.
+10. The audio part: `hasAudio`, `openTour` and the first row of the audio list use the id `mezquita` for the long guide.
+11. `HOLIDAYS`: the public holidays of the new country and region. On those days a sight uses its Sunday hours.
+12. Emergency number, ID and free entry rules in "Good to know": different in every country.
+13. The kitchen hours in `HINT` (lunch 13:00 to 16:00, dinner from 20:00 is Spanish).
+14. "Typical prices in Córdoba", "December 2026", and "Set lunch", if the country has no such thing.
+15. The walking speed (4.5 km/h) stays the same. Hours are shown in the phone's own time, so nothing is needed for time zones while you are there.
+
+When you change an English text, change it in `keys.json` and all language files too, or it will show in English.
+
+## The data, step by step
+
+Look everything up fresh. Never copy hours or prices from memory.
+
+1. **Sights.** About 16 for two days, grouped so that each day is one area. Exact position, winter or summer hours, closed days, price, visit time, one paragraph, one thing to look for, one tip. Official sites first. Hours format: `'10:00-14:00,17:00-20:00'`, Sunday first, `''` for closed.
+   In `places.js`: `id, day, name, kind, at:[lat, lng], stay` (minutes)`, price, hours, shut, odd, say, look, tip, site`. The ids are used everywhere, so keep them short and never change them later.
+2. **Walking distances and street paths** (`routes.js`).
+   - All distances: `https://routing.openstreetmap.de/routed-foot/table/v1/foot/LNG,LAT;LNG,LAT?annotations=distance`. Longitude comes first.
+   - The paths: `.../route/v1/foot/LNG,LAT;LNG,LAT?overview=full&geometries=polyline`. `geo.py`, `tsp.py`, `legs.py` and `dec.py` in the kit order the stops, make one long request and cut the answer into legs.
+   - Written as `IDS` (names), `DIST` (metres, square table), `LEGS` (`'a>b': [[lat, lng], ...]`) and `SAVED_MAP` (the saved pictures and their corners).
+   - Check each position against the entrance of the sight, not the middle of the building.
+3. **Food places** (`FOOD_BASE`, `FOOD_RAW` in `food.js`). Ask Overpass (overpass-turbo.eu), with the edges of the old town:
+
+   ```
+   [out:json][timeout:60];
+   (nwr[amenity~"^(restaurant|cafe|bar|pub|fast_food|ice_cream)$"](SOUTH,WEST,NORTH,EAST);
+    nwr[shop~"^(bakery|pastry|confectionery|supermarket|convenience|greengrocer)$"](SOUTH,WEST,NORTH,EAST););
+   out center tags;
+   ```
+
+   Save the answer and run `make_food.py`. Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
+4. **Food prices.** See the next chapter. New for every city.
+5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`, coloured by `themes2.py`. Keep it small, about 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
+6. **Languages.** See the chapter below.
+7. **Audio guides.** See the chapter below.
+8. **Tutorial video** (optional): scripts in the kit.
+
+## Food prices: always compared with the city itself
+
+Never use fixed limits such as "cheap is under €15". Fifteen euros is a lot for lunch in one country and nothing in another. Every place is compared with the **typical (median) price in that city for the same kind of food**.
+
+**Rule for every new city: Córdoba's prices are never reused.** An app for Madrid compares with Madrid prices, one for Prague with Prague prices in koruna. Before anything else, empty `FOOD_TYPICAL` and `FOOD_PRICE` in the copied `food.js` and set `MONEY`. Then fill them with prices looked up for the new city. The numbers in the table below only show what a finished set looks like. The Cheap, Medium and Expensive filter follows these numbers by itself, so nothing else has to change except the heading "Typical prices in Córdoba" and the date under it.
+
+1. **Currency.** `MONEY = { code, sign }` in `food.js`, such as `{ code: 'CZK', sign: 'Kč' }`. The app then writes amounts the right way in every language. The sign is repeated one to three times for the level, so choose a short one. The prices of the sights in `places.js` and the language files are plain text: write those in the local currency too, and add euros in brackets if the currency is not the euro.
+2. **Typical prices.** `FOOD_TYPICAL`, one number for each kind, one person:
+
+   | Name | What it is | Córdoba, Dec 2026 |
+   |---|---|---|
+   | `coffee` | Coffee with milk | €1.55 |
+   | `breakfast` | Coffee with a normal local breakfast | €4.40 |
+   | `lunch` | Set lunch or normal weekday lunch | €12.50 |
+   | `dinner` | Restaurant dinner from the menu | €25 |
+   | `beer` | Small beer or the usual local drink | €2.55 |
+   | `snack` | Ice cream, churros or the local sweet | €4 |
+   | `quick` | Burger or kebab meal | €8 |
+
+   Find at least 5 prices from this year for each: menus of local places, city guides, a survey by the restaurant association, Numbeo, TheFork. Take the **median** (the middle one), so one luxury place does not move it. For dinner use as many restaurants as possible (Córdoba: 76). If the city has too few, use the region, then the country, and say so in the comment. Beware of cities with the same name: Córdoba in Argentina came up all the time.
+3. **Checked places.** `FOOD_PRICE`: what one person really spends, as a number, from the restaurant's own site or TheFork, otherwise the middle of the range in a city guide. If two sources disagree a lot, leave the place out.
+4. **The levels** are worked out by the app: at least 20% below typical is cheap, at least 25% above is expensive, the rest is medium. Meals are compared with `dinner`, sweets with `snack`. Burger, kebab and sandwich places count as cheap when their price is that far below a dinner.
+5. A place without a checked price gets the typical price of its kind, and the app says so. Never invent a price.
+6. Write the sources and the month in the comment above the numbers. Look them up again if they are more than a year old.
+
+## Languages
+
+Standard for every city: **English, Spanish, German, Russian and Mandarin**, plus the local language if it is another one. English is the text inside the app itself. Each other language is one file, and the phone loads only the one it needs.
+
+- The sources are in the kit, folder `languages`: `keys.json` (all English texts, in order), `patterns.json` (sentences with a number or name in them), `food-kinds.json`, and `es.txt`, `de.txt`, `ru.txt`, `zh.txt`. Every line has the same number as its English text.
+- `node build.js APP_FOLDER` checks the numbering and writes the `.js` files. It warns when a number in a text differs from the English.
+- For a new city: translate the 22 or so sights in `@places` and change the lines that name Córdoba. The rest is ready.
+- For a new language: copy `de.txt`, translate it, add the code in `build.js`, in `LANG` and `money` in `index.html`, in the first script of `index.html` (two places on that line), and in `CORE` in `sw.js`.
+- Translate meaning, not words. German uses du, Russian uses вы. Russian uses forms such as "Остановок: 9", which fit every number. Names of streets and places stay in the local spelling, so people can find the signs. Russian and Mandarin show the local name next to the translated one for the main sights.
+- Test each one with `t24.py`: it opens every page and lists texts that are still in English and buttons that are too narrow.
+
+## Audio guides
+
+**Which places get one: some, not all.** A place gets audio only if it has a real story: important history, or something you would not see without being told. In Córdoba that is a long guide for the Mezquita (11 stops, about 11 minutes) and 14 short ones of about a minute. Restaurants, ordinary squares, addresses and places people add themselves keep only the written text.
+
+1. Write the text for listening: short sentences, what to look at now, one good story. Check every fact first, and say it when something is only a legend.
+2. Record with the Kokoro voice, free and without an account: `af_heart` for English, `ef_dora` for Spanish. It also has Mandarin, French, Italian, Portuguese, Hindi and Japanese voices. **It has no German or Russian**, those would need another voice. The scripts `vo.py`, `vo_p.py`, `chap.py`, `mkguide.py` and `mkguide2.py` make the recordings, the start and end times, and `guide.js`.
+3. Names need a hand-written pronunciation, see `N` in `vo.py`.
+4. One `.m4a` file per language, about 5 MB each. The full text is always shown too.
+5. Now in the app: audio in English and Spanish. The other languages see a note about that.
+
+## Put it online
+
+New GitHub repository, public. Upload all files, then Settings, Pages, Branch `main`, `/ (root)`. The address is `iggor03.github.io/Name/` and capital letters count. Updates from an iPhone: Safari, `github.com/iggor03/Name/upload/main`, choose files, Commit changes. New files go in the main folder, because phones cannot upload folders.
+
+The shared trip needs a Firebase Realtime Database (free, no card): console.firebase.google.com, new project, Realtime Database, Locked mode, paste the rules from README.md, Publish. Then paste its address in the app under Places, Walking together, and tap Invite. One database can serve several cities, because every trip has its own secret code. Never put the database address or an invite link in the repository.
+
+## Rules we learned the hard way
+
+- Themes and language belong to one phone. Only things sent through `put()` are shared.
+- Weak signal is normal. Everything that loads must try again, and an update must never delete the saved map before the new one is complete.
+- The class name `top` belongs to the tab bar. Giving it to anything else breaks that thing. Check for name clashes in styles and code.
+- iPhone Safari colours the area behind the clock from the element at the top edge (`#edge`).
+- Location needs https and permission in two places in the iPhone settings. The app explains this itself.
+- Audio must start from a tap. The app plays from the web first and saves the file meanwhile.
+- When a map picture changes, give the picture box in `sw.js` a new name, or phones keep the old one.
+- When files change, raise the number in `CACHE` in `sw.js`.
+- The offline copy only starts on a github.io address, not in a test on your own computer.
+- `L` is the name of the map library. Do not use it for anything else.
+- The files in the app folder have no build step, except the language files and `guide.js`.
+- Test at 360 and 393 pixels wide, in all themes, all languages, with no signal and with bad signal, and with two phones sharing.
+
+## Checklist before you say it is ready
+
+- [ ] Every sight: position at the entrance, hours, closed days, price and source checked this month
+- [ ] Shortest route is right for day 1, day 2 and both
+- [ ] Food prices are from this city, in its own currency, and none of the Córdoba numbers are left in `food.js`
+- [ ] Food: currency, 7 typical prices with at least 5 sources each, checked places, dishes
+- [ ] No text about Córdoba left: search all files for "rdoba", "Mezquita" and "€"
+- [ ] `cordoba-walk` and all `cordoba-` boxes renamed
+- [ ] All languages: no English left, no cut-off buttons, all four themes
+- [ ] Audio plays, only for places with a real story, text next to it
+- [ ] Demo walk, real walk, go to one place, history, shared trip with two phones
+- [ ] No signal: map, texts and saved audio still work. Weak signal: the map comes by itself
+- [ ] No database address, invite link or personal data in the repository
+- [ ] README, icon and this manual updated
+
+The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
+
+## Keep this up to date
+
+Córdoba stays the master. Whenever it gets a new function:
+
+1. Build and test it in Córdoba.
+2. Change this manual if a file, a step or a Córdoba-only line changed, and add a line to the list below. Put changed scripts in `city-kit.zip`.
+3. To bring it to another city, take the newest `index.html`, `sw.js` and the shared part of the language files from here, and put that city's own lines back in.
+
+**Planned next step:** move the Córdoba-only lines from `index.html` into one file, `city.js`. Then every city uses the identical `index.html`, and an update is a plain copy.
+
+## Changes
+
+- 26 Dec 2026: map, shortest route, live location, Places, visited, shared trip, History.
+- 27 Dec 2026: path that follows you, Food, Settings with themes and Spanish, Go to, prices, coffee, tutorial video.
+- 28 Dec 2026: Mezquita audio guide, 14 place audio guides, scrollable tabs, bigger map, weak signal fixes, panel fix, this manual.
+- 28 Dec 2026, evening: German, Russian and Mandarin. Price levels compared with typical prices in the city, currency setting. Manual made complete enough to start without the old chat.

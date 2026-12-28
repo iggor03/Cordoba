@@ -67,6 +67,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
     <button id="t1" data-day="1">Day 1</button><button id="t2" data-day="2">Day 2</button><button id="t6" data-day="f">Food</button><button id="t3" data-day="3">Both</button><button id="t4" data-day="0">Places</button><button id="t5" data-day="h">History</button><button id="t7" data-day="g">Go to</button>
   </div>
   <button id="gear" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button>
+  <button id="mini" hidden></button>
   <div class="side">
     <button id="loc" aria-label="Show my location" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button id="north" aria-label="Turn the map the way I face" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 19 21l-7-4.5L5 21Z"/></svg></button>
@@ -113,9 +114,11 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   #here{position:absolute;z-index:7;left:12px;right:72px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);background:var(--panel);color:var(--onpanel);border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px #0005}
   #here h3{font-size:21px;margin-bottom:4px}#here button{min-height:44px;border:0;border-radius:12px;background:#fff;color:#17325f;font-weight:700;padding:0 16px}
   [hidden]{display:none!important}
+  .stop.aud b::after{content:" 🎧";font-size:.8em}
+  #mini{position:absolute;z-index:5;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 140px);width:48px;height:48px;border:0;border-radius:14px;background:var(--fill);color:var(--on);box-shadow:0 2px 10px #0003;font:700 16px/1 system-ui}
   #tour{position:absolute;inset:0;z-index:19;background:var(--bg);display:grid;grid-template-rows:minmax(0,1fr) auto}
   #gscroll{overflow-y:auto;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) 18px 20px}
-  #tour header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}#tour h1{font-size:28px}#tour header .alt{flex:none;padding:0 18px}
+  .gs{scroll-margin-top:62px}#tour header{position:sticky;top:0;z-index:1;background:var(--bg);padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}#tour h1{font-size:28px}#tour header .alt{flex:none;padding:0 18px}
   #plan{display:block;width:min(100%,300px);margin:14px auto 6px}#plan .dot{cursor:pointer}
   .gs{border-top:1px solid var(--line)}.gs>button{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:10px 0;border:0;background:none;color:var(--ink);text-align:left}.gs i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--soft);font-style:normal;font-weight:700}.gs.now i{background:var(--fill);color:var(--on)}.gs b{display:block;font-size:17px}.gs small{display:block;font-size:14px;color:var(--dim);line-height:1.35}.gs time{font-size:14px;color:var(--dim)}
   .gs p{margin:0 0 12px;font-size:16px;line-height:1.55}
@@ -370,7 +373,7 @@ const longDate = d => `${DAYS[d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar'
 
 let tabNow = ''; // bring the chosen tab into view, and leave part of its neighbour showing
 function showTab() { const t = document.querySelector('.top'), b = t.querySelector('[aria-pressed=true]'); if (!b || b.id === tabNow) return; const first = !tabNow; tabNow = b.id; t.scrollTo({ left: b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2, behavior: first || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
-function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : view === 'food' ? foodPage() : view === 'go' ? pickedFood ? foodCard(foodOf[pickedFood]) : goPage() : list(); translate(sheet); measure(); setTimeout(showTab); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', solo ? b.dataset.day === 'g' : view !== 'route' ? b.dataset.day === ({ places: '0', history: 'h', food: 'f', go: 'g' })[view] : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
+function render() { walk ? walking() : picking ? pick() : open ? single(by[open]) : view === 'places' ? places() : view === 'history' ? history_() : view === 'food' ? foodPage() : view === 'go' ? pickedFood ? foodCard(foodOf[pickedFood]) : goPage() : list(); sheet.querySelectorAll('.stop[data-id]').forEach(e => e.classList.toggle('aud', hasAudio(e.dataset.id))); translate(sheet); measure(); setTimeout(showTab); document.querySelectorAll('.top button').forEach(b => b.setAttribute('aria-pressed', solo ? b.dataset.day === 'g' : view !== 'route' ? b.dataset.day === ({ places: '0', history: 'h', food: 'f', go: 'g' })[view] : +b.dataset.day === S.day)); $('#loc').setAttribute('aria-pressed', watch !== null); }
 
 function list() {
   const o = tour.order, day = dateOf(S.day === 2 ? 1 : 0), n = new Set(o.filter(x => x !== 'me')).size;
@@ -397,7 +400,7 @@ function list() {
     ${gone.length ? `<h2>Already visited</h2>${gone.map(p => `<button class="stop seen" data-id="${p.id}"><i>✓</i><span><b>${p.name}</b><small>Visited. ${p.kind}</small></span></button>`).join('')}` : ''}
     <button class="link" id="more">Add or remove places</button>
     ${S.seen.length ? `<br><button class="link" id="reset">Clear everything visited${S.trip ? ' for everyone' : ''}</button>` : ''}
-    <br><button class="link" id="eat">Find somewhere to eat</button>
+    <br><button class="link" id="eat">Find somewhere to eat</button>${typeof GUIDE2 === 'undefined' ? '' : '<button class="link" data-tour="all">All audio guides</button>'}
     <h2>Good to know</h2><ul class="food-list"><li>Most monuments close on Mondays. The Mezquita and the Calahorra Tower stay open.</li><li>Bring ID. EU citizens get into the synagogue and the state museums free.</li><li>From the train station it is about 25 minutes on foot to the Mezquita.</li><li>Emergencies: 112</li></ul>
     <p class="note">Hours and prices are winter ones, checked on 26 December 2026. They can change, so confirm the big ones the day before. Walking times assume 4.5 km/h.</p>`;
   $('#start').value = S.start[S.day] === 'me' && !me ? 'best' : [...$('#start').options].some(x => x.value === S.start[S.day]) ? S.start[S.day] : 'best'; $('#end').value = S.loop ? 1 : 0;
@@ -409,7 +412,7 @@ function single(p) {
   const d = dayDate(p), i = [...new Set(tour.order.filter(x => x !== 'me'))].indexOf(p.id), w = warning(p, null), h = hoursOn(p, d);
   $('#head').innerHTML = `<button class="link" id="back" style="padding:0">‹ ${view === 'places' ? 'All places' : view === 'go' ? 'Go to' : 'All stops'}</button><h1>${p.name}</h1><p>${i >= 0 ? `Stop ${i + 1}. ` : ''}${p.kind}${me && !p.far ? `, ${km(metres(me, p.at))} from you` : ''}</p>
     <div class="row">${p.far ? '' : `<button class="go" data-gonow="${p.id}">Go there now</button>`}${isSeen(p.id) || p.far ? markButton(p.id) : markButton(p.id).replace('"go ', '"alt ')}</div>
-    <div class="row" style="margin-top:8px"><a class="alt" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a><a class="alt" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.at[0]}%2C${p.at[1]}" target="_blank" rel="noopener">Street View</a></div>${p.id === 'mezquita' && typeof GUIDE !== 'undefined' ? '<button class="go" data-tour="1" style="margin-top:8px;width:100%">🎧 Audio guide</button>' : ''}`;
+    <div class="row" style="margin-top:8px"><a class="alt" href="${maps(p)}" target="_blank" rel="noopener">Google Maps</a><a class="alt" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.at[0]}%2C${p.at[1]}" target="_blank" rel="noopener">Street View</a></div>${hasAudio(p.id) ? `<button class="go" data-tour="${p.id}" style="margin-top:8px;width:100%">🎧 Audio guide</button>` : ''}`;
   $('#body').innerHTML = `<div id="one">${isSeen(p.id) ? '<p class="note">Tap ✓ Visited again if you have not been here yet.</p>' : ''}<dl>${p.price ? `<dt>Price</dt><dd>${p.price}</dd>` : ''}<dt>Time</dt><dd>${p.stay >= 120 ? Math.round(p.stay / 30) / 2 + ' hours' : 'About ' + p.stay + ' min'}</dd>${h ? `<dt>${DAYS[d.getDay()]}</dt><dd class="${w ? 'bad' : ''}">${h.text}</dd>` : ''}</dl>
     ${p.custom ? `<label class="name" for="title">Name<input id="title" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>` : ''}
     ${about(p)}
@@ -827,7 +830,7 @@ function progress(end) {
 }
 function walking() {
   const p = by[walk.ids[walk.next]];
-  $('#head').innerHTML = p ? `<p>${solo ? 'Going to' : `${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}:`} <b>${p.name}</b></p><h1 id="turn"></h1><p id="left"></p><div class="row">${walk.demo ? '' : markButton(p.id)}${solo ? '' : '<button class="alt" id="next">Skip for now</button>'}<button class="alt" id="stop">Stop</button></div>${p.id === 'mezquita' && typeof GUIDE !== 'undefined' ? '<button class="go" data-tour="1" style="margin-top:8px;width:100%">🎧 Audio guide</button>' : ''}`
+  $('#head').innerHTML = p ? `<p>${solo ? 'Going to' : `${walk.demo ? 'Demo, sped up. ' : ''}Stop ${walk.next + 1} of ${walk.ids.length}:`} <b>${p.name}</b></p><h1 id="turn"></h1><p id="left"></p><div class="row">${walk.demo ? '' : markButton(p.id)}${solo ? '' : '<button class="alt" id="next">Skip for now</button>'}<button class="alt" id="stop">Stop</button></div>${hasAudio(p.id) ? `<button class="go" data-tour="${p.id}" style="margin-top:8px;width:100%">🎧 Audio guide</button>` : ''}`
     : `<h1>${solo ? 'You made it' : 'Walk finished'}</h1><p>${solo ? by[solo.id]?.name || '' : walk.demo ? 'That was the demo. Nothing was marked as visited.' : `${walk.ids.filter(isSeen).length} of ${walk.ids.length} stops visited.`}</p><div class="row"><button class="go" id="stop">Back to the list</button></div>`;
   $('#body').innerHTML = p ? `<div id="one">${about(p)}</div>` : ''; headText(); steer();
 }
@@ -864,54 +867,75 @@ function locate(follow) {
   render();
 }
 
-/* ---------- audio guide for the Mezquita ---------- */
+/* ---------- audio guides: the Mezquita in 11 stops, and one part for each place with a story ---------- */
+let Q = typeof GUIDE === 'undefined' ? null : GUIDE; // the guide that is open
+const partOf = id => typeof GUIDE2 === 'undefined' ? -1 : GUIDE2.ids.indexOf(id), hasAudio = id => id === 'mezquita' ? typeof GUIDE !== 'undefined' : partOf(id) >= 0;
 const player = new Audio(); player.preload = 'auto'; player.setAttribute('playsinline', '');
 const tour_ = { lang: null, n: 0, ready: false, end: 0, url: null }, mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-const gl = () => S.gl || (S.lang === 'es' ? 'es' : 'en'), G = k => GUIDE.words[gl()][k];
-async function fetchTour() { // the whole recording is kept on the phone, so it plays without signal
-  const l = gl(), file = GUIDE.file[l]; if (tour_.lang === l && (tour_.ready || tour_.busy)) return; tour_.lang = l; tour_.ready = false; tour_.busy = true; player.pause(); gState();
-  try {
-    let box = null, r = null; try { box = await caches.open('cordoba-audio'); r = await box.match(file); } catch {}
-    if (!r) { r = await fetch(file); if (!r.ok) throw 0; if (box) await box.put(file, r.clone()).catch(() => {}); }
-    const blob = new Blob([await r.arrayBuffer()], { type: 'audio/mp4' }); if (l !== gl()) return; if (tour_.url) URL.revokeObjectURL(tour_.url);
-    player.src = tour_.url = URL.createObjectURL(blob); player.load(); tour_.ready = true; tour_.fail = false;
-  } catch { tour_.fail = true; if (l === gl()) tour_.lang = null; }
-  tour_.busy = false; gState();
+const gl = () => S.gl || (S.lang === 'es' ? 'es' : 'en'), G = k => Q.words[gl()][k];
+const seekTo = t => { if (player.readyState >= 1) { player.currentTime = t; tour_.seek = null; } else tour_.seek = t; };
+const audioBox = async () => { try { return await caches.open('cordoba-audio'); } catch { return null; } };
+const keepAudio = async f => { const box = await audioBox(); if (!box) return false; if (await box.match(f)) return true; const r = await fetch(f); if (!r.ok) return false; await box.put(f, r); return true; };
+async function fetchTour() { // from the phone if it was saved, otherwise it plays straight from the web and is saved meanwhile
+  const file = Q.file[gl()]; if (tour_.lang === file && !tour_.fail) return; tour_.lang = file; tour_.ready = tour_.fail = false; tour_.end = 0; player.pause(); gState();
+  let r = null; try { r = await (await audioBox())?.match(file); if (r) r = new Blob([await r.arrayBuffer()], { type: 'audio/mp4' }); } catch { r = null; }
+  if (file !== tour_.lang) return; if (tour_.url) URL.revokeObjectURL(tour_.url); tour_.url = r ? URL.createObjectURL(r) : null;
+  tour_.seek = span_(tour_.n)[0]; player.src = tour_.url || file; player.load(); tour_.ready = true; if (!r) setTimeout(() => keepAudio(file).catch(() => {}), 5000); gState();
 }
-const span_ = n => GUIDE.times[gl()][n];
-function toStop(n, go) { tour_.n = Math.max(0, Math.min(GUIDE.stops.length - 1, n)); tour_.end = 0; if (tour_.ready) { player.currentTime = span_(tour_.n)[0]; go ? player.play().catch(() => {}) : player.pause(); } gPage(); const e = document.querySelector('.gs.now'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+player.onloadedmetadata = () => { if (tour_.seek != null) { player.currentTime = tour_.seek; tour_.seek = null; } gState(); };
+player.onerror = () => { if (!player.getAttribute('src')) return; tour_.ready = false; tour_.fail = true; gState(); };
+player.onwaiting = player.onplaying = () => gState();
+const span_ = n => Q.times[gl()][n];
+function toStop(n, go) { tour_.n = Math.max(0, Math.min(Q.stops.length - 1, n)); tour_.end = 0; if (tour_.ready) { seekTo(span_(tour_.n)[0]); go ? player.play().catch(() => {}) : player.pause(); } gPage(); const e = document.querySelector('.gs.now'); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 function gPage() {
-  const keep = $('#gscroll')?.scrollTop || 0, dots = GUIDE.stops.map((s, i) => `<g class="dot" data-gs="${i}"><circle cx="${s.at[0]}" cy="${s.at[1]}" r="9" fill="transparent"/><circle cx="${s.at[0]}" cy="${s.at[1]}" r="5.6" fill="${i === tour_.n ? 'var(--fill)' : 'var(--bg)'}" stroke="var(--blue)" stroke-width="1.3"/><text x="${s.at[0]}" y="${s.at[1] + 2.4}" text-anchor="middle" font-size="6.6" font-weight="700" fill="${i === tour_.n ? 'var(--on)' : 'var(--ink)'}">${i + 1}</text></g>`).join('');
+  if (!Q.stops[0].at) return gPlaces();
+  const keep = $('#gscroll')?.scrollTop || 0, dots = Q.stops.map((s, i) => `<g class="dot" data-gs="${i}"><circle cx="${s.at[0]}" cy="${s.at[1]}" r="9" fill="transparent"/><circle cx="${s.at[0]}" cy="${s.at[1]}" r="5.6" fill="${i === tour_.n ? 'var(--fill)' : 'var(--bg)'}" stroke="var(--blue)" stroke-width="1.3"/><text x="${s.at[0]}" y="${s.at[1] + 2.4}" text-anchor="middle" font-size="6.6" font-weight="700" fill="${i === tour_.n ? 'var(--on)' : 'var(--ink)'}">${i + 1}</text></g>`).join('');
   const label = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="5" fill="var(--dim)">${t}</text>`;
   $('#tour').lang = gl();
   $('#tour').innerHTML = `<div id="gscroll"><header><h1 id="gt">${G('title')}</h1><button class="alt" data-gx="1">${G('close')}</button></header><p class="note" style="margin-top:0">${G('intro')}</p>
     <div class="chips" role="group" aria-label="Language"><button data-gl="en" lang="en" aria-pressed="${gl() === 'en'}">English</button><button data-gl="es" lang="es" aria-pressed="${gl() === 'es'}">Español</button></div>
     <svg id="plan" viewBox="-2 -9 130 190" role="img" aria-label="${G('plan')}"><g stroke="var(--dim)" stroke-width=".8" fill="var(--soft)"><path d="M0 0h126v60H0z" fill="none"/><path d="M0 60h78v37H0zM0 97h78v26H0zM0 123h78v47H0zM78 60h48v110H78z"/><path d="M48 97h52v22H48z" fill="var(--line)"/><path d="M35 170h8v5h-8z" fill="var(--fill)"/><path d="M48 170h16v7H48z"/><path d="M45-6h10V4H45z" fill="var(--line)"/></g>${label(98, 14, G('court'))}${label(66, -3, '').replace('></', '>' + G('tower') + '</')}${label(20, 80, '785')}${label(20, 112, '833')}${label(20, 146, '962')}${label(102, 128, '987')}${label(39, 180.5, 'Mihrab')}${dots}</svg>
     <p class="note" style="text-align:center;margin-top:0">${G('plan')}</p>
-    ${GUIDE.stops.map((s, i) => { const [t, w, x] = s[gl()], [a, b] = span_(i), now = i === tour_.n; return `<div class="gs ${now ? 'now' : ''}"><button data-gs="${i}" ${now ? 'aria-current="true"' : ''}><i>${i + 1}</i><span><b>${t}</b><small>${w}</small></span><time>${mmss(b - a)}</time></button>${now ? x.map(p => `<p>${p}</p>`).join('') : ''}</div>`; }).join('')}</div>
+    ${Q.stops.map((s, i) => { const [t, w, x] = s[gl()], [a, b] = span_(i), now = i === tour_.n; return `<div class="gs ${now ? 'now' : ''}"><button data-gs="${i}" ${now ? 'aria-current="true"' : ''}><i>${i + 1}</i><span><b>${t}</b><small>${w}</small></span><time>${mmss(b - a)}</time></button>${now ? x.map(p => `<p>${p}</p>`).join('') : ''}</div>`; }).join('')}</div>
+    <div id="gplay"><p></p><input type="range" min="0" step="1" aria-label="${G('pos')}"><div><button data-gb="1" aria-label="${G('back15')}">−15 s</button><button data-gp="1">${G('prev')}</button><button id="gpp"></button><button data-gn="1">${G('next')}</button></div></div>`;
+  $('#gscroll').scrollTop = keep; gState();
+}
+function gPlaces() {
+  const keep = $('#gscroll')?.scrollTop || 0; $('#tour').lang = gl();
+  $('#tour').innerHTML = `<div id="gscroll"><header><h1 id="gt">${G('title')}</h1><button class="alt" data-gx="1">${G('close')}</button></header><p class="note" style="margin-top:0">${G('intro')}</p>
+    <div class="chips" role="group" aria-label="Language"><button data-gl="en" lang="en" aria-pressed="${gl() === 'en'}">English</button><button data-gl="es" lang="es" aria-pressed="${gl() === 'es'}">Español</button></div>
+    <div style="margin-top:14px">${typeof GUIDE === 'undefined' ? '' : `<div class="gs"><button data-tour="mezquita"><i>♪</i><span><b>Mezquita-Catedral</b><small>${G('mez')}</small></span><time>›</time></button></div>`}${Q.stops.map((s, i) => { const [t, x] = s[gl()], [a, b] = span_(i), now = i === tour_.n; return `<div class="gs ${now ? 'now' : ''}"><button data-gs="${i}" ${now ? 'aria-current="true"' : ''}><i>♪</i><span><b>${t}</b></span><time>${mmss(b - a)}</time></button>${now ? x.map(p => `<p>${p}</p>`).join('') : ''}</div>`; }).join('')}</div></div>
     <div id="gplay"><p></p><input type="range" min="0" step="1" aria-label="${G('pos')}"><div><button data-gb="1" aria-label="${G('back15')}">−15 s</button><button data-gp="1">${G('prev')}</button><button id="gpp"></button><button data-gn="1">${G('next')}</button></div></div>`;
   $('#gscroll').scrollTop = keep; gState();
 }
 function gState() {
-  const b = $('#gpp'); if (!b) return; const [a, z] = span_(tour_.n), r = $('#gplay input'), at = tour_.ready ? Math.max(0, Math.min(z - a, player.currentTime - a)) : 0;
-  b.textContent = tour_.fail ? G('again') : !tour_.ready ? G('load') : player.paused ? '▶ ' + G('play') : '❚❚ ' + G('pause'); b.disabled = !tour_.ready && !tour_.fail; r.disabled = !tour_.ready;
-  r.max = Math.round(z - a); if (document.activeElement !== r || !r.matches(':active')) r.value = Math.round(at); $('#gplay p').textContent = tour_.fail ? G('fail') : `${mmss(at)} / ${mmss(z - a)}  ${tour_.n + 1}. ${GUIDE.stops[tour_.n][gl()][0]}`;
-  if ('mediaSession' in navigator && !player.paused) { navigator.mediaSession.metadata = new MediaMetadata({ title: `${tour_.n + 1}. ${GUIDE.stops[tour_.n][gl()][0]}`, artist: 'Mezquita, Córdoba', artwork: [{ src: 'icon.png' }] }); }
+  const b = $('#gpp'); if (!b) return; const [a, z] = span_(tour_.n), r = $('#gplay input'), at = tour_.ready && tour_.seek == null ? Math.max(0, Math.min(z - a, player.currentTime - a)) : 0;
+  b.textContent = tour_.fail ? G('again') : !tour_.ready ? G('load') : player.paused ? '▶ ' + G('play') : player.readyState < 3 ? G('load') : '❚❚ ' + G('pause'); b.disabled = !tour_.ready && !tour_.fail; r.disabled = !tour_.ready;
+  r.max = Math.round(z - a); if (document.activeElement !== r || !r.matches(':active')) r.value = Math.round(at); $('#gplay p').textContent = tour_.fail ? G('fail') : `${mmss(at)} / ${mmss(z - a)}  ${Q.ids ? '' : tour_.n + 1 + '. '}${Q.stops[tour_.n][gl()][0]}`;
+  if ('mediaSession' in navigator && !player.paused) { navigator.mediaSession.metadata = new MediaMetadata({ title: `${Q.ids ? '' : tour_.n + 1 + '. '}${Q.stops[tour_.n][gl()][0]}`, artist: 'Córdoba', artwork: [{ src: 'icon.png' }] }); }
 }
-player.ontimeupdate = () => { if (!player.paused && !tour_.end && player.currentTime >= span_(tour_.n)[1]) { player.pause(); tour_.end = 1; if (tour_.n < GUIDE.stops.length - 1) { tour_.n++; player.currentTime = span_(tour_.n)[0]; tour_.end = 0; $('#tour').hidden || gPage(); } } gState(); }; // stops after each part, so you can walk on
-player.onplay = player.onpause = gState;
+player.ontimeupdate = () => { if (!player.paused && !tour_.end && tour_.seek == null && player.currentTime >= span_(tour_.n)[1]) { player.pause(); tour_.end = 1; mini(); if (Q.ids) { player.currentTime = span_(tour_.n)[0]; tour_.end = 0; } else if (tour_.n < Q.stops.length - 1) { tour_.n++; player.currentTime = span_(tour_.n)[0]; tour_.end = 0; $('#tour').hidden || gPage(); } } gState(); }; // stops after each part, so you can walk on
+player.onplay = player.onpause = () => { gState(); mini(true); };
+// a small button on the map while a guide is playing
+function mini(keep) { const m = $('#mini'), on = $('#tour').hidden && (!player.paused || keep && !m.hidden); m.hidden = !on; m.textContent = player.paused ? '▶' : '❚❚'; m.setAttribute('aria-label', T(player.paused ? 'Play the audio guide' : 'Pause the audio guide')); }
+$('#mini').onclick = () => player.paused ? player.play().catch(() => {}) : player.pause();
 if ('mediaSession' in navigator) for (const [k, f] of [['play', () => player.play()], ['pause', () => player.pause()], ['previoustrack', () => toStop(tour_.n - 1, true)], ['nexttrack', () => toStop(tour_.n + 1, true)], ['seekbackward', () => skip(-15)]]) try { navigator.mediaSession.setActionHandler(k, f); } catch {}
-const skip = d => { if (tour_.ready) player.currentTime = Math.max(span_(tour_.n)[0], player.currentTime + d); gState(); };
-function openTour() { gPage(); $('#tour').hidden = false; $('#gscroll').scrollTop = 0; fetchTour().then(() => { if (tour_.ready && player.currentTime < .2) player.currentTime = span_(tour_.n)[0]; }); $('#tour [data-gx]').focus({ preventScroll: true }); }
+const skip = d => { if (tour_.ready) seekTo(Math.max(span_(tour_.n)[0], player.currentTime + d)); gState(); };
+function openTour(id) {
+  const set = id === 'mezquita' ? GUIDE : GUIDE2, n = set.ids ? id === 'all' ? set === Q ? tour_.n : 0 : partOf(id) : set === Q ? tour_.n : 0;
+  if (set !== Q || n !== tour_.n) { Q = set; tour_.n = n; tour_.end = 0; if (tour_.lang === Q.file[gl()] && tour_.ready) { player.pause(); seekTo(span_(n)[0]); } }
+  gPage(); $('#tour').hidden = false; $('#gscroll').scrollTop = 0; fetchTour(); mini();
+  if (set.ids && id !== 'all') document.querySelector('.gs.now')?.scrollIntoView({ block: 'start' }); $('#tour [data-gx]').focus({ preventScroll: true });
+}
 $('#tour').addEventListener('click', e => {
   const s = e.target.closest('[data-gs]'), b = e.target.closest('button'); if (s) return toStop(+s.dataset.gs, tour_.ready); if (!b) return;
-  if (b.dataset.gx) { player.pause(); $('#tour').hidden = true; }
-  if (b.dataset.gl && b.dataset.gl !== gl()) { player.pause(); S.gl = b.dataset.gl; save(); gPage(); fetchTour().then(() => { if (tour_.ready) player.currentTime = span_(tour_.n)[0]; }); }
-  if (b.id === 'gpp') { if (tour_.fail) { tour_.fail = false; fetchTour(); } else player.paused ? player.play().catch(() => {}) : player.pause(); }
+  if (b.dataset.gx) { $('#tour').hidden = true; mini(); } if (b.dataset.tour) return;
+  if (b.dataset.gl && b.dataset.gl !== gl()) { player.pause(); S.gl = b.dataset.gl; save(); gPage(); fetchTour(); }
+  if (b.id === 'gpp') { if (tour_.fail) fetchTour(); else player.paused ? player.play().catch(() => {}) : player.pause(); }
   if (b.dataset.gb) skip(-15); if (b.dataset.gp) toStop(tour_.n - 1, !player.paused); if (b.dataset.gn) toStop(tour_.n + 1, !player.paused);
 });
-$('#tour').addEventListener('input', e => { if (e.target.type === 'range' && tour_.ready) { player.currentTime = span_(tour_.n)[0] + +e.target.value; gState(); } });
-document.addEventListener('click', e => { if (e.target.closest('[data-tour]')) openTour(); });
+$('#tour').addEventListener('input', e => { if (e.target.type === 'range' && tour_.ready) { seekTo(span_(tour_.n)[0] + +e.target.value); gState(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-tour]'); if (b) openTour(b.dataset.tour); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tour').hidden) $('#tour [data-gx]').click(); });
 
 /* ---------- settings: only for this phone ---------- */
@@ -924,8 +948,10 @@ function settings() {
     <h2>Theme</h2><div class="pickone" role="group" aria-label="Theme">${[['light', 'Light', 'Mezquita arches'], ['dark', 'Dark', 'Lantern night'], ['auto', 'Automatic', 'Follows the light or dark mode of your phone'], ['original', 'Original', 'The first look, blue and white']].map(([k, a, b]) => `<button data-look="${k}" aria-pressed="${now === k}">${picture(k)}<b>${a}</b><small>${b}</small></button>`).join('')}</div>
     <p class="note">Every theme uses the live map, and the saved map of Córdoba when there is no signal.</p>
     <h2>Language</h2><div class="pickone" role="group" aria-label="Language">${[['en', 'English'], ['es', 'Español']].map(([k, a]) => `<button class="word" data-lang="${k}" lang="${k}" aria-pressed="${(S.lang === 'es') === (k === 'es')}" ${walk ? 'disabled' : ''}><b>${a}</b></button>`).join('')}</div>${walk ? '<p class="note">Tap Stop first, then change the language.</p>' : ''}`;
+  if (typeof GUIDE2 !== 'undefined') { const d = document.createElement('div'); d.innerHTML = `<h2>Audio guides</h2><button class="alt" id="keep" style="width:100%">Save for use without signal</button><p class="note">About 10 MB in one language. Best on Wi-Fi.</p>`; box.append(d); (async () => { const x = await audioBox(), f = [GUIDE.file[gl()], GUIDE2.file[gl()]]; if (x && (await Promise.all(f.map(n => x.match(n)))).every(Boolean) && $('#keep')) { $('#keep').textContent = T('Saved on this phone ✓'); $('#keep').disabled = true; } })(); }
   translate(box);
 }
+async function saveAll(b) { b.disabled = true; b.textContent = T('Saving…'); let ok = true; for (const f of [GUIDE.file[gl()], GUIDE2.file[gl()]]) try { ok = await keepAudio(f) && ok; } catch { ok = false; } b.textContent = T(ok ? 'Saved on this phone ✓' : 'It did not work. Try again'); b.disabled = ok; }
 function restyle() {
   const was = look; wear(); if (was === look) return; levels(); rest.setStyle({ color: C.ahead }); casing.setStyle({ color: C.casing, weight: C.case + 2 }); bold.setStyle({ color: C.route, weight: C.wide + 2 });
   walk ? refresh() : draw(false); measure();
@@ -936,7 +962,7 @@ $('#gear').onclick = () => { settings(); $('#settings').hidden = false; $('#sett
 let worn = look; // iPhone Safari only repaints the area behind the clock on a fresh start
 const shut = () => { if (worn !== look && !walk && CSS.supports('-webkit-touch-callout', 'none')) return location.reload(); worn = look; $('#settings').hidden = true; $('#gear').focus({ preventScroll: true }); };
 $('#settings').onclick = e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.id === 'shut') return shut();
+  const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.id === 'shut') return shut(); if (b.id === 'keep') return saveAll(b);
   if (b.dataset.look) { S.look = b.dataset.look; save(); restyle(); settings(); $(`#settings [data-look=${S.look}]`).focus({ preventScroll: true }); }
   if (b.dataset.lang && b.dataset.lang !== (S.lang || 'en')) { S.lang = b.dataset.lang; save(); location.reload(); }
 };

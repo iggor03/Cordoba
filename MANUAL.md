@@ -71,7 +71,7 @@ Search for these and change them:
 1. Title, description and `apple-mobile-web-app-title` at the top.
 2. `cordoba-walk` (3 places): where the phone stores your choices. **Must be different for every city.** All sites under iggor03.github.io share the same storage, so two cities with the same name would mix up their data. The same goes for the boxes `cordoba-…` in `sw.js` and `cordoba-audio` in both files.
 3. `S.start`: the first stop of each day (`mezquita`).
-4. `AREA` (how far the map goes) and `map.setView` (where it opens).
+4. `AREA` (how far the map goes), `minZoom` (how far you can zoom out) and `map.setView` (where it opens). See "How big the map is".
 5. `probe.src`: one map tile inside the city, used to test for signal.
 6. Headings: "All of Córdoba", "Mezquita and the old town", "Squares and patios".
 7. "Good to know" and the note with the date the hours were checked.
@@ -108,10 +108,31 @@ Look everything up fresh. Never copy hours or prices from memory.
 
    Save the answer and run `make_food.py`. Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
 4. **Food prices.** See the next chapter. New for every city.
-5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`, coloured by `themes2.py`. Keep it small, about 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
+5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`, coloured by `themes2.py`. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
 6. **Languages.** See the chapter below.
 7. **Audio guides.** See the chapter below.
 8. **Tutorial video** (optional): scripts in the kit.
+
+## How big the map is
+
+**The map always covers the whole city centre and a bit more.** How much more is chosen for each city, because they differ in size. Never copy Córdoba's area.
+
+1. Start with the whole centre: the old town, the main shopping and food streets, and the main station if it is close.
+2. Make sure every chosen sight, the place where we stay and the station we arrive at are inside, unless they are a trip out of town. Those are marked `far`.
+3. Add a margin on every side, so nothing important sits at the edge and there is room to wander. As a guide:
+
+   | City | Example | Whole map, about |
+   |---|---|---|
+   | Small, centre crossed on foot in 20 minutes | Ronda, Toledo | 4 by 4 km |
+   | Medium | Córdoba, Seville | 7 by 9 km |
+   | Large, with several central districts | Madrid, Prague | 10 by 12 km |
+   | Very large | London, Paris | 14 by 16 km, or only the districts we visit plus a margin |
+
+   These are starting points. Look at the real city and choose: a river, a hill or a park can mean more on one side and less on another. Tell the user which area was chosen and why, in one sentence.
+4. Set `AREA` to the south-west and north-east corners. Set `minZoom` so the whole area just fits on a phone: 13.5 for Córdoba, about 1 lower when the area is twice as wide.
+5. A bigger live map costs no space on GitHub, because it is loaded while you look at it. Only the saved map for no signal takes space: that one covers the centre with the sights, not the whole area.
+6. Food places cover at least the centre and the streets around every sight. If that gives more than about 800 places, keep the area and leave out chain shops and small groceries first, so the phone stays fast.
+7. In a large city, keep each day in one walkable part. Say which metro or bus goes between the parts, because the app only works out walking routes.
 
 ## Food prices: always compared with the city itself
 
@@ -184,6 +205,7 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 
 - [ ] Every sight: position at the entrance, hours, closed days, price and source checked this month
 - [ ] Shortest route is right for day 1, day 2 and both
+- [ ] The map covers the whole centre and a sensible margin for this city, with all sights, the place we stay and the station inside
 - [ ] Food prices are from this city, in its own currency, and none of the Córdoba numbers are left in `food.js`
 - [ ] Food: currency, 7 typical prices with at least 5 sources each, checked places, dishes
 - [ ] No text about Córdoba left: search all files for "rdoba", "Mezquita" and "€"
@@ -213,3 +235,4 @@ Córdoba stays the master. Whenever it gets a new function:
 - 27 Dec 2026: path that follows you, Food, Settings with themes and Spanish, Go to, prices, coffee, tutorial video.
 - 28 Dec 2026: Mezquita audio guide, 14 place audio guides, scrollable tabs, bigger map, weak signal fixes, panel fix, this manual.
 - 28 Dec 2026, evening: German, Russian and Mandarin. Price levels compared with typical prices in the city, currency setting. Manual made complete enough to start without the old chat.
+- 28 Dec 2026, night: rule for how big the map is in each city.

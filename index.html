@@ -283,7 +283,8 @@ const wear = () => { look = wanted(); C = LOOKS[look]; document.documentElement.
 wear();
 
 /* ---------- map ---------- */
-const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 14.5, maxZoom: 19, maxBounds: [[37.852, -4.803], [37.902, -4.756]], maxBoundsViscosity: 1, bounceAtZoomLimits: false });
+const AREA = [[37.834, -4.820], [37.920, -4.739]]; // how far the map goes: about 7 by 9.5 km. The live map covers all of it, the saved map only the old town
+const map = L.map('map', { zoomControl: false, attributionControl: false, zoomSnap: .25, minZoom: 13.5, maxZoom: 19, maxBounds: AREA, maxBoundsViscosity: 1, bounceAtZoomLimits: false });
 map.setView([37.8795, -4.7805], 16);
 map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 202; map.createPane('live').style.zIndex = 203;
 const sets = {}, layersOf = k => { // the saved map in the colours of a look
@@ -431,7 +432,7 @@ function places() {
     <p class="note">The extra distance is how much longer that day's best route becomes. Places you add are saved on this phone, and shared when you walk together.</p>`;
 }
 function pick() { $('#head').innerHTML = `<h1>Tap the map</h1><p>Tap the exact spot. You can name it afterwards.</p><div class="row"><button class="alt" id="nopick">Cancel</button></div>`; $('#body').innerHTML = ''; }
-const inTown = a => a[0] > 37.8685 && a[0] < 37.8955 && a[1] > -4.7965 && a[1] < -4.7625;
+const inTown = a => a[0] > AREA[0][0] && a[0] < AREA[1][0] && a[1] > AREA[0][1] && a[1] < AREA[1][1];
 let hits = [];
 const clean = t => String(t || '').replace(/[<>&"]/g, ' ').trim().slice(0, 60);
 async function measureFar(p) { // real walking distances to every other place
@@ -440,7 +441,7 @@ async function measureFar(p) { // real walking distances to every other place
     S.far[p.id] = Object.fromEntries(all.map((x, i) => [x.id, r.distances[0][i + 1]]).filter(x => x[1] != null)); save(); } catch {}
 }
 async function create(name, spot) {
-  if (!inTown(spot)) return say('Outside the map', 'That place is too far from the old town for a walking route.');
+  if (!inTown(spot)) return say('Outside the map', 'That place is too far from Córdoba for a walking route.');
   const p = { id: 'c' + Date.now(), day: 0, custom: true, name: clean(name) || 'My place', kind: 'Your place', at: [+spot[0].toFixed(6), +spot[1].toFixed(6)], stay: 20 };
   await measureFar(p);
   PLACES.push(p); by[p.id] = p; S.custom.push(p); picking = null; save(); put('custom/' + p.id, entry(p)); note({ k: 'new', i: p.id, n: p.name }); view = 'places'; show(p.id);
@@ -454,16 +455,16 @@ async function find(text) {
   if (!live) return note('Searching needs the GitHub version and a signal. You can still tap a spot on the map.');
   note('Searching…');
   try {
-    hits = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=-4.7965,37.8955,-4.7625,37.8685&q=' + encodeURIComponent(text))).json();
+    hits = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=' + [AREA[0][1], AREA[1][0], AREA[1][1], AREA[0][0]] + '&q=' + encodeURIComponent(text))).json();
     box.innerHTML = hits.length ? hits.map((h, i) => `<button class="stop off" data-hit="${i}"><i>+</i><span><b></b><small></small></span></button>`).join('') : '';
-    if (!hits.length) return note('Nothing found in the old town. Try the Spanish name, or tap the spot on the map.');
+    if (!hits.length) return note('Nothing found in Córdoba. Try the Spanish name, or tap the spot on the map.');
     box.querySelectorAll('.stop').forEach((b, i) => { const [a, ...r] = hits[i].display_name.split(', '); b.querySelector('b').textContent = hits[i].name || a; b.querySelector('small').textContent = r.slice(0, 2).join(', '); });
   } catch { note('Search did not work just now. Tap the spot on the map instead.'); }
 }
 map.on('click', async e => {
   if (!picking || picking === 'busy') return; picking = 'busy'; const a = [e.latlng.lat, e.latlng.lng]; let name = '';
   if (live) try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${a[0]}&lon=${a[1]}`)).json(); name = r.name || [r.address?.road, r.address?.house_number].filter(Boolean).join(' '); } catch {}
-  picking = true; if (inTown(a)) await create(name, a); else { picking = null; render(); say('Outside the map', 'Pick a spot closer to the old town.'); }
+  picking = true; if (inTown(a)) await create(name, a); else { picking = null; render(); say('Outside the map', 'Pick a spot closer to the city.'); }
 });
 
 /* ---------- walking together: one shared trip on several phones ---------- */
@@ -846,7 +847,7 @@ function locate(follow) {
   if (!navigator.geolocation) return no(1);
   watch = navigator.geolocation.watchPosition(g => {
     const here = [g.coords.latitude, g.coords.longitude], inside = inTown(here);
-    if (!inside) { if (first) { first = false; say('You are not in Córdoba yet', 'Your position will appear once you reach the old town.'); if (walk) { walk = null; stopGuide(); draw(false); } } return; }
+    if (!inside) { if (first) { first = false; say('You are not in Córdoba yet', 'Your position will appear once you reach the city.'); if (walk) { walk = null; stopGuide(); draw(false); } } return; }
     if (Date.now() - compassAt > 3000 && g.coords.speed > .7 && g.coords.heading >= 0) face(g.coords.heading, .6);
     place(here, walk || turning); if (first) { centre(17.5); first = false; if (wantTurn) { wantTurn = false; setTurn(true); } if (S.start[S.day] === 'me') draw(false); else render(); }
     if (walk) progress(g.coords.accuracy);

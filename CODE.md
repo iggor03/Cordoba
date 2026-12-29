@@ -1,6 +1,6 @@
 # The code
 
-For Claude, or anyone who changes the code. `MANUAL.md` says what the app does and which data a city needs. This file says how the code works and how to copy it without new bugs. Last updated: 28 December 2026.
+For Claude, or anyone who changes the code. `MANUAL.md` says what the app does and which data a city needs. This file says how the code works and how to copy it without new bugs. Last updated: 29 December 2026.
 
 **The code in this repository is the real thing.** It already contains every fix. This file explains it and does not replace it. If the two disagree, the code is right: correct this file.
 
@@ -19,7 +19,7 @@ The functions are then the same. New data can still hold new mistakes, such as a
 ## How it is built
 
 - One page, `index.html`, plain JavaScript, no framework and no build step. The map is Leaflet 1.9.4, included as a file.
-- Order of loading: a tiny script at the top sets the theme and language before anything is drawn and loads the one language file. Then `leaflet.js`, `places.js`, `routes.js`, `food.js`, `themes.js`, `guide.js`, and last the big script.
+- Order of loading: a tiny script at the top sets the theme and language before anything is drawn and loads the one language file. Then `leaflet.js`, `places.js`, `routes.js`, `food.js`, `info.js`, `themes.js`, `guide.js`, and last the big script.
 - The big script stands between `{` and `}`, so its names are not visible from outside. Tests that need them add an `Object.assign(window, {...})` before the last lines.
 - `state -> draw() -> page`: a tap changes `S`, then `save()`, then `draw()` draws the map and `render()` the panel. Nothing is changed in the page directly.
 
@@ -44,6 +44,7 @@ Only what goes through `put(path, value)` reaches the other phones.
 | Part | Main functions |
 |---|---|
 | Food and price levels | `FOODS`, `PRICED`, `money`, `fare`, `suits`, `foodPage`, `foodList`, `foodCard`, `ensure`, `addFood` |
+| Info tab | `infoPage`, `pairs`, `INFO` in `info.js` |
 | Languages | `T` (one text), `translate` (a piece of the page), `foodWord` |
 | Shortest route | `shortest` (exact, up to 16 stops), `nearly` (above that), `dist`, `guess` |
 | Street paths | `path`, `overStreets` (from the saved paths), `findPath` (asked from the foot router) |
@@ -59,7 +60,7 @@ Only what goes through `put(path, value)` reaches the other phones.
 
 ### Without signal (sw.js)
 
-- Three boxes: `cordoba-14` for the app, `cordoba-map-1` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
+- Three boxes: `cordoba-16` for the app, `cordoba-map-1` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
 - App files: the newest version if it answers within 5 seconds, otherwise the saved one. Map pictures: the saved one first. Audio is handled by the page.
 - Every new file must be added to `CORE`, once. Raise the number in `CACHE` with every update.
 

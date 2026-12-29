@@ -54,6 +54,8 @@ The gear button opens Settings: theme (Light, Dark, Automatic or Original) and l
 
 - `places.js`: sights, opening hours, prices and tips
 - `food.js`: places to eat, food shops, typical dishes and typical prices
+- `info.js`: the Info tab about the city and region
+- `CODE.md`: how the code works
 - `MANUAL.md`: how everything works, and how to make this app for another city
 - `routes.js`: walking distances and street paths
 - `es.js`, `de.js`, `ru.js`, `zh.js`: texts in the other languages

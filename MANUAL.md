@@ -1,7 +1,7 @@
 # City walking app: the manual
 
 How this app is built, and how to make the same app for another city. Written for a person and for Claude.
-The Córdoba app in this repository is the master copy. Last updated: 28 December 2026.
+The Córdoba app in this repository is the master copy. Last updated: 29 December 2026.
 
 **This repository is all that is needed.** It holds the finished app, this manual, and `city-kit.zip` with every script. No old chat is needed. Nothing here is a password: the shared trip's database address is kept only on the phones.
 
@@ -33,6 +33,7 @@ The Córdoba app in this repository is the master copy. Last updated: 28 Decembe
 - Food: about 450 places with filters for meal, coffee, price and local food, typical dishes, search, and the typical price of coffee, breakfast, set lunch, dinner, beer, snacks and quick meals in that city.
 - Go to: walk to one single place. History: go back to any earlier point.
 - Shared trip between phones, through the user's own free Firebase database.
+- Info: a short introduction to the city and the region, key facts, history, tips, typical food and useful words.
 - Settings for one phone only: theme (Light, Dark, Automatic, Original), language (English, Spanish, German, Russian, Mandarin), save audio for offline.
 - Audio guides with text: one long guide for the main sight, short ones for places with a real history.
 - Works without signal in the old town: saved map, all texts, and saved audio.
@@ -59,7 +60,8 @@ The Córdoba app in this repository is the master copy. Last updated: 28 Decembe
 | `food.js` | Places to eat, dishes, currency, typical prices, checked prices | New |
 | `guide.js`, `*.m4a` | Audio guide texts, times and recordings | New |
 | `themes.js` | Positions of the themed map pictures, and the recolouring code (`MAP_PAINT`) | New positions, same code |
-| `es.js`, `de.js`, `ru.js`, `zh.js` | One file per language. `places` is the city, the rest is the app. Made by `build.js` in the kit | New `places`, and the texts that name the city |
+| `info.js` | Everything in the Info tab, and the short note about typical food in the Food tab | New |
+| `es.js`, `de.js`, `ru.js`, `zh.js` | One file per language. `places` is the city, the rest is the app. Made by `build.js` in the kit | New `places` and `info`, and the texts that name the city |
 | `tiles/`, `light-*.webp`, `dark-*.webp` | Saved map of the old town, in three colour sets | New |
 | `CODE.md` | How the code works, how to copy it, and the bugs already fixed | Same |
 | `MANUAL.md`, `city-kit.zip` | This manual and the scripts | Same, keep them in Córdoba only and link to them |
@@ -108,7 +110,8 @@ Look everything up fresh. Never copy hours or prices from memory.
    ```
 
    Save the answer and run `make_food.py`. Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
-4. **Food prices.** See the next chapter. New for every city.
+4. **Food prices.** See "Food prices" below. New for every city.
+   **Short note about typical food.** Every city has one, at the top of the Food tab: 3 to 5 dishes of that region, each with two or three words of explanation, in one or two sentences. It is `food` in `info.js`. Take dishes from the region itself, not general dishes of the country. The full list with places stays in `DISHES`.
 5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`, coloured by `themes2.py`. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
 6. **Languages.** See the chapter below.
 7. **Audio guides.** See the chapter below.
@@ -135,6 +138,24 @@ Look everything up fresh. Never copy hours or prices from memory.
 6. Food places cover at least the centre and the streets around every sight. If that gives more than about 800 places, keep the area and leave out chain shops and small groceries first, so the phone stays fast.
 7. In a large city, keep each day in one walkable part. Say which metro or bus goes between the parts, because the app only works out walking routes.
 
+## The Info tab
+
+Every city has an Info tab as the last tab. All its texts are in `info.js`, and it must be readable in about two minutes:
+
+| Part | What to write |
+|---|---|
+| `title`, `intro` | Welcome, then two short paragraphs: where the city is, why it matters, what it feels like today |
+| `facts` | People, region, language, money, usual weather in January and July |
+| `history` | 4 to 6 moments with a year, one or two sentences each. Choose the ones that explain the sights on the map |
+| `regionTitle`, `region` | Two short paragraphs about the region: where it is, its capital, what makes it different |
+| `tips` | 3 to 5 local customs: meal times, shop hours, tips, tap water. Only what a visitor needs |
+| `speak`, `words` | The local language (its two-letter code) and 5 useful words. Hidden for people who use the app in that language |
+| `food` | The short note about typical food, also shown in the Food tab |
+
+- Look up every fact, with an official source: the statistics office for people, the weather service for the temperatures, the tourist office or UNESCO for history. Write the sources in the comment at the top of the file.
+- Write it plainly and neutrally. No advertising words, and no opinions about politics or religion.
+- Translate it: part `@info` in the language files, one line for each text, in the same order as in `info.js`. `build.js` stops if one is missing.
+
 ## Food prices: always compared with the city itself
 
 Never use fixed limits such as "cheap is under €15". Fifteen euros is a lot for lunch in one country and nothing in another. Every place is compared with the **typical (median) price in that city for the same kind of food**.
@@ -158,7 +179,8 @@ Never use fixed limits such as "cheap is under €15". Fifteen euros is a lot fo
 3. **Checked places.** `FOOD_PRICE`: what one person really spends, as a number, from the restaurant's own site or TheFork, otherwise the middle of the range in a city guide. If two sources disagree a lot, leave the place out.
 4. **The levels** are worked out by the app: at least 20% below typical is cheap, at least 25% above is expensive, the rest is medium. Meals are compared with `dinner`, sweets with `snack`. Burger, kebab and sandwich places count as cheap when their price is that far below a dinner.
 5. A place without a checked price gets the typical price of its kind, and the app says so. Never invent a price.
-6. Write the sources and the month in the comment above the numbers. Look them up again if they are more than a year old.
+6. The Food tab always says in one sentence how the levels work: "Price levels compare each place with the typical (median) price in this city." The full rule stands under "Typical prices".
+7. Write the sources and the month in the comment above the numbers. Look them up again if they are more than a year old.
 
 ## Languages
 
@@ -166,7 +188,7 @@ Standard for every city: **English, Spanish, German, Russian and Mandarin**, plu
 
 - The sources are in the kit, folder `languages`: `keys.json` (all English texts, in order), `patterns.json` (sentences with a number or name in them), `food-kinds.json`, and `es.txt`, `de.txt`, `ru.txt`, `zh.txt`. Every line has the same number as its English text.
 - `node build.js APP_FOLDER` checks the numbering and writes the `.js` files. It warns when a number in a text differs from the English.
-- For a new city: translate the 22 or so sights in `@places` and change the lines that name Córdoba. The rest is ready.
+- For a new city: translate the 22 or so sights in `@places` and the Info tab in `@info`, and change the lines that name Córdoba. The rest is ready.
 - For a new language: copy `de.txt`, translate it, add the code in `build.js`, in `LANG` and `money` in `index.html`, in the first script of `index.html` (two places on that line), and in `CORE` in `sw.js`.
 - Translate meaning, not words. German uses du, Russian uses вы. Russian uses forms such as "Остановок: 9", which fit every number. Names of streets and places stay in the local spelling, so people can find the signs. Russian and Mandarin show the local name next to the translated one for the main sights.
 - Test each one with `t24.py`: it opens every page and lists texts that are still in English and buttons that are too narrow.
@@ -208,6 +230,8 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] Shortest route is right for day 1, day 2 and both
 - [ ] The map covers the whole centre and a sensible margin for this city, with all sights, the place we stay and the station inside
 - [ ] Food prices are from this city, in its own currency, and none of the Córdoba numbers are left in `food.js`
+- [ ] Info tab: every fact checked, about this city and region, in all languages
+- [ ] Short note about typical food is about this region
 - [ ] Food: currency, 7 typical prices with at least 5 sources each, checked places, dishes
 - [ ] No text about Córdoba left: search all files for "rdoba", "Mezquita" and "€"
 - [ ] `cordoba-walk` and all `cordoba-` boxes renamed
@@ -218,7 +242,7 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] No database address, invite link or personal data in the repository
 - [ ] README, icon and this manual updated
 
-The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
+The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices, `t27` Info tab and food note. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
 
 ## Keep this up to date
 
@@ -237,3 +261,4 @@ Córdoba stays the master. Whenever it gets a new function:
 - 28 Dec 2026: Mezquita audio guide, 14 place audio guides, scrollable tabs, bigger map, weak signal fixes, panel fix, this manual.
 - 28 Dec 2026, evening: German, Russian and Mandarin. Price levels compared with typical prices in the city, currency setting. Manual made complete enough to start without the old chat.
 - 28 Dec 2026, night: rule for how big the map is in each city.
+- 29 Dec 2026: Info tab (`info.js`), short note about typical food, one sentence about how the price levels work.

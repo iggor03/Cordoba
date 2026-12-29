@@ -34,7 +34,7 @@ The Córdoba app in this repository is the master copy. Last updated: 29 Decembe
 - Go to: walk to one single place. History: go back to any earlier point.
 - Shared trip between phones, through the user's own free Firebase database.
 - Info: a short introduction to the city and the region, key facts, history, tips, typical food and useful words.
-- Settings for one phone only: theme (Light, Dark, Automatic), language (English, Spanish, German, Russian, Mandarin), save audio for offline.
+- Settings for one phone only: theme (the city's own, Light, Dark), language (English, Spanish, German, Russian, Mandarin), save audio for offline.
 - Audio guides with text: one long guide for the main sight, short ones for places with a real history.
 - Works without signal in the old town: saved map, all texts, and saved audio.
 
@@ -59,10 +59,11 @@ The Córdoba app in this repository is the master copy. Last updated: 29 Decembe
 | `routes.js` | Walking distances, street paths, list of saved map pictures | New |
 | `food.js` | Places to eat, dishes, currency, typical prices, checked prices | New |
 | `guide.js`, `*.m4a` | Audio guide texts, times and recordings | New |
-| `themes.js` | The recolouring code (`MAP_PAINT`) that paints the map for Dark | Same |
+| `themes.js` | The recolouring code (`MAP_PAINT`) that paints the map for Dark and for the city's theme | Same |
+| `city-theme.js` | The city's own theme: its colours, its small logo, its name | New |
 | `info.js` | Everything in the Info tab, and the short note about typical food in the Food tab | New |
 | `es.js`, `de.js`, `ru.js`, `zh.js` | One file per language. `places` is the city, the rest is the app. Made by `build.js` in the kit | New `places` and `info`, and the texts that name the city |
-| `tiles/` | Saved map of the centre, one set in the normal colours. The phone paints it for Dark | New |
+| `tiles/` | Saved map of the centre, one set in the normal colours. The phone paints it for the other themes | New |
 | `CODE.md` | How the code works, how to copy it, and the bugs already fixed | Same |
 | `MANUAL.md`, `city-kit.zip` | This manual and the scripts | Same, keep them in Córdoba only and link to them |
 | `manifest.json`, `icon.png`, `README.md` | Name and icon | New |
@@ -79,7 +80,7 @@ Search for these and change them:
 6. Headings: "All of Córdoba", "Mezquita and the old town", "Squares and patios".
 7. "Good to know" and the note with the date the hours were checked.
 8. Messages that name Córdoba (search the file for "rdoba"), the food search text, "nearest to the Mezquita" with `by.mezquita`, and "Local Cordoban cooking".
-9. Themes: nothing to change. See "Themes" below.
+9. Themes: nothing to change in `index.html`. The city's own theme is in `city-theme.js`. See "Themes" below.
 10. The audio part: `hasAudio`, `openTour`, `gPage` and the first row of the audio list use the id `mezquita` for the long guide. The small floor plan (`#plan`) is drawn for that building: draw a new one, with a position for each stop.
 11. `HOLIDAYS`: the public holidays of the new country and region. On those days a sight uses its Sunday hours. Look them up for the year of the trip: Easter and some others move every year.
 12. Emergency number, ID and free entry rules in "Good to know": different in every country.
@@ -112,7 +113,7 @@ Look everything up fresh. Never copy hours or prices from memory.
    Save the answer and run `make_food.py`. Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
 4. **Food prices.** See "Food prices" below. New for every city.
    **Short note about typical food.** Every city has one, at the top of the Food tab: 3 to 5 dishes of that region, each with two or three words of explanation, in one or two sentences. It is `food` in `info.js`. Take dishes from the region itself, not general dishes of the country. The full list with places stays in `DISHES`.
-5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`. One set in the normal colours is enough: list the pictures in `SAVED_MAP` in `routes.js` and in `MAPS` in `sw.js`. The phone paints them for Dark. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
+5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`. One set in the normal colours is enough: list the pictures in `SAVED_MAP` in `routes.js` and in `MAPS` in `sw.js`. The phone paints them for the other themes. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
 6. **Languages.** See the chapter below.
 7. **Audio guides.** See the chapter below.
 8. **Tutorial video** (optional): scripts in the kit.
@@ -137,19 +138,60 @@ A small city such as Córdoba needs none. In a large city, or when the user asks
 
 ## Themes
 
-The themes are the same in every city and belong to none. **Never put a landmark, a local pattern or the colours of one city into a theme.** No arches, lanterns, flags or football colours.
+Every city app has exactly three themes, in this order:
 
-| Theme | Look |
-|---|---|
-| Light | Blue and white, with the normal colours of the street map. Blue route and pins |
-| Dark | Night blue, with blue water and green parks. Bright blue route and pins |
-| Automatic | Light or Dark, following the phone |
+| Theme | Look | In a new city |
+|---|---|---|
+| **The city's own** | Colours of the city and a small logo in a corner of the map. **Everyone sees this one first** | New, made for that city |
+| **Light** | Blue and white, normal map colours, blue route and pins | Exactly the same |
+| **Dark** | Night blue, blue water, green parks, bright blue route and pins | Exactly the same |
 
-- Light is what everyone sees first.
-- In all of them visited is orange, closed is red, and your own position is the blue dot.
-- The pin is the same drop shape everywhere, and the font is Figtree.
-- Only the app icon (`icon.png`) may show something of the city.
-- To change a theme, change it in Córdoba first, then copy it to the other cities. The colours are in four places: the `:root` lines (the first is Light, `data-look=dark` is Dark), `LOOKS`, `SWATCH` in `index.html`, and `MAP_PAINT` in `themes.js`.
+Light and Dark never show anything of a city. Everything that belongs to the city is in one file, `city-theme.js`, and nowhere else. Never copy Córdoba's red arches to another city.
+
+### Making the city's own theme
+
+1. **Choose one landmark** that people know the city by, and that is on the map. It becomes the logo.
+2. **Choose the colours from the real city**: building material, roofs, tiles, water, light. Look at photos of the landmark and the streets around it. Take one strong main colour, one pale background, and one or two supporting colours. It must feel like the place, not like a flag.
+3. **Fill in `city-theme.js`:**
+
+   | Part | What it is |
+   |---|---|
+   | `name`, `note` | Shown in Settings: the city's name, and a few words about where the colours come from |
+   | `dark` | `true` if the background is dark. Normally `false`, because Dark exists already |
+   | `page` | The panel: `back`, `soft` (boxes), `line`, `text`, `quiet` (small text), `main` (buttons, links, pins), `bar` (row of tabs), `seen` (visited), `closed`, and the colour of the text on each |
+   | `route` | The walking line, its edge, and the part for later |
+   | `map` | Twelve colours the street map is painted with |
+   | `logo` | The small drawing, as SVG |
+
+4. **Draw the logo.** 64 by 64, on a rounded square in the pale background colour. Simple shapes in 3 to 5 of the theme's colours, clear at 48 pixels. No letters, no thin lines, under 6,000 characters. It is always an own, simplified drawing. It appears above the panel, bottom left on the map, and on the theme's card in Settings.
+5. **What stays the same in every city:** visited is orange or yellow, closed is red, your own position is the blue dot, the pin is the same drop shape, the font is Figtree. Water stays blue or blue-green and parks stay green, only in tones that fit.
+6. **If the main colour is orange, yellow or blue:** visited must still stand out from the pins, so make the pins darker. Pins must not look like the blue dot.
+7. **Translate** `name` and `note`: they are the last two lines of part `@info` in the language files. Then run `build.js`.
+8. **Check** with `node check-theme.js APP_FOLDER` (kit, folder `languages`). It tests that all text can be read and that pins, visited pins, water and parks can be told apart. Fix every line that says BAD.
+9. **Look** at it on day 1, a sight, Food, Settings and during a walk (`t28.py` takes the pictures), and show the user a picture before going on.
+
+### Ideas for some cities
+
+Starting points only. Check them against real photos.
+
+| City | Logo | Colours |
+|---|---|---|
+| Córdoba | Double red and cream arch of the Mezquita | Brick red, cream, sand, orange-tree green |
+| Barcelona | The towers of the Sagrada Família, or a Gaudí mosaic lizard shape in own style | Warm sandstone background, deep sea blue-green for the main colour, small touches of Gaudí's broken tiles: turquoise, yellow, coral |
+| Warsaw | Old Town house fronts with Sigismund's Column | Pale plaster yellow background, brick or wine red for the main colour, copper-roof green |
+| Copenhagen | Gabled harbour houses of Nyhavn with a boat, or a twisted copper spire | Pale sea grey background, harbour blue-green for the main colour, touches of house red and ochre |
+| Any other | The building or view on most postcards | The colours you see when you stand in front of it |
+
+### What not to use
+
+- No coat of arms, city brand, flag, football club or company logo.
+- No modern artwork. Many are protected, such as the Little Mermaid statue in Copenhagen. Choose an old building or a general view, and draw it yourself.
+- No photos and no pictures from the web.
+- Nothing religious or political as a message. A famous church, mosque or synagogue as a building is fine.
+
+### Changing Light or Dark
+
+Only in Córdoba, then for all cities. The colours are in the `:root` lines, `LOOKS` and `SWATCH` in `index.html`, and `MAP_PAINT` in `themes.js`.
 
 ## How big the map is
 
@@ -270,8 +312,9 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] Food: currency, 7 typical prices with at least 5 sources each, checked places, dishes
 - [ ] No text about Córdoba left: search all files for "rdoba", "Mezquita" and "€"
 - [ ] `cordoba-walk` and all `cordoba-` boxes renamed
-- [ ] Themes: identical to Córdoba, with nothing of any one city in them
-- [ ] All languages: no English left, no cut-off buttons, both themes
+- [ ] Light and Dark: identical to Córdoba, with nothing of any one city in them
+- [ ] The city's own theme: own logo and colours, comes up first, `check-theme.js` finds nothing, name and note translated
+- [ ] All languages: no English left, no cut-off buttons, all three themes
 - [ ] Audio plays, only for places with a real story, text next to it
 - [ ] Demo walk, real walk, go to one place, history, shared trip with two phones
 - [ ] No signal: map, texts and saved audio still work. Weak signal: the map comes by itself
@@ -286,7 +329,7 @@ The tests are in the kit, folder `tests`. Start a web server in the app folder o
 
 1. Build and test every new function, design change and bug fix in Córdoba.
 2. In the same step, update the manuals: this one if a file, a step or a city line changed, `CODE.md` if the code works differently or a bug was fixed. Put changed scripts in `city-kit.zip`.
-3. Raise the version, which is the number in `CACHE` in `sw.js` (`cordoba-19` is version 19), and add a line to "Changes" with that number.
+3. Raise the version, which is the number in `CACHE` in `sw.js` (`cordoba-20` is version 20), and add a line to "Changes" with that number.
 4. Add the change to "Waiting for the other cities" below.
 5. When enough has collected, or before a trip to that city, update the city once, in its own chat.
 
@@ -304,12 +347,14 @@ Then tell the Córdoba chat that the city is up to date, so the list below can b
 
 | City | Repository | Has everything up to version |
 |---|---|---|
-| Córdoba (master) | iggor03/Cordoba | 19 |
+| Córdoba (master) | iggor03/Cordoba | 20 |
 | Barcelona | iggor03/Barcelona | 18 |
 
 ### Waiting for the other cities
 
 - **Version 19, themes:** Light is the blue and white look, a new coloured Dark, "Original" is gone. In `index.html` the `:root` colours, the `data-look=dark` styles, `LOOKS`, `SWATCH`, the Settings choices and the script at the top. `themes.js` as a whole. Two theme texts changed and two went, in every language.
+
+- **Version 20, city theme:** three themes: the city's own first, then Light and Dark. "Automatic" is gone, with its two texts in every language. New file `city-theme.js`, made new for each city as described in "Themes". Copy from Córdoba: `themes.js` as a whole, and in `index.html` the script at the top, the `data-look=city` styles, `#mark`, `OWN`, `wanted`, `SWATCH`, `picture` and the Settings choices. Add `city-theme.js` to `CORE` in `sw.js`. `build.js` reads two more texts.
 
 ### Waiting for Córdoba
 
@@ -333,3 +378,4 @@ Made in Barcelona, not yet in the master:
 - 29 Dec 2026: how to do any number of days, and public transport. Both come from the Barcelona app.
 - 29 Dec 2026, version 19: the blue and white look is now Light. New coloured Dark. The black and white themes and "Original" are gone.
 - 29 Dec 2026: "How we work": Córdoba first, other cities in one bigger update.
+- 29 Dec 2026, version 20: every city has its own theme, shown first (`city-theme.js`). Light and Dark are the same everywhere. Automatic is gone. The river is blue in the painted maps again.

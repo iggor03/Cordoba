@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-/* The themes belong to no city: Light (blue and white) and Dark (night blue with bright pins) */
+/* Light (blue and white) and Dark (night blue) are the same in every city. The third theme is the city's own: city-theme.js */
 :root{color-scheme:light;--bg:#fff;--ink:#17202f;--dim:#566175;--line:#dfe3ea;--soft:#eef2f9;--blue:#1f4e9e;--red:#b13d24;--fill:#1f4e9e;--seen:#d95f02}
 :root{--on:#fff;--onseen:#fff;--star:#b13d24;--bar:var(--bg);--panel:var(--fill);--onpanel:#fff}
 :root[data-look=dark]{color-scheme:dark;--bg:#111826;--ink:#eaf0fa;--dim:#a5b1c6;--line:#2a364b;--soft:#1d283b;--blue:#8dbbff;--red:#ff8f7d;--fill:#6ba6ff;--seen:#ffa24f;--on:#0a1424;--onseen:#231303;--star:#ff8f7d;--panel:#22304a;--onpanel:#eaf0fa}
@@ -20,9 +20,12 @@ h1,h2,h3{font-family:inherit;font-weight:700;letter-spacing:-.01em;line-height:1
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>
+</style><script src="city-theme.js"></script>
+<script>
 // colours and language of this phone, set before anything is drawn
-(() => { let s = {}; try { s = JSON.parse(localStorage.getItem('cordoba-walk')) || {}; } catch {} const l = s.look; document.documentElement.dataset.look = l === 'dark' || l === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'; if (/^(es|de|ru|zh)$/.test(s.lang)) { document.documentElement.lang = s.lang === 'zh' ? 'zh-CN' : s.lang; document.write('<script src="' + s.lang + '.js"><\/script>'); } })();
+(() => { let s = {}; try { s = JSON.parse(localStorage.getItem('cordoba-walk')) || {}; } catch {} const own = typeof CITY_THEME !== 'undefined', l = s.look; document.documentElement.dataset.look = l === 'dark' ? 'dark' : l === 'light' || l === 'original' || !own ? 'light' : 'city';
+if (own) { const p = CITY_THEME.page, m = document.createElement('style'); m.textContent = `:root[data-look=city]{color-scheme:${CITY_THEME.dark ? 'dark' : 'light'};--bg:${p.back};--ink:${p.text};--dim:${p.quiet};--line:${p.line};--soft:${p.soft};--blue:${p.main};--red:${p.closed};--fill:${p.main};--on:${p.onMain};--seen:${p.seen};--onseen:${p.onSeen};--star:${p.main};--bar:${p.bar};--onbar:${p.onBar};--panel:${p.bar};--onpanel:${p.onBar};--ground:${CITY_THEME.map.ground}}`; document.head.append(m); }
+if (/^(es|de|ru|zh)$/.test(s.lang)) { document.documentElement.lang = s.lang === 'zh' ? 'zh-CN' : s.lang; document.write('<script src="' + s.lang + '.js"><\/script>'); } })();
 </script></head><body>
 <style>
 #app{position:relative;height:100%;max-width:520px;margin:auto;overflow:hidden;overflow:clip;background:var(--bg)}
@@ -43,6 +46,9 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 .pin.seen b{color:var(--onseen)}
 .pin.on{transform:rotate(var(--r,0deg)) scale(1.25);transform-origin:50% 100%}
 .food{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #1f4e9e;color:#1f4e9e;box-shadow:0 1px 4px #0005;font:700 18px/21px Figtree,sans-serif;text-align:center}.food.seen{background:var(--seen);border-color:#fff;color:#fff}
+[data-look=city] #map{background:var(--ground)}[data-look=city] .top button{color:var(--onbar)}[data-look=city] .top button[aria-pressed=true]{background:var(--bg);color:var(--fill)}
+[data-look=city] .food{background:var(--bg);border-color:var(--fill);color:var(--fill)}[data-look=city] .food.seen{background:var(--seen);border-color:var(--bg);color:var(--onseen)}[data-look=city] #here button{background:var(--bg);color:var(--fill)}[data-look=city] #here .row button+button{background:#ffffff2b;color:var(--onpanel)}
+#mark{display:none;position:absolute;left:12px;bottom:calc(100% + 12px);width:52px;height:52px;pointer-events:none;border-radius:13px;box-shadow:0 2px 10px #0004}#mark svg{display:block;width:100%;height:100%}[data-look=city] #sheet:not(.raised) #mark{display:block}
 [data-look=dark] #map{background:#141c2b}[data-look=dark] #sheet{box-shadow:0 -1px 0 #2a364b,0 -8px 30px #0008}[data-look=dark] .top,[data-look=dark] .side button,[data-look=dark] #gear{box-shadow:0 0 0 1px #2a364b,0 3px 14px #0007}
 [data-look=dark] #credit{background:#111826cc;color:#c3cee0}[data-look=dark] #credit a{color:#8dbbff}
 [data-look=dark] .food{background:#1d283b;border-color:#6ba6ff;color:#8dbbff}[data-look=dark] .food.seen{background:var(--seen);border-color:var(--bg);color:var(--onseen)}
@@ -130,7 +136,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-actio
   <section id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="gt"></section>
   <section id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="sett"></section>
   <div id="here" hidden role="status"></div>
-  <section id="sheet" aria-label="Your walk">
+  <section id="sheet" aria-label="Your walk"><div id="mark" aria-hidden="true"></div>
     <button id="grab" aria-label="Open or close the list"><i></i></button>
     <div id="head"></div>
     <div id="body"></div>
@@ -286,7 +292,10 @@ function warning(p, at) {
 const LOOKS = {
   light: { route: '#1f4e9e', wide: 5, casing: '#fff', case: 10, pin: '#1f4e9e', seen: '#d95f02', edge: '#fff', ahead: '#6f93d3', bar: '#1f4e9e', tint: { restaurant: '#b13d24', quick: '#b13d24', cafe: '#8a5a2b', bakery: '#c4417c', ice: '#c4417c', bar: '#6a48a8', grocery: '#2c7a4b' } },
   dark: { route: '#4f97ff', wide: 5, casing: '#0d1420', case: 10, pin: '#6ba6ff', seen: '#ffa24f', edge: '#0d1420', ahead: '#4a72ad', bar: '#111826', tint: { restaurant: '#ff8a70', quick: '#ff8a70', cafe: '#e0ab6c', bakery: '#ff94c2', ice: '#ff94c2', bar: '#b99cff', grocery: '#6fdc98' } } };
-const night = matchMedia('(prefers-color-scheme:dark)'), wanted = () => S.look === 'auto' ? night.matches ? 'dark' : 'light' : S.look === 'dark' ? 'dark' : 'light';
+// the city's own theme comes from city-theme.js. It is what everybody sees first
+const OWN = typeof CITY_THEME === 'undefined' ? null : CITY_THEME;
+if (OWN) { const p = OWN.page, r = OWN.route; LOOKS.city = { route: r.line, wide: 5, casing: r.edge, case: 10, pin: p.main, seen: p.seen, edge: r.edge, ahead: r.later, bar: p.bar, tint: LOOKS[OWN.dark ? 'dark' : 'light'].tint }; $('#mark').innerHTML = OWN.logo; }
+const wanted = () => S.look === 'dark' ? 'dark' : S.look === 'light' || S.look === 'original' || !OWN ? 'light' : 'city';
 let look = wanted(), C = LOOKS[look];
 const wear = () => { look = wanted(); C = LOOKS[look]; document.documentElement.dataset.look = look; document.querySelector('meta[name=theme-color]').content = C.bar; };
 wear();
@@ -299,7 +308,7 @@ map.createPane('far').style.zIndex = 201; map.createPane('near').style.zIndex = 
 // weak signal: a picture that fails is hidden and asked for again, a little later each time
 const again = (alive, go, n = 0) => setTimeout(() => { if (alive()) navigator.onLine === false ? again(alive, go, n) : go(n + 1); }, Math.min(30, 2 * 2 ** n) * 1000);
 let gotMap = false, told = false;
-// the saved pictures exist once, in the normal colours. For Dark the phone paints them, one after the other
+// the saved pictures exist once, in the normal colours. For the other themes the phone paints them, one after the other
 const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; let painter = Promise.resolve();
 const painted = (f, k) => new Promise((ok, no) => { const i = new Image(); i.onerror = no; i.onload = () => { try { const t = document.createElement('canvas'); t.width = i.naturalWidth; t.height = i.naturalHeight; const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, t.width, t.height); MAP_PAINT.run(k, d.data); x.putImageData(d, 0, 0); t.toBlob(b => ok(b ? URL.createObjectURL(b) : f)); } catch { ok(f); } }; i.src = f; });
 const saved = (f, b, l, k) => { const plain = k === 'light', o = L.imageOverlay(plain ? f : EMPTY, b, { pane: l }); let n = 0;
@@ -312,7 +321,7 @@ const sets = {}, layersOf = k => { // the saved map in the colours of a look
   if (!sets[k]) { sets[k] = { far: L.layerGroup(), near: L.layerGroup() }; SAVED_MAP.forEach(([l, f, b]) => saved(f, b, l, k).addTo(sets[k][l])); } return sets[k];
 };
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-// the live street map, painted in the colours of the dark look on this phone
+// the live street map, painted in the colours of the chosen theme on this phone
 const Painted = L.GridLayer.extend({ createTile(c, done) {
   const t = document.createElement('canvas'), i = new Image(), k = this.options.look; t.width = t.height = 256; i.crossOrigin = 'anonymous';
   i.onload = () => { try { const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 256, 256); MAP_PAINT.run(k, d.data); x.putImageData(d, 0, 0); done(null, t); } catch (e) { t.width = 0; done(e, t); } };
@@ -966,12 +975,13 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tour').hidden)
 
 /* ---------- settings: only for this phone ---------- */
 const SWATCH = { light: ['#efece6', '#fff', '#fff', '#1f4e9e', '#1f4e9e', '#dfe3ea'], dark: ['#182234', '#3a4a66', '#22304a', '#4f97ff', '#6ba6ff', '#22304a'] };
+if (OWN) SWATCH.city = [OWN.map.ground, OWN.map.street, OWN.page.bar, OWN.route.line, OWN.page.main, OWN.page.back];
 const picture = k => { const one = (k, x) => { const [ground, road, bar, route, pin, sheet_] = SWATCH[k]; return `<g clip-path="url(#c${x})"><path fill="${ground}" d="M0 0h160v92H0z"/><path d="M-5 60 60 30l50 40 60-30M60 30V-5M110 70v30" stroke="${road}" stroke-width="9" fill="none"/><path d="M28 45 60 30l50 40 26-13" stroke="${route}" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="28" cy="45" r="7" fill="${pin}"/><circle cx="136" cy="57" r="7" fill="${pin}"/><rect x="8" y="6" width="144" height="13" rx="5" fill="${bar}"/><path d="M0 78h160v14H0z" fill="${sheet_}"/></g>`; };
-  return `<svg viewBox="0 0 160 92" aria-hidden="true"><defs><clipPath id="c${k}0"><path d="M0 0h160v92H0z"/></clipPath><clipPath id="c${k}1"><path d="M100 0h60v92H60z"/></clipPath></defs>${k === 'auto' ? one('light', k + 0) + one('dark', k + 1) : one(k, k + 0)}</svg>`; };
+  return `<svg viewBox="0 0 160 92" aria-hidden="true"><defs><clipPath id="c${k}0"><path d="M0 0h160v92H0z"/></clipPath></defs>${one(k, k + 0)}${k === 'city' ? `<svg x="8" y="50" width="34" height="34">${OWN.logo}</svg>` : ''}</svg>`; };
 function settings() {
-  const now = S.look === 'dark' || S.look === 'auto' ? S.look : 'light', box = $('#settings');
+  const now = wanted(), box = $('#settings');
   box.innerHTML = `<header><h1 id="sett">Settings</h1><button class="alt" id="shut">Close</button></header><p class="note" style="margin-top:0">Only for this phone. Nobody else sees these changes.</p>
-    <h2>Theme</h2><div class="pickone" role="group" aria-label="Theme">${[['light', 'Light', 'Blue and white'], ['dark', 'Dark', 'Night blue, bright pins'], ['auto', 'Automatic', 'Follows the light or dark mode of your phone']].map(([k, a, b]) => `<button data-look="${k}" aria-pressed="${now === k}">${picture(k)}<b>${a}</b><small>${b}</small></button>`).join('')}</div>
+    <h2>Theme</h2><div class="pickone" role="group" aria-label="Theme">${[...(OWN ? [['city', OWN.name, OWN.note]] : []), ['light', 'Light', 'Blue and white'], ['dark', 'Dark', 'Night blue, bright pins']].map(([k, a, b]) => `<button data-look="${k}" aria-pressed="${now === k}">${picture(k)}<b>${a}</b><small>${b}</small></button>`).join('')}</div>
     <p class="note">Every theme uses the live map, and the saved map of Córdoba when there is no signal.</p>
     <h2>Language</h2><div class="pickone" role="group" aria-label="Language">${Object.entries(LANG).map(([k, a]) => `<button class="word" data-lang="${k}" lang="${k}" aria-pressed="${(TX ? S.lang : 'en') === k}" ${walk ? 'disabled' : ''}><b>${a}</b></button>`).join('')}</div>${walk ? '<p class="note">Tap Stop first, then change the language.</p>' : ''}`;
   if (typeof GUIDE2 !== 'undefined') { const d = document.createElement('div'); d.innerHTML = `<h2>Audio guides</h2><button class="alt" id="keep" style="width:100%">Save for use without signal</button><p class="note">About 10 MB in one language. Best on Wi-Fi.</p>`; box.append(d); (async () => { const x = await audioBox(), f = [GUIDE.file[gl()], GUIDE2.file[gl()]]; if (x && (await Promise.all(f.map(n => x.match(n)))).every(Boolean) && $('#keep')) { $('#keep').textContent = T('Saved on this phone ✓'); $('#keep').disabled = true; } })(); }
@@ -982,7 +992,6 @@ function restyle() {
   const was = look; wear(); if (was === look) return; levels(); rest.setStyle({ color: C.ahead }); casing.setStyle({ color: C.casing, weight: C.case + 2 }); bold.setStyle({ color: C.route, weight: C.wide + 2 });
   walk ? refresh() : draw(false); measure();
 }
-night.addEventListener?.('change', () => { if (S.look === 'auto') restyle(); });
 document.fonts?.ready.then(() => measure());
 $('#gear').onclick = () => { settings(); $('#settings').hidden = false; $('#settings').scrollTop = 0; $('#shut').focus({ preventScroll: true }); };
 let worn = look; // iPhone Safari only repaints the area behind the clock on a fresh start

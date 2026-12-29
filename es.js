@@ -291,8 +291,6 @@ words: {
   "Only for this phone. Nobody else sees these changes.": "Solo para este móvil. Nadie más ve estos cambios.",
   "Theme": "Tema",
   "Language": "Idioma",
-  "Automatic": "Automático",
-  "Follows the light or dark mode of your phone": "Sigue el modo claro u oscuro de tu móvil",
   "Light": "Claro",
   "Blue and white": "Azul y blanco",
   "Dark": "Oscuro",
@@ -363,7 +361,9 @@ words: {
   "Please": "Por favor",
   "The bill, please": "La cuenta, por favor",
   "Where is…?": "¿Dónde está…?",
-  "Salmorejo (thick cold tomato soup), flamenquín (fried pork and ham roll), rabo de toro (oxtail stew) and fried aubergine with cane honey.": "Salmorejo (sopa fría y espesa de tomate), flamenquín (rollo frito de cerdo y jamón), rabo de toro y berenjenas fritas con miel de caña."
+  "Salmorejo (thick cold tomato soup), flamenquín (fried pork and ham roll), rabo de toro (oxtail stew) and fried aubergine with cane honey.": "Salmorejo (sopa fría y espesa de tomate), flamenquín (rollo frito de cerdo y jamón), rabo de toro y berenjenas fritas con miel de caña.",
+  "Córdoba": "Córdoba",
+  "Colours of the Mezquita arches": "Los colores de los arcos de la Mezquita"
 },
 // sentences with numbers or names in them. $T1 translates part 1, $D day, $C day with a capital, $M month, $H number
 like: [

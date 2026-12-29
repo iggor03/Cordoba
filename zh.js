@@ -291,8 +291,6 @@ words: {
   "Only for this phone. Nobody else sees these changes.": "仅限这部手机，其他人看不到这些更改。",
   "Theme": "主题",
   "Language": "语言",
-  "Automatic": "自动",
-  "Follows the light or dark mode of your phone": "跟随手机的浅色或深色模式",
   "Light": "浅色",
   "Blue and white": "蓝白配色",
   "Dark": "深色",
@@ -363,7 +361,9 @@ words: {
   "Please": "请",
   "The bill, please": "请结账",
   "Where is…?": "……在哪里？",
-  "Salmorejo (thick cold tomato soup), flamenquín (fried pork and ham roll), rabo de toro (oxtail stew) and fried aubergine with cane honey.": "Salmorejo（浓稠的番茄冷汤）、flamenquín（炸猪肉火腿卷）、rabo de toro（炖牛尾）和甘蔗糖浆炸茄子。"
+  "Salmorejo (thick cold tomato soup), flamenquín (fried pork and ham roll), rabo de toro (oxtail stew) and fried aubergine with cane honey.": "Salmorejo（浓稠的番茄冷汤）、flamenquín（炸猪肉火腿卷）、rabo de toro（炖牛尾）和甘蔗糖浆炸茄子。",
+  "Córdoba": "科尔多瓦",
+  "Colours of the Mezquita arches": "清真寺大教堂拱门的色彩"
 },
 // sentences with numbers or names in them. $T1 translates part 1, $D day, $C day with a capital, $M month, $H number
 like: [

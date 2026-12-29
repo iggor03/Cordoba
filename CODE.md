@@ -8,7 +8,7 @@ For Claude, or anyone who changes the code. `MANUAL.md` says what the app does a
 
 1. Copy all files. Never write a function again from a description.
 2. Change only the city lines (list in `MANUAL.md`, "Lines in index.html that belong to Córdoba") and the data files. No tidying up, renaming or improving on the way.
-3. Same design: the four themes, colours, fonts, pins and icons stay exactly the same in every city. Only `icon.png` is new.
+3. Same design: both themes, colours, fonts, pins and icons stay exactly the same in every city. Only `icon.png` is new.
 4. Compare with the master: `git diff --no-index CORDOBA/index.html NEW/index.html`, and the same for `sw.js`. Every changed line must be a city line. Put anything else back. `leaflet.js`, `leaflet.css` and `themes.js` must be identical.
 5. Run `node --check` on every `.js` file, and on the last script of `index.html` saved as a file.
 6. Run all tests from `city-kit.zip`. They use Córdoba names, positions and counts, so change those first. Run them on the untouched Córdoba app too: a test that fails there is a problem of the test.
@@ -60,7 +60,7 @@ Only what goes through `put(path, value)` reaches the other phones.
 
 ### Without signal (sw.js)
 
-- Three boxes: `cordoba-18` for the app, `cordoba-map-2` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
+- Three boxes: `cordoba-19` for the app, `cordoba-map-2` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
 - App files: the newest version if it answers within 5 seconds, otherwise the saved one. Map pictures: the saved one first. Audio is handled by the page.
 - Every new file must be added to `CORE`, once. Raise the number in `CACHE` with every update.
 
@@ -81,7 +81,7 @@ Use them gently: no bulk downloads, and always show the OpenStreetMap credit.
 1. Search for a name before using it. The script is long, and two things with one name stop the whole app.
 2. A new English text needs a line in `keys.json` and in every language file, then run `build.js`.
 3. Text from people or from the shared trip goes through `clean()` before it is shown.
-4. Check in all four themes, all languages, at 360 and 393 pixels wide, and without signal.
+4. Check in both themes, all languages, at 360 and 393 pixels wide, and without signal.
 5. Raise `CACHE`, run the tests, update this file and the list of changes in `MANUAL.md`.
 
 ## Bugs we already fixed: check that they stay fixed
@@ -91,7 +91,7 @@ Use them gently: no bulk downloads, and always show the OpenStreetMap credit.
 | Map stayed empty with weak signal | The app tried the live map only once | It keeps trying, with the saved map below it | `t21` |
 | Saved map gone after an update | The update cleared everything first | Map pictures and audio have their own boxes that updates leave alone | `t21` |
 | Pulling the panel up moved the page, uncovered the camera area and slid sideways | The panel used the class name `top` of the tab bar | It is called `raised`, and the panel cannot slide sideways | `t23` |
-| Light and Dark maps were blurry | They were saved pictures, enlarged | The live map is recoloured on the phone | `t20` |
+| The Dark map was blurry | It was saved pictures, enlarged | The live map is recoloured on the phone | `t20` |
 | Tabs squeezed together | Too many for the width | The tab row scrolls sideways | `t24` |
 | "Location is off" with no way forward | iPhone needs permission in two places | The app shows the steps and a Try again button | `t16` |
 | Price filters hard to find | They were hidden among the others | They have their own row | `t26` |

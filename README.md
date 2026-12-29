@@ -48,7 +48,7 @@ Paste the database address in the app under Places, Walking together, then tap I
 
 ## Settings
 
-The gear button opens Settings: theme (Light, Dark, Automatic or Original) and language (English, Spanish, German, Russian or Mandarin). Both are saved on that phone only and never shared.
+The gear button opens Settings: theme (Light, Dark or Automatic) and language (English, Spanish, German, Russian or Mandarin). Both are saved on that phone only and never shared.
 
 ## Change it
 
@@ -59,7 +59,7 @@ The gear button opens Settings: theme (Light, Dark, Automatic or Original) and l
 - `MANUAL.md`: how everything works, and how to make this app for another city
 - `routes.js`: walking distances and street paths
 - `es.js`, `de.js`, `ru.js`, `zh.js`: texts in the other languages
-- `themes.js`: paints the map for the Light and Dark themes
+- `themes.js`: paints the map for the Dark theme
 - `index.html`: the app
 
 Map data © OpenStreetMap contributors (openstreetmap.org/copyright). Walking routes by routing.openstreetmap.de. Map code: Leaflet.

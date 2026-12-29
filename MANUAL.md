@@ -34,7 +34,7 @@ The Córdoba app in this repository is the master copy. Last updated: 29 Decembe
 - Go to: walk to one single place. History: go back to any earlier point.
 - Shared trip between phones, through the user's own free Firebase database.
 - Info: a short introduction to the city and the region, key facts, history, tips, typical food and useful words.
-- Settings for one phone only: theme (Light, Dark, Automatic, Original), language (English, Spanish, German, Russian, Mandarin), save audio for offline.
+- Settings for one phone only: theme (Light, Dark, Automatic), language (English, Spanish, German, Russian, Mandarin), save audio for offline.
 - Audio guides with text: one long guide for the main sight, short ones for places with a real history.
 - Works without signal in the old town: saved map, all texts, and saved audio.
 
@@ -59,10 +59,10 @@ The Córdoba app in this repository is the master copy. Last updated: 29 Decembe
 | `routes.js` | Walking distances, street paths, list of saved map pictures | New |
 | `food.js` | Places to eat, dishes, currency, typical prices, checked prices | New |
 | `guide.js`, `*.m4a` | Audio guide texts, times and recordings | New |
-| `themes.js` | The recolouring code (`MAP_PAINT`) that paints the map for Light and Dark | Same |
+| `themes.js` | The recolouring code (`MAP_PAINT`) that paints the map for Dark | Same |
 | `info.js` | Everything in the Info tab, and the short note about typical food in the Food tab | New |
 | `es.js`, `de.js`, `ru.js`, `zh.js` | One file per language. `places` is the city, the rest is the app. Made by `build.js` in the kit | New `places` and `info`, and the texts that name the city |
-| `tiles/` | Saved map of the centre, one set in the normal colours. The phone paints it for Light and Dark | New |
+| `tiles/` | Saved map of the centre, one set in the normal colours. The phone paints it for Dark | New |
 | `CODE.md` | How the code works, how to copy it, and the bugs already fixed | Same |
 | `MANUAL.md`, `city-kit.zip` | This manual and the scripts | Same, keep them in Córdoba only and link to them |
 | `manifest.json`, `icon.png`, `README.md` | Name and icon | New |
@@ -112,7 +112,7 @@ Look everything up fresh. Never copy hours or prices from memory.
    Save the answer and run `make_food.py`. Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
 4. **Food prices.** See "Food prices" below. New for every city.
    **Short note about typical food.** Every city has one, at the top of the Food tab: 3 to 5 dishes of that region, each with two or three words of explanation, in one or two sentences. It is `food` in `info.js`. Take dishes from the region itself, not general dishes of the country. The full list with places stays in `DISHES`.
-5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`. One set in the normal colours is enough: list the pictures in `SAVED_MAP` in `routes.js` and in `MAPS` in `sw.js`. The phone paints them for Light and Dark. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
+5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`. One set in the normal colours is enough: list the pictures in `SAVED_MAP` in `routes.js` and in `MAPS` in `sw.js`. The phone paints them for Dark. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
 6. **Languages.** See the chapter below.
 7. **Audio guides.** See the chapter below.
 8. **Tutorial video** (optional): scripts in the kit.
@@ -141,15 +141,15 @@ The themes are the same in every city and belong to none. **Never put a landmark
 
 | Theme | Look |
 |---|---|
-| Light | White and light grey, black route and pins |
-| Dark | Near black and dark grey, white route and pins |
+| Light | Blue and white, with the normal colours of the street map. Blue route and pins |
+| Dark | Night blue, with blue water and green parks. Bright blue route and pins |
 | Automatic | Light or Dark, following the phone |
-| Original | White with a blue route and pins |
 
+- Light is what everyone sees first.
 - In all of them visited is orange, closed is red, and your own position is the blue dot.
 - The pin is the same drop shape everywhere, and the font is Figtree.
 - Only the app icon (`icon.png`) may show something of the city.
-- To change a theme, change it in Córdoba first, then copy it to the other cities. The colours are in four places: the `:root[data-look=...]` lines, `LOOKS`, `SWATCH` in `index.html`, and `MAP_PAINT` in `themes.js`.
+- To change a theme, change it in Córdoba first, then copy it to the other cities. The colours are in four places: the `:root` lines (the first is Light, `data-look=dark` is Dark), `LOOKS`, `SWATCH` in `index.html`, and `MAP_PAINT` in `themes.js`.
 
 ## How big the map is
 
@@ -271,7 +271,7 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] No text about Córdoba left: search all files for "rdoba", "Mezquita" and "€"
 - [ ] `cordoba-walk` and all `cordoba-` boxes renamed
 - [ ] Themes: identical to Córdoba, with nothing of any one city in them
-- [ ] All languages: no English left, no cut-off buttons, all four themes
+- [ ] All languages: no English left, no cut-off buttons, both themes
 - [ ] Audio plays, only for places with a real story, text next to it
 - [ ] Demo walk, real walk, go to one place, history, shared trip with two phones
 - [ ] No signal: map, texts and saved audio still work. Weak signal: the map comes by itself
@@ -301,3 +301,4 @@ Córdoba stays the master. Whenever it gets a new function:
 - 29 Dec 2026: Light and Dark no longer show the Mezquita. Neutral themes for every city, one pin shape, one set of saved map pictures.
 - 29 Dec 2026: times just before a full hour are right again.
 - 29 Dec 2026: how to do any number of days, and public transport. Both come from the Barcelona app.
+- 29 Dec 2026: the blue and white look is now Light. New coloured Dark. The black and white themes and "Original" are gone.

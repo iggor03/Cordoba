@@ -268,7 +268,7 @@ function path(a, b) {
 }
 
 /* ---------- opening hours ---------- */
-const mins = t => { const [h, m] = t.split(':'); return +h * 60 + +m; }, clock = m => `${Math.floor(m / 60) % 24}:${String(Math.round(m) % 60).padStart(2, '0')}`;
+const mins = t => { const [h, m] = t.split(':'); return +h * 60 + +m; }, clock = m => { m = Math.round(m); return `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`; };
 const dateOf = n => { const [y, m, d] = S.date.split('-'); return new Date(+y, m - 1, +d + n); };
 const dayOf = p => S.skip.includes(p.id) ? 0 : S.added[p.id] || p.day, isSeen = id => S.seen.includes(id);
 const dayDate = p => dateOf((S.added[p.id] || p.day) === 2 ? 1 : 0), DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

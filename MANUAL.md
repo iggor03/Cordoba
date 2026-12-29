@@ -259,7 +259,7 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] No database address, invite link or personal data in the repository
 - [ ] README, icon and this manual updated
 
-The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices, `t27` Info tab and food note, `t28` pictures of every theme. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
+The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices, `t27` Info tab and food note, `t28` pictures of every theme, `t29` times in the list. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
 
 ## Keep this up to date
 
@@ -280,3 +280,4 @@ Córdoba stays the master. Whenever it gets a new function:
 - 28 Dec 2026, night: rule for how big the map is in each city.
 - 29 Dec 2026: Info tab (`info.js`), short note about typical food, one sentence about how the price levels work.
 - 29 Dec 2026: Light and Dark no longer show the Mezquita. Neutral themes for every city, one pin shape, one set of saved map pictures.
+- 29 Dec 2026: times just before a full hour are right again.

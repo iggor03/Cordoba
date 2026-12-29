@@ -60,7 +60,7 @@ Only what goes through `put(path, value)` reaches the other phones.
 
 ### Without signal (sw.js)
 
-- Three boxes: `cordoba-17` for the app, `cordoba-map-2` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
+- Three boxes: `cordoba-18` for the app, `cordoba-map-2` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
 - App files: the newest version if it answers within 5 seconds, otherwise the saved one. Map pictures: the saved one first. Audio is handled by the page.
 - Every new file must be added to `CORE`, once. Raise the number in `CACHE` with every update.
 
@@ -96,6 +96,7 @@ Use them gently: no bulk downloads, and always show the OpenStreetMap credit.
 | "Location is off" with no way forward | iPhone needs permission in two places | The app shows the steps and a Try again button | `t16` |
 | Price filters hard to find | They were hidden among the others | They have their own row | `t26` |
 | Whole app stopped after a small change | Two things in the code had the same name (`clock`, `ask`, `L`) | Search for a name before using it, then check the code | `node --check`, any test |
+| A time just before a full hour showed the hour before (12:00 for 13:00) | Hours were cut off, minutes were rounded | `clock` rounds first, then splits | `t29` |
 | Texts left in English after a change | The English text no longer matched the language file | Change both together | `t24` |
 | Buttons cut off in German and Russian | Longer words | Shorter words chosen | `t24` |
 

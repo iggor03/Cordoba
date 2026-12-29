@@ -80,8 +80,8 @@ Search for these and change them:
 7. "Good to know" and the note with the date the hours were checked.
 8. Messages that name Córdoba (search the file for "rdoba"), the food search text, "nearest to the Mezquita" with `by.mezquita`, and "Local Cordoban cooking".
 9. Themes: nothing to change. See "Themes" below.
-10. The audio part: `hasAudio`, `openTour` and the first row of the audio list use the id `mezquita` for the long guide.
-11. `HOLIDAYS`: the public holidays of the new country and region. On those days a sight uses its Sunday hours.
+10. The audio part: `hasAudio`, `openTour`, `gPage` and the first row of the audio list use the id `mezquita` for the long guide. The small floor plan (`#plan`) is drawn for that building: draw a new one, with a position for each stop.
+11. `HOLIDAYS`: the public holidays of the new country and region. On those days a sight uses its Sunday hours. Look them up for the year of the trip: Easter and some others move every year.
 12. Emergency number, ID and free entry rules in "Good to know": different in every country.
 13. The kitchen hours in `HINT` (lunch 13:00 to 16:00, dinner from 20:00 is Spanish).
 14. "Typical prices in Córdoba", "December 2026", and "Set lunch", if the country has no such thing.
@@ -93,7 +93,7 @@ When you change an English text, change it in `keys.json` and all language files
 
 Look everything up fresh. Never copy hours or prices from memory.
 
-1. **Sights.** About 16 for two days, grouped so that each day is one area. Exact position, winter or summer hours, closed days, price, visit time, one paragraph, one thing to look for, one tip. Official sites first. Hours format: `'10:00-14:00,17:00-20:00'`, Sunday first, `''` for closed.
+1. **Sights.** About 16 for two days, 26 for four, grouped so that each day is one area. Exact position, winter or summer hours, closed days, price, visit time, one paragraph, one thing to look for, one tip. Official sites first. Hours format: `'10:00-14:00,17:00-20:00'`, Sunday first, `''` for closed.
    In `places.js`: `id, day, name, kind, at:[lat, lng], stay` (minutes)`, price, hours, shut, odd, say, look, tip, site`. The ids are used everywhere, so keep them short and never change them later.
 2. **Walking distances and street paths** (`routes.js`).
    - All distances: `https://routing.openstreetmap.de/routed-foot/table/v1/foot/LNG,LAT;LNG,LAT?annotations=distance`. Longitude comes first.
@@ -116,6 +116,24 @@ Look everything up fresh. Never copy hours or prices from memory.
 6. **Languages.** See the chapter below.
 7. **Audio guides.** See the chapter below.
 8. **Tutorial video** (optional): scripts in the kit.
+
+## How many days
+
+Córdoba is made for two days, and "1", "2" and "3" (both days) stand in its code in many places. **Barcelona has the same app for any number of days.** For a trip that is not two days, take that part from https://github.com/iggor03/Barcelona and do not invent it again:
+
+1. `NDAYS` is the number of days, `ALL = NDAYS + 1` is the tab with every day, and `EACHDAY` is the list of days. With `NDAYS = 2` it works like Córdoba.
+2. Find every place with `git diff --no-index Cordoba/index.html Barcelona/index.html` and look for these three names: tabs, `S.start`, `dayDate`, `onDay`, `list`, `choices`, `places`, `receive`, `host`, `goBack` and the tap handler at the end.
+3. A day tab, a heading and a first stop for each day. The last tab is called "All days", or "Both" for two days.
+4. For one day, leave out the "All days" tab and the buttons for moving a place to another day.
+5. About 6 to 9 sights a day, each day in one area. Test every day tab, moving a place between days, and sharing with two phones.
+
+## Public transport
+
+A small city such as Córdoba needs none. In a large city, or when the user asks for it, take it from Barcelona too:
+
+- `go` in `places.js`: the nearest metro, train or bus for each sight, such as `go: { metro: "Liceu (L3)" }`. It is shown as "Getting there".
+- `transit` in `index.html`: a link that opens the way by public transport in Google Maps. It also appears between two stops when the walk is longer than `FARWALK` (1,200 metres).
+- "Getting around" in the day list: how each day starts and ends, which ticket is best, the way from the airport, and when the last metro runs. Look all of it up fresh, because lines and prices change every year.
 
 ## Themes
 
@@ -152,7 +170,7 @@ The themes are the same in every city and belong to none. **Never put a landmark
 4. Set `AREA` to the south-west and north-east corners. Set `minZoom` so the whole area just fits on a phone: 13.5 for Córdoba, about 1 lower when the area is twice as wide.
 5. A bigger live map costs no space on GitHub, because it is loaded while you look at it. Only the saved map for no signal takes space: that one covers the centre with the sights, not the whole area.
 6. Food places cover at least the centre and the streets around every sight. If that gives more than about 800 places, keep the area and leave out chain shops and small groceries first, so the phone stays fast.
-7. In a large city, keep each day in one walkable part. Say which metro or bus goes between the parts, because the app only works out walking routes.
+7. In a large city, keep each day in one walkable part. The app only works out walking routes, so add public transport: see that chapter.
 
 ## The Info tab
 
@@ -243,7 +261,8 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 ## Checklist before you say it is ready
 
 - [ ] Every sight: position at the entrance, hours, closed days, price and source checked this month
-- [ ] Shortest route is right for day 1, day 2 and both
+- [ ] Shortest route is right for every day and for all days together
+- [ ] Large city: nearest metro, train or bus for each sight, tickets and last departures checked
 - [ ] The map covers the whole centre and a sensible margin for this city, with all sights, the place we stay and the station inside
 - [ ] Food prices are from this city, in its own currency, and none of the Córdoba numbers are left in `food.js`
 - [ ] Info tab: every fact checked, about this city and region, in all languages
@@ -281,3 +300,4 @@ Córdoba stays the master. Whenever it gets a new function:
 - 29 Dec 2026: Info tab (`info.js`), short note about typical food, one sentence about how the price levels work.
 - 29 Dec 2026: Light and Dark no longer show the Mezquita. Neutral themes for every city, one pin shape, one set of saved map pictures.
 - 29 Dec 2026: times just before a full hour are right again.
+- 29 Dec 2026: how to do any number of days, and public transport. Both come from the Barcelona app.

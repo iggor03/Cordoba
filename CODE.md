@@ -82,7 +82,7 @@ Use them gently: no bulk downloads, and always show the OpenStreetMap credit.
 2. A new English text needs a line in `keys.json` and in every language file, then run `build.js`.
 3. Text from people or from the shared trip goes through `clean()` before it is shown.
 4. Check in both themes, all languages, at 360 and 393 pixels wide, and without signal.
-5. Raise `CACHE`, run the tests, update this file and the list of changes in `MANUAL.md`.
+5. Raise `CACHE`, run the tests, update this file, and add the change to "Changes" and "Waiting for the other cities" in `MANUAL.md`.
 
 ## Bugs we already fixed: check that they stay fixed
 

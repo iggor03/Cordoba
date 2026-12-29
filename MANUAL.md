@@ -280,15 +280,45 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 
 The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices, `t27` Info tab and food note, `t28` pictures of every theme, `t29` times in the list. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
 
-## Keep this up to date
+## How we work
 
-Córdoba stays the master. Whenever it gets a new function:
+**Everything new is made in Córdoba, in one chat. The other cities wait and get everything in one bigger update.** Nobody works on two cities at the same time.
 
-1. Build and test it in Córdoba.
-2. Change this manual if a file, a step or a Córdoba-only line changed, and add a line to the list below. Put changed scripts in `city-kit.zip`.
-3. To bring it to another city, take the newest `index.html`, `sw.js` and the shared part of the language files from here, and put that city's own lines back in.
+1. Build and test every new function, design change and bug fix in Córdoba.
+2. In the same step, update the manuals: this one if a file, a step or a city line changed, `CODE.md` if the code works differently or a bug was fixed. Put changed scripts in `city-kit.zip`.
+3. Raise the version, which is the number in `CACHE` in `sw.js` (`cordoba-19` is version 19), and add a line to "Changes" with that number.
+4. Add the change to "Waiting for the other cities" below.
+5. When enough has collected, or before a trip to that city, update the city once, in its own chat.
 
-**Planned next step:** move the Córdoba-only lines from `index.html` into one file, `city.js`. Then every city uses the identical `index.html`, and an update is a plain copy.
+Only a serious bug, such as an app that does not open, goes to the other cities at once. In a city's own chat, only things of that city are changed: sights, hours, prices, food, texts. If a new function is made there anyway, it is brought to Córdoba before any other city gets it.
+
+### Updating a city
+
+Paste this in the chat of that city:
+
+> Update this app to the newest Córdoba version. Clone https://github.com/iggor03/Cordoba again and read "How we work" in MANUAL.md, then CODE.md. Bring over everything listed under "Waiting for the other cities", exactly as it is in Córdoba. Compare index.html, sw.js and themes.js with Córdoba and fix every difference that does not belong to this city. Translate new texts into every language of this app. Raise the CACHE number, run the tests, and give me only the changed files.
+
+Then tell the Córdoba chat that the city is up to date, so the list below can be shortened.
+
+### Where each city stands
+
+| City | Repository | Has everything up to version |
+|---|---|---|
+| Córdoba (master) | iggor03/Cordoba | 19 |
+| Barcelona | iggor03/Barcelona | 18 |
+
+### Waiting for the other cities
+
+- **Version 19, themes:** Light is the blue and white look, a new coloured Dark, "Original" is gone. In `index.html` the `:root` colours, the `data-look=dark` styles, `LOOKS`, `SWATCH`, the Settings choices and the script at the top. `themes.js` as a whole. Two theme texts changed and two went, in every language.
+
+### Waiting for Córdoba
+
+Made in Barcelona, not yet in the master:
+
+- Any number of days (`NDAYS`, `ALL`, `EACHDAY`).
+- Public transport (`go`, `transit`, `FARWALK`, "Getting around").
+
+**Planned after that:** move the city lines from `index.html` into one file, `city.js`. Then every city uses the identical `index.html`, and an update is a plain copy.
 
 ## Changes
 
@@ -301,4 +331,5 @@ Córdoba stays the master. Whenever it gets a new function:
 - 29 Dec 2026: Light and Dark no longer show the Mezquita. Neutral themes for every city, one pin shape, one set of saved map pictures.
 - 29 Dec 2026: times just before a full hour are right again.
 - 29 Dec 2026: how to do any number of days, and public transport. Both come from the Barcelona app.
-- 29 Dec 2026: the blue and white look is now Light. New coloured Dark. The black and white themes and "Original" are gone.
+- 29 Dec 2026, version 19: the blue and white look is now Light. New coloured Dark. The black and white themes and "Original" are gone.
+- 29 Dec 2026: "How we work": Córdoba first, other cities in one bigger update.

@@ -59,10 +59,10 @@ The Córdoba app in this repository is the master copy. Last updated: 29 Decembe
 | `routes.js` | Walking distances, street paths, list of saved map pictures | New |
 | `food.js` | Places to eat, dishes, currency, typical prices, checked prices | New |
 | `guide.js`, `*.m4a` | Audio guide texts, times and recordings | New |
-| `themes.js` | Positions of the themed map pictures, and the recolouring code (`MAP_PAINT`) | New positions, same code |
+| `themes.js` | The recolouring code (`MAP_PAINT`) that paints the map for Light and Dark | Same |
 | `info.js` | Everything in the Info tab, and the short note about typical food in the Food tab | New |
 | `es.js`, `de.js`, `ru.js`, `zh.js` | One file per language. `places` is the city, the rest is the app. Made by `build.js` in the kit | New `places` and `info`, and the texts that name the city |
-| `tiles/`, `light-*.webp`, `dark-*.webp` | Saved map of the old town, in three colour sets | New |
+| `tiles/` | Saved map of the centre, one set in the normal colours. The phone paints it for Light and Dark | New |
 | `CODE.md` | How the code works, how to copy it, and the bugs already fixed | Same |
 | `MANUAL.md`, `city-kit.zip` | This manual and the scripts | Same, keep them in Córdoba only and link to them |
 | `manifest.json`, `icon.png`, `README.md` | Name and icon | New |
@@ -79,7 +79,7 @@ Search for these and change them:
 6. Headings: "All of Córdoba", "Mezquita and the old town", "Squares and patios".
 7. "Good to know" and the note with the date the hours were checked.
 8. Messages that name Córdoba (search the file for "rdoba"), the food search text, "nearest to the Mezquita" with `by.mezquita`, and "Local Cordoban cooking".
-9. Theme names and the arches drawing of the Light theme. Draw something that fits the new city.
+9. Themes: nothing to change. See "Themes" below.
 10. The audio part: `hasAudio`, `openTour` and the first row of the audio list use the id `mezquita` for the long guide.
 11. `HOLIDAYS`: the public holidays of the new country and region. On those days a sight uses its Sunday hours.
 12. Emergency number, ID and free entry rules in "Good to know": different in every country.
@@ -112,10 +112,26 @@ Look everything up fresh. Never copy hours or prices from memory.
    Save the answer and run `make_food.py`. Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
 4. **Food prices.** See "Food prices" below. New for every city.
    **Short note about typical food.** Every city has one, at the top of the Food tab: 3 to 5 dishes of that region, each with two or three words of explanation, in one or two sentences. It is `food` in `info.js`. Take dishes from the region itself, not general dishes of the country. The full list with places stays in `DISHES`.
-5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`, coloured by `themes2.py`. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
+5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`. One set in the normal colours is enough: list the pictures in `SAVED_MAP` in `routes.js` and in `MAPS` in `sw.js`. The phone paints them for Light and Dark. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
 6. **Languages.** See the chapter below.
 7. **Audio guides.** See the chapter below.
 8. **Tutorial video** (optional): scripts in the kit.
+
+## Themes
+
+The themes are the same in every city and belong to none. **Never put a landmark, a local pattern or the colours of one city into a theme.** No arches, lanterns, flags or football colours.
+
+| Theme | Look |
+|---|---|
+| Light | White and light grey, black route and pins |
+| Dark | Near black and dark grey, white route and pins |
+| Automatic | Light or Dark, following the phone |
+| Original | White with a blue route and pins |
+
+- In all of them visited is orange, closed is red, and your own position is the blue dot.
+- The pin is the same drop shape everywhere, and the font is Figtree.
+- Only the app icon (`icon.png`) may show something of the city.
+- To change a theme, change it in Córdoba first, then copy it to the other cities. The colours are in four places: the `:root[data-look=...]` lines, `LOOKS`, `SWATCH` in `index.html`, and `MAP_PAINT` in `themes.js`.
 
 ## How big the map is
 
@@ -235,6 +251,7 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] Food: currency, 7 typical prices with at least 5 sources each, checked places, dishes
 - [ ] No text about Córdoba left: search all files for "rdoba", "Mezquita" and "€"
 - [ ] `cordoba-walk` and all `cordoba-` boxes renamed
+- [ ] Themes: identical to Córdoba, with nothing of any one city in them
 - [ ] All languages: no English left, no cut-off buttons, all four themes
 - [ ] Audio plays, only for places with a real story, text next to it
 - [ ] Demo walk, real walk, go to one place, history, shared trip with two phones
@@ -242,7 +259,7 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] No database address, invite link or personal data in the repository
 - [ ] README, icon and this manual updated
 
-The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices, `t27` Info tab and food note. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
+The tests are in the kit, folder `tests`. Start a web server in the app folder on port 8123 (`python3 -m http.server 8123`), then run each one: `t4` sharing, `t7` history, `t8` walking, `t9` food, `t16` go to, `t20` big map, `t21` weak signal, `t22` audio (needs `rs.py`), `t23` moving the panel, `t24` languages, `t25` languages without signal, `t26` prices, `t27` Info tab and food note, `t28` pictures of every theme. They need Playwright and Chrome. A computer cannot test the real GPS, so walk around the block once.
 
 ## Keep this up to date
 
@@ -262,3 +279,4 @@ Córdoba stays the master. Whenever it gets a new function:
 - 28 Dec 2026, evening: German, Russian and Mandarin. Price levels compared with typical prices in the city, currency setting. Manual made complete enough to start without the old chat.
 - 28 Dec 2026, night: rule for how big the map is in each city.
 - 29 Dec 2026: Info tab (`info.js`), short note about typical food, one sentence about how the price levels work.
+- 29 Dec 2026: Light and Dark no longer show the Mezquita. Neutral themes for every city, one pin shape, one set of saved map pictures.

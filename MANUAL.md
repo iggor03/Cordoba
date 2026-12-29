@@ -107,10 +107,10 @@ Look everything up fresh. Never copy hours or prices from memory.
    [out:json][timeout:60];
    (nwr[amenity~"^(restaurant|cafe|bar|pub|fast_food|ice_cream)$"](SOUTH,WEST,NORTH,EAST);
     nwr[shop~"^(bakery|pastry|confectionery|supermarket|convenience|greengrocer)$"](SOUTH,WEST,NORTH,EAST););
-   out center tags;
+   out meta center;
    ```
 
-   Save the answer and run `make_food.py`. Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
+   Always ask again on the day you build, never reuse an older answer. `meta` adds the date of the last change of each place. Save the answer and run `make_food.py`. Then do the checks for closed and new places in "Keeping it fresh". Then mark the local kitchens by hand (`local`) and write `DISHES`: 6 to 10 dishes of the city, one line about each, and which places the food guides name for it.
 4. **Food prices.** See "Food prices" below. New for every city.
    **Short note about typical food.** Every city has one, at the top of the Food tab: 3 to 5 dishes of that region, each with two or three words of explanation, in one or two sentences. It is `food` in `info.js`. Take dishes from the region itself, not general dishes of the country. The full list with places stays in `DISHES`.
 5. **Saved map.** Pictures of the old town at two zoom levels, put together by `stitch.py`. One set in the normal colours is enough: list the pictures in `SAVED_MAP` in `routes.js` and in `MAPS` in `sw.js`. The phone paints them for the other themes. It covers the centre with all the sights, usually 2 to 6 square km. Do not download map tiles in bulk: OpenStreetMap does not allow it. Always keep the OpenStreetMap credit on the map.
@@ -232,6 +232,36 @@ Every city has an Info tab as the last tab. All its texts are in `info.js`, and 
 - Write it plainly and neutrally. No advertising words, and no opinions about politics or religion.
 - Translate it: part `@info` in the language files, one line for each text, in the same order as in `info.js`. `build.js` stops if one is missing.
 
+## Keeping it fresh
+
+What is live, and what is a snapshot of the day the city was made:
+
+| Part | How fresh |
+|---|---|
+| Street map | Live, always the newest OpenStreetMap. Only the saved map for no signal is a snapshot |
+| Walking paths of own places and "Go to", search | Live |
+| Google Maps, Street View, reviews | Live, one tap away |
+| Food places | Snapshot. OpenStreetMap is kept by volunteers, so it can be months behind |
+| Hours, sight prices, food prices, transport, Info tab | Snapshot |
+
+### When a city is made
+
+1. Look up everything on the day itself. Prices and hours must come from this season: the official site first, and never an article older than 12 months without a second source.
+2. **Closed places.** Check on the web that these are still open: every place with a checked price, every place named in `DISHES`, every local kitchen within 500 metres of a sight, and every place OpenStreetMap has not touched for more than three years. Signs of a closed place: "permanently closed" on Google or TripAdvisor, no review for six months, a dead website, or tags such as `disused:amenity`. Remove closed ones.
+3. **New places.** Search for "new restaurants [city]" and "nuevas aperturas" or the same in the local language, for this year and last year, in at least two local newspapers or food guides. Check the newest Michelin and local guide lists. Add the good ones that are missing, with their position.
+4. The other places, several hundred, cannot all be checked. The Food tab says so, and every place has the button to Google. Never write that a place is open now.
+5. Write the date in the comment at the top of `food.js`, `info.js` and `places.js`, and in the texts "checked on" and "The middle price for one person". Never show a newer date than the real check.
+
+### Before every trip
+
+A city made more than three months ago is refreshed first, about a week before the trip. Paste this in the chat of that city:
+
+> We are going to [city] from [date] to [date]. Refresh the app as described in "Keeping it fresh" in MANUAL.md: ask OpenStreetMap for the food places again and compare them with ours, check for closed and newly opened places, look up hours, holidays, closed days, prices, food prices and transport for these dates, and correct the dates in the app. Give me a short list of what changed, and only the changed files.
+
+- Keep the ids of the sights, so visited marks and history stay. A food place keeps its id as long as its position stays the same.
+- Christmas, Easter, August and public holidays need extra care: many places close or change their hours.
+- The evening before, check the two or three most important sights on their official sites.
+
 ## Food prices: always compared with the city itself
 
 Never use fixed limits such as "cheap is under €15". Fifteen euros is a lot for lunch in one country and nothing in another. Every place is compared with the **typical (median) price in that city for the same kind of food**.
@@ -256,7 +286,7 @@ Never use fixed limits such as "cheap is under €15". Fifteen euros is a lot fo
 4. **The levels** are worked out by the app: at least 20% below typical is cheap, at least 25% above is expensive, the rest is medium. Meals are compared with `dinner`, sweets with `snack`. Burger, kebab and sandwich places count as cheap when their price is that far below a dinner.
 5. A place without a checked price gets the typical price of its kind, and the app says so. Never invent a price.
 6. The Food tab always says in one sentence how the levels work: "Price levels compare each place with the typical (median) price in this city." The full rule stands under "Typical prices".
-7. Write the sources and the month in the comment above the numbers. Look them up again if they are more than a year old.
+7. Write the sources and the month in the comment above the numbers. Look them up again if they are more than three months old, see "Keeping it fresh".
 
 ## Languages
 
@@ -309,6 +339,7 @@ The shared trip needs a Firebase Realtime Database (free, no card): console.fire
 - [ ] Food prices are from this city, in its own currency, and none of the Córdoba numbers are left in `food.js`
 - [ ] Info tab: every fact checked, about this city and region, in all languages
 - [ ] Short note about typical food is about this region
+- [ ] Food places asked for today, closed ones removed, new openings added, dates in the app are real
 - [ ] Food: currency, 7 typical prices with at least 5 sources each, checked places, dishes
 - [ ] No text about Córdoba left: search all files for "rdoba", "Mezquita" and "€"
 - [ ] `cordoba-walk` and all `cordoba-` boxes renamed
@@ -379,3 +410,4 @@ Made in Barcelona, not yet in the master:
 - 29 Dec 2026, version 19: the blue and white look is now Light. New coloured Dark. The black and white themes and "Original" are gone.
 - 29 Dec 2026: "How we work": Córdoba first, other cities in one bigger update.
 - 29 Dec 2026, version 20: every city has its own theme, shown first (`city-theme.js`). Light and Dark are the same everywhere. Automatic is gone. The river is blue in the painted maps again.
+- 29 Dec 2026: "Keeping it fresh": closed and new places, and a refresh before every trip.

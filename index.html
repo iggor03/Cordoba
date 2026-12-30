@@ -193,7 +193,7 @@ function translate(root) {
 }
 if (TX) { translate($('#app')); new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? translate(m.target) : m.addedNodes.forEach(n => n.isConnected && translate(n)))).observe($('#app'), { childList: true, subtree: true, characterData: true }); }
 let view = 'route', picking = null;
-if (S.date < iso(new Date())) S.date = iso(tomorrow);
+{ const end = new Date(S.date + 'T12:00'); end.setDate(end.getDate() + 1); if (isNaN(end) || iso(end) < iso(new Date())) S.date = iso(tomorrow); } // a new date only when the last day of the trip is over, not on its second day
 const save = () => { try { localStorage.setItem('cordoba-walk', JSON.stringify(S)); } catch {} };
 
 /* ---------- distance and shortest route ---------- */

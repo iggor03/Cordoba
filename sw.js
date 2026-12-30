@@ -1,6 +1,6 @@
 // Keeps the app and the saved map on the phone so it opens without signal.
 // The map pictures live in their own box, which an update never empties.
-const CACHE = 'cordoba-24', PICS = 'cordoba-map-2', KEEP = [CACHE, PICS, 'cordoba-audio'];
+const CACHE = 'cordoba-25', PICS = 'cordoba-map-2', KEEP = [CACHE, PICS, 'cordoba-audio'];
 const CORE = ["./", "index.html", "leaflet.css", "leaflet.js", "places.js", "routes.js", "food.js", "info.js", "themes.js", "city-theme.js", "es.js", "de.js", "ru.js", "zh.js", "guide.js", "manifest.json", "icon.png"];
 const MAPS = ["tiles/far00.webp", "tiles/far01.webp", "tiles/far10.webp", "tiles/far11.webp", "tiles/near00.webp", "tiles/near01.webp", "tiles/near02.webp", "tiles/near10.webp", "tiles/near11.webp", "tiles/near12.webp", "tiles/near20.webp", "tiles/near21.webp", "tiles/near22.webp", "tiles/near30.webp", "tiles/near31.webp", "tiles/near32.webp"];
 const older = f => caches.match(f, { ignoreSearch: true });

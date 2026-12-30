@@ -381,7 +381,7 @@ Then tell the Córdoba chat that the city is up to date, so the list below can b
 | City | Repository | Has everything up to version |
 |---|---|---|
 | Córdoba (master) | iggor03/Cordoba | 21 |
-| Barcelona | iggor03/Barcelona | 18 |
+| Barcelona | iggor03/Barcelona | 21 |
 
 ### Waiting for the other cities
 

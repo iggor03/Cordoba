@@ -974,7 +974,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tour
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tour').hidden) $('#tour [data-gx]').click(); });
 
 /* ---------- settings: only for this phone ---------- */
-const SWATCH = { light: ['#efece6', '#fff', '#fff', '#1f4e9e', '#1f4e9e', '#dfe3ea'], dark: ['#182234', '#3a4a66', '#22304a', '#4f97ff', '#6ba6ff', '#22304a'] };
+const SWATCH = { light: ['#efece6', '#fff', '#fff', '#1f4e9e', '#1f4e9e', '#dfe3ea'], dark: ['#26334f', '#0f1726', '#22304a', '#4f97ff', '#6ba6ff', '#22304a'] };
 if (OWN) SWATCH.city = [OWN.map.ground, OWN.map.street, OWN.page.bar, OWN.route.line, OWN.page.main, OWN.page.back];
 const picture = k => { const one = (k, x) => { const [ground, road, bar, route, pin, sheet_] = SWATCH[k]; return `<g clip-path="url(#c${x})"><path fill="${ground}" d="M0 0h160v92H0z"/><path d="M-5 60 60 30l50 40 60-30M60 30V-5M110 70v30" stroke="${road}" stroke-width="9" fill="none"/><path d="M28 45 60 30l50 40 26-13" stroke="${route}" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="28" cy="45" r="7" fill="${pin}"/><circle cx="136" cy="57" r="7" fill="${pin}"/><rect x="8" y="6" width="144" height="13" rx="5" fill="${bar}"/><path d="M0 78h160v14H0z" fill="${sheet_}"/></g>`; };
   return `<svg viewBox="0 0 160 92" aria-hidden="true"><defs><clipPath id="c${k}0"><path d="M0 0h160v92H0z"/></clipPath></defs>${one(k, k + 0)}${k === 'city' ? `<svg x="8" y="50" width="34" height="34">${OWN.logo}</svg>` : ''}</svg>`; };

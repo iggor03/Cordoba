@@ -99,6 +99,7 @@ Use them gently: no bulk downloads, and always show the OpenStreetMap credit.
 | Whole app stopped after a small change | Two things in the code had the same name (`clock`, `ask`, `L`) | Search for a name before using it, then check the code | `node --check`, any test |
 | A time just before a full hour showed the hour before (12:00 for 13:00) | Hours were cut off, minutes were rounded | `clock` rounds first, then splits | `t29` |
 | The river was sand-coloured in painted maps | The map draws some water in a greyer blue | That blue is in the colour lists too | `t28` |
+| The Dark map was grainy: jagged letters, red dots | Each dot jumped to the nearest colour in a list, and streets were lighter than the ground but darker than letters | Dark uses a smooth change of colour, with brightness going one way only | `t30` |
 | Texts left in English after a change | The English text no longer matched the language file | Change both together | `t24` |
 | Buttons cut off in German and Russian | Longer words | Shorter words chosen | `t24` |
 

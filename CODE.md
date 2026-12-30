@@ -61,7 +61,7 @@ Only what goes through `put(path, value)` reaches the other phones.
 
 ### Without signal (sw.js)
 
-- Three boxes: `cordoba-20` for the app, `cordoba-map-2` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
+- Three boxes: `cordoba-22` for the app, `cordoba-map-2` for the saved map, `cordoba-audio` for the audio. An update empties only the first.
 - App files: the newest version if it answers within 5 seconds, otherwise the saved one. Map pictures: the saved one first. Audio is handled by the page.
 - Every new file must be added to `CORE`, once. Raise the number in `CACHE` with every update.
 
@@ -102,5 +102,6 @@ Use them gently: no bulk downloads, and always show the OpenStreetMap credit.
 | The Dark map was grainy: jagged letters, red dots | Each dot jumped to the nearest colour in a list, and streets were lighter than the ground but darker than letters | Dark uses a smooth change of colour, with brightness going one way only | `t30` |
 | Texts left in English after a change | The English text no longer matched the language file | Change both together | `t24` |
 | Buttons cut off in German and Russian | Longer words | Shorter words chosen | `t24` |
+| Adding a place did nothing for 20 seconds or more | The app waited for a service that was down, without a limit | Address, distance and search requests stop after 4, 5 and 8 seconds, and the app goes on without the answer | `t31` |
 
 `node --check` does not notice when `L` is used for something else. The map then does not appear, so open the app and look.

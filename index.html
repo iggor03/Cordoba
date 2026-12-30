@@ -470,7 +470,7 @@ let hits = [];
 const clean = t => String(t || '').replace(/[<>&"]/g, ' ').trim().slice(0, 60);
 async function measureFar(p) { // real walking distances to every other place
   if (!live) return; const all = PLACES.filter(x => !x.far && x !== p);
-  try { const r = await (await fetch(`https://routing.openstreetmap.de/routed-foot/table/v1/foot/${[p, ...all].map(x => x.at[1] + ',' + x.at[0]).join(';')}?annotations=distance&sources=0`)).json();
+  try { const r = await (await fetch(`https://routing.openstreetmap.de/routed-foot/table/v1/foot/${[p, ...all].map(x => x.at[1] + ',' + x.at[0]).join(';')}?annotations=distance&sources=0`, { signal: AbortSignal.timeout(5000) })).json();
     S.far[p.id] = Object.fromEntries(all.map((x, i) => [x.id, r.distances[0][i + 1]]).filter(x => x[1] != null)); save(); } catch {}
 }
 async function create(name, spot) {
@@ -488,7 +488,7 @@ async function find(text) {
   if (!live) return note('Searching needs the GitHub version and a signal. You can still tap a spot on the map.');
   note('Searching…');
   try {
-    hits = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=' + [AREA[0][1], AREA[1][0], AREA[1][1], AREA[0][0]] + '&q=' + encodeURIComponent(text))).json();
+    hits = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=' + [AREA[0][1], AREA[1][0], AREA[1][1], AREA[0][0]] + '&q=' + encodeURIComponent(text), { signal: AbortSignal.timeout(8000) })).json();
     box.innerHTML = hits.length ? hits.map((h, i) => `<button class="stop off" data-hit="${i}"><i>+</i><span><b></b><small></small></span></button>`).join('') : '';
     if (!hits.length) return note('Nothing found in Córdoba. Try the Spanish name, or tap the spot on the map.');
     box.querySelectorAll('.stop').forEach((b, i) => { const [a, ...r] = hits[i].display_name.split(', '); b.querySelector('b').textContent = hits[i].name || a; b.querySelector('small').textContent = r.slice(0, 2).join(', '); });
@@ -496,7 +496,7 @@ async function find(text) {
 }
 map.on('click', async e => {
   if (!picking || picking === 'busy') return; picking = 'busy'; const a = [e.latlng.lat, e.latlng.lng]; let name = '';
-  if (live) try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${a[0]}&lon=${a[1]}`)).json(); name = r.name || [r.address?.road, r.address?.house_number].filter(Boolean).join(' '); } catch {}
+  if (live) try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${a[0]}&lon=${a[1]}`, { signal: AbortSignal.timeout(4000) })).json(); name = r.name || [r.address?.road, r.address?.house_number].filter(Boolean).join(' '); } catch {}
   picking = true; if (inTown(a)) await create(name, a); else { picking = null; render(); say('Outside the map', 'Pick a spot closer to the city.'); }
 });
 

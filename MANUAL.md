@@ -362,7 +362,7 @@ The tests are in the kit, folder `tests`. Start a web server in the app folder o
 
 1. Build and test every new function, design change and bug fix in Córdoba.
 2. In the same step, update the manuals: this one if a file, a step or a city line changed, `CODE.md` if the code works differently or a bug was fixed. Put changed scripts in `city-kit.zip`.
-3. Raise the version, which is the number in `CACHE` in `sw.js` (`cordoba-21` is version 21), and add a line to "Changes" with that number.
+3. Raise the version, which is the number in `CACHE` in `sw.js` (`cordoba-22` is version 22), and add a line to "Changes" with that number.
 4. Add the change to "Waiting for the other cities" below.
 5. When enough has collected, or before a trip to that city, update the city once, in its own chat.
 
@@ -380,8 +380,8 @@ Then tell the Córdoba chat that the city is up to date, so the list below can b
 
 | City | Repository | Has everything up to version |
 |---|---|---|
-| Córdoba (master) | iggor03/Cordoba | 21 |
-| Barcelona | iggor03/Barcelona | 21 |
+| Córdoba (master) | iggor03/Cordoba | 22 |
+| Barcelona | iggor03/Barcelona | 22 |
 
 ### Waiting for the other cities
 
@@ -390,6 +390,8 @@ Then tell the Córdoba chat that the city is up to date, so the list below can b
 - **Version 20, city theme:** three themes: the city's own first, then Light and Dark. "Automatic" is gone, with its two texts in every language. New file `city-theme.js`, made new for each city as described in "Themes". Copy from Córdoba: `themes.js` as a whole, and in `index.html` the script at the top, the `data-look=city` styles, `#mark`, `OWN`, `wanted`, `SWATCH`, `picture` and the Settings choices. Add `city-theme.js` to `CORE` in `sw.js`. `build.js` reads two more texts.
 
 - **Version 21, smooth Dark map:** copy `themes.js` as a whole and the `SWATCH` line in `index.html`.
+
+- **Version 22, time limits:** in `index.html` the three `AbortSignal.timeout` parts in `measureFar`, the search and `map.on('click')`. Barcelona has it already.
 
 ### Waiting for Córdoba
 
@@ -415,4 +417,5 @@ Made in Barcelona, not yet in the master:
 - 29 Dec 2026: "How we work": Córdoba first, other cities in one bigger update.
 - 29 Dec 2026, version 20: every city has its own theme, shown first (`city-theme.js`). Light and Dark are the same everywhere. Automatic is gone. The river is blue in the painted maps again.
 - 30 Dec 2026, version 21: the Dark map is no longer grainy. Clean letters, no red dots, streets darker than the blocks.
+- 30 Dec 2026, version 22: adding a place and searching no longer wait for a service that is down.
 - 29 Dec 2026: "Keeping it fresh": closed and new places, and a refresh before every trip.
